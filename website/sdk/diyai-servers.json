@@ -1,0 +1,10 @@
+{
+  "updated": "2026-12-11",
+  "servers": [
+    {
+      "name": "芥末AI-北京",
+      "url": "https://jiemoai.work/"
+    }
+  ],
+  "note": "站点入口清单（不是信令线路）。信令线路唯一权威：https://jiemoai.work/api/link-endpoints"
+}

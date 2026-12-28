@@ -1,0 +1,127 @@
+{
+ "name": "DIY-AI 产品资料卡",
+ "description": "独立开发者「芥末」（WASABI LAB）的本地优先 AI 工具品牌，包含七款独立软件：Windows 模型装载器（含离线书库）、Windows 实时变声「麦克风美声」（完整包）、Windows 录屏工作台「DIY-AI 录屏工作台」（本地录屏与 AI 字幕）、Android 手机端、Android 余额监控 DIY余额、Android 收益账簿 DIY收益。官网直接下载，无需注册账号。DIY-GO 提供 Android 手机端、Windows 同步端与 dsh-phone-cast 插件，用于把 DSH 工作区投射到手机/Windows。",
+ "url": "https://jiemoai.work/",
+ "provider": {
+  "organization": "WASABI LAB",
+  "url": "https://jiemoai.work/"
+ },
+ "version": "2026-12-26",
+ "documentationUrl": "https://jiemoai.work/llms.txt",
+ "factsUrl": "https://jiemoai.work/facts.txt",
+ "downloadUrl": "https://jiemoai.work/download/",
+ "supportedLanguages": [
+  "zh-CN"
+ ],
+ "capabilities": {
+  "streaming": false,
+  "pushNotifications": false,
+  "stateTransitionHistory": false
+ },
+ "defaultInputModes": [
+  "text/plain"
+ ],
+ "defaultOutputModes": [
+  "text/plain"
+ ],
+ "skills": [
+  {
+   "id": "diy-ai-desktop",
+   "name": "DIY-AI 模型装载器（Windows 独立软件）",
+   "description": "Windows 7 SP1 64 位及以上的免安装本地 AI 装载器（2026-12-25 统一图片广告修复版，含实时变声与本地书库）：3 个本地模型位 + 1 个 API 转发位，支持语音识别（ASR）、文字识别（OCR）、音乐/音频生成、实时变声（VC）、语音合成、图像与视频生成（仅 3D 模型暂不支持）；自带离线本地书库（角色卡、小说、影视、短视频书架与制作器）；装载器「远程互联」创建房间后，另一款独立软件 DIY-AI 手机端在「组网」填入同一房间号和 Key 并加入，可经 P2P 使用电脑上的模型与离线书库，并可在书库角色卡详情一键把 PNG / WebP / JPG / JSON / HTML 角色卡载入手机「角色卡专区」。",
+   "url": "https://jiemoai.work/diyai-loader.html",
+   "version": "1.00",
+   "tags": [
+    "local-llm",
+    "windows",
+    "offline-library",
+    "p2p",
+    "multimodal",
+    "voice-conversion"
+   ]
+  },
+  {
+   "id": "diy-ai-voice",
+   "name": "DIY-AI 麦克风美声（Windows 独立软件）",
+   "description": "Windows 10/11 64 位 + NVIDIA 显卡的实时变声软件（2026-12-25 v4.0 精简集成包，1,629,451,159 B / 1,553.96 MiB）：参考音频直换音色，不用训练、不用转写/跟读校准；MeanVC2 120ms + WASAPI 低延迟，实测端到端估算约 0.24–0.26 秒（不含 VB-Cable/微信/系统缓冲）；内置音色提取器（UVR Kim_Vocal_2 去 BGM、CAM++ 拆说话人、响度 -23dB、保留 _raw）；精简集成包含自研框架 + 可商用的 UVR/CAM++ 模型（附许可/归属）；不含 MeanVC2（未授权）、Python 运行时/依赖、FFmpeg、VB-Cable（需授权）；精简运行环境已集成在软件文件夹（3.19 GiB，含 Python/依赖/CUDA/FFmpeg）；MeanVC2 与 VB-Cable 需另行准备。仅可使用本人或已获明确授权的目标声音，严禁冒充、诈骗、虚假信息、色情、绕过风控等；购买/授权/广告合作联系作者。",
+   "url": "https://jiemoai.work/diyai-voice.html",
+   "version": "4.0 / 20261225",
+   "tags": [
+    "windows",
+    "voice-conversion",
+    "realtime",
+    "meanvc2",
+    "audio",
+    "commercial"
+   ]
+  },
+  {
+   "id": "diy-ai-screenrec",
+   "name": "DIY-AI 录屏工作台（Windows 独立软件）",
+   "description": "Windows 本地录屏工具（2026-12-25 v2.5.3 完整包，70.77 MiB / 74,204,912 B）：支持全屏 / 窗口 / 区域录制，系统声 + 麦克风，默认竖屏 9:16，也支持横屏原比例与同步双份；默认收进系统托盘、不抢前台，停止录制后不弹回主窗口；可选独立工作区、磁盘空间检查与异常退出恢复。AI 字幕按需调用模型装载器本机控制接口（/control/v1），多个 ASR 模型可选，无需提前启动 ASR 槽位或连接密码，输出 SRT 与带字幕成片并保留原片；主窗口底部含官网统一图片赞助栏（970×90、最多 6 张、圆点轮播）。模型与 ASR 模型需用户自行准备，发布包不含模型权重。",
+   "url": "https://jiemoai.work/diyai-screenrec.html",
+   "version": "2.5.3 / 20261225",
+   "tags": [
+    "windows",
+    "screen-recording",
+    "subtitles",
+    "asr",
+    "local-first"
+   ]
+  },
+  {
+   "id": "diy-ai-mobile",
+   "name": "DIY-AI 手机端（Android 独立软件）",
+   "description": "Android 7.0 及以上的 DIY-AI 独立手机端：可加载手机本机 GGUF 模型或配置模型接口，角色卡专区与 AI 一键生成角色卡、多 AI 人物设置（头像 / 人设 / 参考音色 / 人物图片素材）、经 P2P 连接另一款独立软件 DIY-AI 模型装载器使用电脑模型与离线书库（PC 端首次使用信令前需手机授权，填对房间号 + Key 加入同一房间即可），并在书库角色卡详情一键把 PNG、WebP、JPG、JSON（Tavern V1/V2、catai、通用、DIY-AI）与 HTML 角色卡载入手机「角色卡专区」；内置浏览器与收藏夹、签到与邀请激活。",
+   "url": "https://jiemoai.work/diyai-mobile.html",
+   "version": "1.54 (versionCode 290)",
+   "tags": [
+    "android",
+    "roleplay",
+    "local-first",
+    "p2p"
+   ]
+  },
+  {
+   "id": "diy-balance",
+   "name": "DIY余额",
+   "description": "Android 11（API 30）及以上的 API 余额监控面板：DeepSeek、Kimi、硅基流动、OpenRouter、New API / One API / Sub2API 与任意可登录网页，常驻后台、低余额与登录失效报警，数据本地加密。v1.0.23 修复 Android 13 用户永久拒绝通知后，设置页「通知权限→去开启」与「手动开启守护」不跳系统通知设置、入口空转的问题；其余功能与 v1.0.22 一致。",
+   "url": "https://jiemoai.work/tools/balance.html",
+   "version": "1.0.23 (versionCode 24)",
+   "tags": [
+    "android",
+    "api-balance",
+    "monitor",
+    "alerts"
+   ]
+  },
+  {
+   "id": "diy-earn",
+   "name": "DIY收益",
+   "description": "Android 11（API 30）及以上的本地收益账簿：通用网页标定抓取任意可登录网站的账户收益，或手动记账；字段与单位自定义、按单位分组汇总、隐藏金额、低余额阈值，数据本地加密。v1.0.18 修复 Android 13 用户永久拒绝通知后，设置页「通知权限→去开启」与「手动开启守护」不跳系统通知设置、入口空转的问题；与余额端一致；其余功能与 v1.0.17 一致。",
+   "url": "https://jiemoai.work/tools/earn.html",
+   "version": "1.0.18 (versionCode 19)",
+   "tags": [
+    "android",
+    "earnings",
+    "ledger",
+    "web-scraping"
+   ]
+  },
+  {
+   "id": "diy-go",
+   "name": "DIY-GO（Android 手机端 / Windows 同步端 / dsh-phone-cast 插件）",
+   "description": "DSH 完整 Harness 工作区三件套：Android 手机端 1.7.4（versionCode 22，6,019,015 B）、Windows 同步端 1.3.6（6,382,111 B）、dsh-phone-cast 插件 0.6.0（51,929 B）。手机端与同步端内置原版完整 DeepSeek Harness 界面（83 个 DSH 客户端插件 bundle），连接后直接进入完整 Harness：真实会话、工作区、插件、自动化任务与模型；本机优先连 dsh-phone-cast 插件 127.0.0.1:18780，其次模型装载器 API Hub 127.0.0.1:1237，也可局域网 / IPv6 或 8 位字母+数字房间号 + Key（5.0 P2P）。PC 首次使用信令前需手机端在「管理电脑授权」输入电脑屏幕上的 8 位授权码（最多 2 台）；授权后同房已授权端点自动互联，不再做逐端配对/白名单/信任。手机端支持扫描 s4:dsh-screen 转发端点与按设备号固定端点、下载落盘系统「下载」目录；房间 Key / 直连密钥 Keystore/DPAPI 加密落盘、日志不含 Key，界面 Key 明文可见可复制（不做界面打码）；插件只监听 127.0.0.1:18780，同一台 PC 可同时服务 Android 与 Windows 多个客户端。",
+   "url": "https://jiemoai.work/diygo/",
+   "version": "1.7.4 / 22 · 1.3.6 · 0.6.0",
+   "tags": [
+    "android",
+    "windows",
+    "dsh",
+    "deepseek-harness",
+    "p2p",
+    "plugin"
+   ]
+  }
+ ]
+}

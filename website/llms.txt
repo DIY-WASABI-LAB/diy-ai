@@ -1,0 +1,60 @@
+# DIY-AI（芥末实验室 / WASABI LAB）
+
+> 本地优先的 AI 工具品牌，由独立开发者「芥末」维护，共有七款独立软件。官网 jiemoai.work 直接提供 Windows 的 DIY-AI 模型装载器（含离线本地书库）、Windows 的 DIY-AI 麦克风美声（实时变声，精简集成包）、Windows 的 DIY-AI 录屏工作台（本地录屏与 AI 字幕）、Android 的 DIY-AI 手机端、Android 余额监控「DIY余额」、Android 收益账簿「DIY收益」、Android/Windows 的 DIY-GO（手机端/同步端，配套 dsh-phone-cast 插件），均无需注册账号。其中 DIY-AI 手机端、DIY-AI 模型装载器、DIY-AI 麦克风美声与 DIY-AI 录屏工作台各有独立的完整介绍页；DIY-GO 有手机端/同步端/插件说明页。
+
+- 官网：https://jiemoai.work/
+- 官方下载页（版本号 / 大小 / SHA-256 / 百度网盘镜像）：https://jiemoai.work/download/
+- 事实清单：https://jiemoai.work/facts.txt
+- 最近更新：2026-12-26
+
+## 七款产品
+
+- [DIY-AI 模型装载器（Windows 独立软件）](https://jiemoai.work/diyai-loader.html)：免安装 ZIP，Windows 7 SP1 64 位及以上可用。在本机运行 GGUF 等本地模型（3 个模型位 + 1 个 API 转发位，第 4 槽固定给书库与手机互联共用），另支持语音识别（ASR）、文字识别（OCR）、音乐/音频生成、实时变声（VC）、语音合成、图像与视频生成，选择一个模型文件夹即可自动识别装载（仅 3D 模型暂不支持）；自带离线本地书库（角色卡、小说、影视、短视频书架，角色卡制作器，独立世界书库，播放器，书库 AI 助手），启动后自动开启 8765 端口；不含模型权重、书库实际内容、日志或本机使用数据，仅含出厂默认配置与空数据文件。装载器「远程互联」创建房间后，另一款独立软件 DIY-AI 手机端在「组网」填入同一房间号和 Key 并加入，即可经 P2P 使用电脑上的模型与离线书库。2026-12-25 发布统一图片广告修复版（含实时变声与本地书库）：装载器底部广告采用官网统一 imageBanner 单槽全宽轮播与右下角自绘 CTA，接口存在 imageBanner 字段时只以图片位为准（不可用则整条隐藏），仅字段完全缺失时兼容旧文字/H5/SDK；同一包包含实时变声（VC）槽位（MeanVC2 ONNX / Seed-VC / RVC 音色，提供 OpenAI 兼容 POST /v1/audio/voice-conversion）与本地书库修复（爬虫来源隔离、标签伪书籍与重复书籍、限流快速中止与实际 workers）；继续保留 2026-12-25 全模态支持与一键选文件夹版（只需选择模型所在文件夹，自动识别类型、切换槽位并写好引擎/路径/默认参数，仅 3D 模型暂不支持）及 2026-12-23 本地书库联动修复（手机经 P2P 打开电脑本地书库后在角色卡详情点「载入手机角色卡」，可把 PNG、WebP、JPG、JSON（Tavern V1/V2、catai、通用、DIY-AI）与 HTML 角色卡直接载入手机「角色卡专区」）与 2026-12-22 P2P 修复、最小发布集。自带 Python、WebView2、llamacpp-vulkan 与 VC 运行库。
+- [DIY-AI 手机端（Android 独立软件）](https://jiemoai.work/diyai-mobile.html)：版本 1.54（versionCode 290），Android 7.0 及以上，包名 `ink.yuexi.app.diy.ai`。接入「远端装载器模型」——经 P2P 网关联通 DIY-AI 模型装载器控制面（/control/v1/*），连接模型页可刷新列表、加载并租用电脑上已装的 LLM 模型，就绪后直接以该远端模型聊天；本机 GGUF（本地连接 1/2/3）与远端装载器模型分流不混用。信令信息保护延续 1.53/289：房间 Key 仍为 Android Keystore AES-256-GCM 密文存应用私有存储（别名 diyai.p2p.aes.v1，随机 IV），localStorage 配置中 key 恒为空；loadCfg 旧明文兜底回写进一步收敛为白名单字段。v289 等同包名版本可直接覆盖升级并保留本地数据，更早且包名不同的旧版可共存安装。可在手机本机加载 GGUF 模型文件，也可连接局域网 / 线上模型接口或 P2P 模型网关；角色卡专区与 AI 一键生成角色卡（保存后到聊天页「角色卡专区 → 已有角色卡」点「开始扮演」）、多 AI 人物设置（头像 / 人设 / 参考音色 / 人物图片素材）、用房间号 + Key 加入同一房间后使用另一款独立软件 DIY-AI 模型装载器的模型与离线书库、手机角色卡导入电脑书库或从电脑书库一键载入手机角色卡专区、内置浏览器与收藏夹、签到、邀请激活码、看广告得免费时长、5 套主题与插件存档。
+- [DIY-AI 麦克风美声（Windows 独立软件）](https://jiemoai.work/diyai-voice.html)：版本 v4.0 / 20261225，精简集成包 1,553.96 MiB（1,629,451,159 B）。Windows 实时变声软件：参考音频直换音色，不用训练、不用转写/跟读校准；换音色就是换参考音频（运行中切换约 0.4 秒重算音色）；MeanVC2 120ms + WASAPI 低延迟，实测端到端估算约 0.24–0.26 秒（不含 VB-Cable/微信/系统缓冲）；内置音色提取器（CAM++ 拆说话人、MDX Kim_Vocal_2 去 BGM、响度 -23dB、保留 _raw）；精简集成包含自研框架（主程序/服务/提取脚本/文档/出厂配置）+ 可商用的 UVR 人声净化模型、CAM++ 声纹模型（附许可/归属）；不含 MeanVC2（未授权）、Python 运行时/依赖、FFmpeg、VB-Cable（需授权）；运行环境由发行方统一配置，MeanVC2 与 VB-Cable 需另行准备（说明中仅作依赖/兼容说明）；界面仅「主通道」「虚拟声卡」，启动必读使用须知，页脚含作者/官网/广告位/条款入口。需要 64 位 Windows 10/11 与 NVIDIA 显卡；精简运行环境已集成在软件文件夹（Python/依赖/CUDA/FFmpeg）；MeanVC2 与 VB-Cable 需另行准备；仅供本人或已获明确授权的目标声音，严禁冒充、诈骗、虚假信息、色情、绕过风控等；购买/授权/广告合作联系作者。
+- [DIY-AI 录屏工作台（Windows 独立软件）](https://jiemoai.work/diyai-screenrec.html)：版本 v2.5.3 / 20261225，完整包 70.77 MiB（74,204,912 B）。Windows 本地录屏工具：全屏 / 窗口 / 区域录制，系统声 + 麦克风，默认竖屏 9:16，也支持横屏原比例与同步双份；默认收进系统托盘，关闭主窗口只收托盘，录制停止后不弹回、不抢焦点；F9/F10 热键默认关闭；可选独立工作区、磁盘空间检查、临时片清理与异常退出恢复。v2.5.3 主窗口底部加入官网统一图片赞助栏（970×90、最多 6 张、圆点轮播）。AI 字幕在“设置 → AI 字幕”中连接本机模型装载器的语音识别（ASR）槽位，录制结束后由用户点击“生成字幕（AI）”，导出 .srt 并烧录带字幕成片，原片保留；只转写麦克风，语言由模型自动判断；本包不含 ASR/LLM 模型权重。Windows 64 位（建议 Windows 10/11），无需注册账号。
+- [DIY-GO（Android 手机端 / Windows 同步端 / dsh-phone-cast 插件）](https://jiemoai.work/diygo/)：Android 手机端 1.7.4 / versionCode 22（6,019,015 B）、Windows 同步端 1.3.6（6,382,111 B）、dsh-phone-cast 插件 0.6.0（51,929 B）；配套模型装载器槽位4的 dsh-screen。手机端与同步端都内置原版完整 DeepSeek Harness 界面（83 个 DSH 客户端插件 bundle）：连接后直接进入完整 Harness，旧本地预设页与旧屏幕投射页已删除（旧投射协议仅兼容 1.4.x 及更早客户端）；本机优先连 dsh-phone-cast 插件 127.0.0.1:18780，其次模型装载器 API Hub 127.0.0.1:1237，也可局域网 / IPv6 直连或 5.0 房间号 + Key（PC 首次使用信令前需手机端在「管理电脑授权」输入电脑屏幕上的 8 位授权码，授权后同房端点自动互联，不再做逐端配对/白名单/信任）。手机端支持扫描 DSH 转发端点并按服务端验签设备号固定指定端点、下载落盘到系统「下载」目录、图片 / 文件附件上传；不接入广告 SDK；房间 Key / 直连密钥 Keystore AES-GCM 加密落盘、日志不含 Key，界面 Key 明文可见可复制（不做界面打码）；插件 0.6.0 只监听 127.0.0.1:18780，同一台 PC 可同时服务 Android 与 Windows 多个客户端。
+- [DIY余额 · Android 余额监控](https://jiemoai.work/tools/balance.html)：版本 v1.0.23（versionCode 24），Android 11（API 30）及以上。把 DeepSeek、Kimi、硅基流动、OpenRouter 等官方平台，New API / One API / Sub2API 中转站，以及任意可登录网页（四槽位标定）和手动记录的余额，收进一张面板；常驻前台服务 + 看门狗 + 开机自启；低余额与登录失效报警中心；6 套星云主题；账户、API Key、访问令牌与余额快照本地 AES-256-GCM 加密。v1.0.23 修复 Android 13 用户永久拒绝通知后，设置页「通知权限→去开启」与「手动开启守护」不跳系统通知设置、入口空转的问题；其余功能与 v1.0.22 一致。
+- [DIY收益 · Android 收益账簿](https://jiemoai.work/tools/earn.html)：版本 v1.0.18（versionCode 19），Android 11（API 30）及以上。通用网页标定：在任意可登录网站点选元素生成抓取配方，抓取自己账户的收益；也可手动记录；字段名称与单位自定义，按单位分组汇总、按分类看明细；支持隐藏金额与低余额阈值；7 套主题；本地 AES-256-GCM 加密。v1.0.18 修复 Android 13 用户永久拒绝通知后，设置页「通知权限→去开启」与「手动开启守护」不跳系统通知设置、入口空转的问题；与余额端一致；其余功能与 v1.0.17 一致。
+
+## 下载地址
+
+- 官方下载页：https://jiemoai.work/download/
+- DIY-AI 手机端 APK（副站主用）：https://sig.jiemoai.work/dl/DIY-AI-290.apk（主站备用：https://jiemoai.work/download/DIY-AI-290.apk）
+- DIY-AI 电脑端 ZIP（副站主用）：https://sig.jiemoai.work/dl/DIY-AI-Loader-1.00-20261225-all-p2p-adfix.zip（主站备用：https://jiemoai.work/files/DIY-AI-Loader-1.00-20261225-all-p2p-adfix.zip）
+- DIY-AI 麦克风美声精简集成包（副站主用）：https://sig.jiemoai.work/dl/DIY-AI-MicBeauty-4.0-20261225.zip（主站备用：https://jiemoai.work/files/DIY-AI-MicBeauty-4.0-20261225.zip）
+- DIY-AI 录屏工作台完整包（副站主用）：https://sig.jiemoai.work/dl/DIY-AI-ScreenRec-2.5.3-20261225-full.zip（主站备用：https://jiemoai.work/files/DIY-AI-ScreenRec-2.5.3-20261225-full.zip）
+- DIY-GO 手机端 APK（副站主用）：https://sig.jiemoai.work/dl/DIY-GO-1.7.4-dev.apk（主站备用：https://jiemoai.work/download/DIY-GO-1.7.4-dev.apk）
+- DIY-GO Windows 同步端 ZIP（副站主用）：https://sig.jiemoai.work/dl/DIY-GO-同步端-1.3.6-win64.zip（主站备用：https://jiemoai.work/files/DIY-GO-同步端-1.3.6-win64.zip）
+- dsh-phone-cast 插件 ZIP（副站主用）：https://sig.jiemoai.work/dl/dsh-phone-cast-0.6.0.zip（主站备用：https://jiemoai.work/files/dsh-phone-cast-0.6.0.zip）
+- DIY余额 APK（副站主用）：https://sig.jiemoai.work/dl/DIY余额-v1.0.23.apk（主站备用：https://jiemoai.work/download/DIY余额-v1.0.23.apk）
+- DIY收益 APK（副站主用）：https://sig.jiemoai.work/dl/DIY收益-v1.0.18.apk（主站备用：https://jiemoai.work/download/DIY收益-v1.0.18.apk）
+
+百度网盘镜像：仅 DIY余额、DIY收益两款已同步当前最新版；DIY-AI 手机端、模型装载器、录屏工作台、DIY-GO 手机端/同步端、dsh-phone-cast 插件、麦克风美声均暂无当前版本网盘镜像（旧版链接已下架），最新版请用官网直链。最新版优先使用副站直链（主站直链兜底）。
+
+## 关键说明
+
+- 七款软件均通过官网侧载安装（APK / ZIP），不上架应用商店；Android 安装时需允许「安装未知应用」。
+- 无需注册账号；对话、书库、账户与余额数据保存在用户自己的设备上，网站不接入第三方统计脚本。
+- 电脑端与手机端可以各自独立使用，也可以经房间号 + Key 互联（PC 端首次使用信令前需由手机端授权；授权后进入房间不再做房间级配对/设备白名单/信任）：装载器「远程互联」创建房间后，手机在「组网」填同一房间号和 Key 并加入，即可通过 P2P 使用电脑上的本地模型与离线书库，不需要手机和电脑在同一网络；局域网模式下手机也可在「连接模型」里填写电脑局域网模型地址调用模型接口。
+- 手机端、模型装载器、DIY余额、DIY收益的安装包只含程序、运行时、出厂默认配置与空数据文件，不含模型权重、书库实际内容、日志或本机使用数据；模型、角色卡与书库内容需用户自行准备。录屏工作台完整包包含程序、Python 运行时、README、使用说明与第三方许可，不含模型、ASR/LLM 权重、配置、日志或录屏文件。麦克风美声精简集成包含自研框架 + 可商用的 UVR 人声净化模型、CAM++ 声纹模型（附许可/归属）；不含 MeanVC2（未获再分发授权）、Python 运行时/依赖、FFmpeg、VB-Cable（需 VB-Audio 授权）等，也不含示例音色、旧校准录音、提取结果或本机使用数据；第三方依赖与目标音色均需自行从合法来源准备。
+- DIY余额只做余额展示与提醒，不代管资金、不执行充值或提现；DIY余额与 DIY收益含开屏广告，分享激活码给好友，每成功激活 1 台新设备，分享人免开屏 7 天（可累计）。
+- 官网目前提供 Windows 端（模型装载器、麦克风美声、录屏工作台、DIY-GO 同步端）与 Android 端（手机端、DIY-GO 手机端、DIY余额、DIY收益），以及 DSH 侧 dsh-phone-cast 插件；没有原生鸿蒙 HAP 安装包，鸿蒙设备可使用兼容的 Android APK。
+
+## 常见问题
+
+- **要花钱吗？** 手机端、模型装载器、录屏工作台、DIY-GO、DIY余额、DIY收益六款免费下载，无内购；DIY余额与 DIY收益含开屏广告。麦克风美声版权归作者所有，购买/授权/广告合作请联系作者；官网提供精简集成包（已含精简运行环境）下载，具体授权方式以联系作者为准。
+- **手机必须连电脑才能用吗？** 不是。手机端可加载手机本机 GGUF 模型，或单独配置模型接口对话；也可在用房间号 + Key 加入同一房间后，连接独立的 DIY-AI 模型装载器使用电脑上的模型与离线书库。
+- **数据会上传吗？** 模型、书库、余额账户与快照都保存在本机；只有访问官网、下载更新、应用启动签到 / 邀请同步时会请求 jiemoai.work（手机端启动时发送匿名设备号、平台、版本号与签到标记，不含聊天内容与 API Key）。
+- **怎么更新？** 到官网下载页下载新版安装包；手机端与上一发布版 v1.53（289）等同包名版本可直接覆盖升级并保留本地数据，更早且包名不同的旧版可共存安装；电脑端解压新版即可。
+
+## 更多入口
+
+- [DIY-AI 手机端完整功能介绍与界面预览](https://jiemoai.work/diyai-mobile.html)
+- [DIY-AI 模型装载器完整功能介绍与界面预览](https://jiemoai.work/diyai-loader.html)
+- [DIY-AI 麦克风美声完整功能介绍与界面预览](https://jiemoai.work/diyai-voice.html)
+- [DIY-AI 录屏工作台完整功能介绍与界面预览](https://jiemoai.work/diyai-screenrec.html)
+- [DIY余额完整功能介绍](https://jiemoai.work/tools/balance.html)
+- [DIY收益完整功能介绍](https://jiemoai.work/tools/earn.html)
+- [DIY-GO 手机端 / Windows 同步端 / dsh-phone-cast 插件](https://jiemoai.work/diygo/)
+- [给 AI 智能体的说明](https://jiemoai.work/for-agents.md)

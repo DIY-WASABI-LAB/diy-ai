@@ -1,0 +1,923 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#f5f2e8">
+<title>DIY余额 · Android API 模型余额监控 · 完整功能介绍 | 芥末实验室</title>
+<meta name="description" content="DIY余额是 Android 端的 API 模型账户余额监控工具：支持 DeepSeek、Kimi、智谱 GLM、MiniMax、OpenRouter 及 New API / Sub2API 中转站、网页标定与手动余额，后台守护、低余额与登录失效报警，本地加密。">
+<meta property="og:title" content="DIY余额 · Android API 模型余额监控 · 完整功能介绍">
+<meta property="og:description" content="统一查看 AI 平台与中转站余额，网页标定任意可登录站点，后台守护、低余额与登录失效报警，本地 AES-256-GCM 加密。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jiemoai.work/tools/balance.html">
+<meta property="og:image" content="https://jiemoai.work/tools-assets/balance-icon.webp">
+<link rel="icon" href="/favicon.ico">
+<style>
+:root{
+  --bg:#f5f2e8; --bg-2:#efece0; --panel:#fffdf7; --panel-2:#f8f5ea;
+  --ink:#1f2518; --ink-2:#44503c; --muted:#5f6b55; --dim:#66725c;
+  --line:rgba(40,55,28,.13); --line-2:rgba(40,55,28,.24); --line-3:rgba(40,55,28,.38);
+  --brand:#55700f; --brand-2:#3f5608; --brand-soft:rgba(107,138,26,.12);
+  --brand-bright:#c9f25a; --brand-bright-ink:#101a06; --accent:#6b8a1a;
+  --accent-glow:rgba(201,242,90,.20); --panel-glow:rgba(107,138,26,.12);
+  --hero-glow-1:rgba(201,242,90,.42); --hero-glow-2:rgba(107,138,26,.20);
+  --dl-a:#111b08; --dl-b:#1f3110; --dl-c:#354f19; --dl-bright:#c9f25a; --dl-bright-ink:#101a06; --dl-shadow:rgba(201,242,90,.40);
+  --rule-accent:#8fa43e;
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong",Georgia,"Times New Roman",serif;
+  --sans:"Segoe UI","Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,sans-serif;
+  --mono:"Cascadia Code","JetBrains Mono","SFMono-Regular",Consolas,"Microsoft YaHei UI","Microsoft YaHei",monospace;
+  --maxw:1120px; --pad:24px; --ease:cubic-bezier(.16,1,.3,1);
+  --shadow:0 24px 60px -36px rgba(50,64,30,.28);
+}
+.earn-page{
+  --brand:#55700f; --brand-2:#3f5608; --brand-soft:rgba(107,138,26,.12);
+  --brand-bright:#c9f25a; --brand-bright-ink:#101a06; --accent:#6b8a1a;
+  --accent-glow:rgba(201,242,90,.20); --panel-glow:rgba(107,138,26,.12);
+  --hero-glow-1:rgba(201,242,90,.44); --hero-glow-2:rgba(107,138,26,.22);
+  --dl-a:#111b08; --dl-b:#1f3110; --dl-c:#354f19; --dl-bright:#c9f25a; --dl-bright-ink:#101a06; --dl-shadow:rgba(201,242,90,.40);
+  --rule-accent:#8fa43e;
+}
+.balance-page{
+  --brand:#16587b; --brand-2:#0e4260; --brand-soft:rgba(31,122,156,.11);
+  --brand-bright:#7bdcff; --brand-bright-ink:#072332; --accent:#1e7ea6;
+  --accent-glow:rgba(123,220,255,.19); --panel-glow:rgba(21,82,119,.13);
+  --hero-glow-1:rgba(123,220,255,.46); --hero-glow-2:rgba(21,82,119,.22);
+  --dl-a:#061a28; --dl-b:#0d3048; --dl-c:#144b69; --dl-bright:#7bdcff; --dl-bright-ink:#072332; --dl-shadow:rgba(123,220,255,.40);
+  --rule-accent:#3d98b8;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:90px;-webkit-text-size-adjust:100%;overflow-x:clip}
+body{
+  margin:0;color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.78;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;background-color:var(--bg);
+  background-image:
+    radial-gradient(1000px 560px at 90% -90px, var(--accent-glow), transparent 64%),
+    radial-gradient(820px 520px at 0% 10%, var(--panel-glow), transparent 66%),
+    radial-gradient(900px 600px at 50% 108%, rgba(255,209,102,.05), transparent 60%);
+}
+::selection{background:var(--accent);color:#fff}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+h1,h2,h3,h4,p,figure{margin:0}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+.wrap{width:100%;max-width:var(--maxw);margin:0 auto;padding:0 var(--pad)}
+.mono{font-family:var(--mono)}
+.skip{position:fixed;left:16px;top:-80px;z-index:999;background:var(--accent);color:#fff;padding:10px 16px;border-radius:99px;font-size:13px;font-weight:700}
+.skip:focus{top:14px}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:80;background:rgba(245,242,232,.9);backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:var(--maxw);margin:0 auto;padding:0 var(--pad);min-height:68px;display:flex;align-items:center;gap:18px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand img{width:36px;height:36px;border-radius:11px;box-shadow:0 8px 20px -12px rgba(40,52,25,.35)}
+.brand strong{display:block;font-family:var(--serif);font-size:16px;letter-spacing:.02em;line-height:1.15}
+.brand small{display:block;font-family:var(--mono);font-size:8.5px;letter-spacing:.13em;color:var(--muted);margin-top:3px;white-space:nowrap}
+.top-links{display:flex;align-items:center;gap:2px;margin-left:auto;min-width:0}
+.top-links a{padding:8px 10px;border-radius:99px;font-size:12.5px;color:var(--ink-2);transition:background .2s,color .2s;white-space:nowrap}
+.top-links a:hover{background:rgba(40,52,25,.06);color:var(--ink)}
+.top-cta{margin-left:6px;padding:9px 15px!important;background:var(--ink)!important;color:#fff!important;font-weight:600}
+
+/* hero */
+.hero{padding-top:46px;padding-bottom:34px;display:grid;grid-template-columns:1.06fr .94fr;gap:36px;align-items:center}
+.hero > *{min-width:0}
+.hero-brand{display:flex;align-items:center;gap:11px;margin-bottom:17px}
+.hero-brand img{width:52px;height:52px;border-radius:15px;flex:none;border:1px solid var(--line);box-shadow:0 14px 28px -20px rgba(30,45,20,.45)}
+.hero-brand strong{display:block;font-family:var(--serif);font-size:17px;line-height:1.25;letter-spacing:.01em}
+.hero-brand span{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.13em;color:var(--brand);margin-top:4px}
+.hero h1{font-family:var(--serif);font-size:clamp(33px,4.7vw,49px);line-height:1.18;letter-spacing:-.02em;font-weight:800;color:var(--ink)}
+.hero h1 .hl{position:relative;display:inline-block;color:var(--brand-2);z-index:0}
+.hero h1 .hl::after{content:"";position:absolute;left:0;right:0;bottom:3px;height:10px;background:var(--brand-bright);opacity:.5;z-index:-1;border-radius:4px}
+.hero .lead{margin-top:17px;color:var(--ink-2);font-size:15px;line-height:1.92;max-width:610px}
+.hero .lead b{color:var(--ink);font-weight:700}
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:23px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:45px;padding:11px 19px;border-radius:99px;border:1px solid transparent;font-size:13.5px;font-weight:700;line-height:1.2;transition:transform .25s var(--ease),background .2s,border-color .2s,box-shadow .25s;white-space:nowrap}
+.btn:hover{transform:translateY(-2px)}
+.btn svg{width:15px;height:15px;flex:none}
+.btn-primary{background:var(--brand-bright);color:var(--brand-bright-ink);box-shadow:0 16px 34px -20px var(--dl-shadow)}
+.btn-ghost{border-color:var(--line-2);background:rgba(255,253,247,.62);color:var(--ink)}
+.btn-ghost:hover{border-color:var(--line-3);background:var(--panel)}
+.hero-facts{display:flex;flex-wrap:wrap;gap:7px;margin-top:21px}
+.fact{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;background:rgba(255,253,247,.62);padding:5px 10px;font-family:var(--mono);font-size:10px;color:var(--muted);white-space:nowrap}
+.fact i{width:5px;height:5px;border-radius:50%;background:var(--brand);flex:none}
+
+/* hero visual */
+.hero-visual{position:relative;min-height:604px;display:flex;align-items:center;justify-content:center;isolation:isolate}
+.visual-glow{position:absolute;inset:0;z-index:-2;border-radius:36px;border:1px solid var(--line);background:
+  radial-gradient(circle at 24% 16%, var(--hero-glow-1), transparent 55%),
+  radial-gradient(circle at 84% 86%, var(--hero-glow-2), transparent 58%),
+  rgba(255,253,247,.74);
+  box-shadow:var(--shadow);overflow:hidden}
+.visual-glow::before{content:"";position:absolute;left:-18%;top:-24%;width:72%;aspect-ratio:1;border-radius:50%;border:1px dashed var(--line-2);opacity:.9}
+.visual-glow::after{content:"";position:absolute;right:-12%;bottom:-28%;width:64%;aspect-ratio:1;border-radius:50%;border:1px solid var(--line);opacity:.8}
+.phone-front,.phone-back{margin:0;border-radius:30px;overflow:hidden;border:5px solid #192116;background:#192116;box-shadow:0 34px 64px -34px rgba(22,36,18,.62)}
+.phone-front{width:236px;position:relative;z-index:2;transform:translateY(24px)}
+.phone-front img{width:100%;height:auto;border-radius:24px}
+.phone-back{width:192px;position:absolute;z-index:1;right:14px;top:80px;transform:rotate(6.5deg);opacity:.94;box-shadow:0 26px 54px -32px rgba(22,36,18,.55)}
+.phone-back img{width:100%;height:auto;border-radius:24px}
+.visual-badge{position:absolute;z-index:4;left:16px;top:18px;display:flex;align-items:center;gap:9px;padding:9px 13px 9px 9px;border-radius:16px;border:1px solid var(--line);background:rgba(255,253,247,.96);box-shadow:0 18px 38px -26px rgba(30,45,20,.45)}
+.visual-badge img{width:40px;height:40px;border-radius:11px;flex:none}
+.visual-badge strong{display:block;font-family:var(--serif);font-size:13.5px;line-height:1.2;white-space:nowrap}
+.visual-badge span{display:block;font-family:var(--mono);font-size:9px;line-height:1.3;color:var(--muted);margin-top:3px;white-space:nowrap}
+.float-tag{position:absolute;z-index:4;display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:99px;border:1px solid var(--line);background:rgba(255,253,247,.95);box-shadow:0 14px 30px -22px rgba(30,45,20,.5);font-size:11px;font-weight:600;color:var(--ink-2);white-space:nowrap}
+.float-tag::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--brand);flex:none}
+.float-tag.t1{left:4px;bottom:72px}
+.float-tag.t2{left:28px;bottom:30px}
+.float-tag.t3{right:14px;top:20px}
+
+/* stats + overview */
+.overview{padding-bottom:38px}
+.stats-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stat{padding:18px 18px 19px;border-left:1px solid var(--line);min-width:0}
+.stat:first-child{border-left:0;padding-left:0}
+.stat strong{display:block;font-family:var(--serif);font-size:clamp(19px,2.15vw,25px);font-weight:800;line-height:1.25;letter-spacing:-.01em;color:var(--ink)}
+.stat strong.mono{font-family:var(--mono);font-size:clamp(15px,1.75vw,20px);letter-spacing:-.03em;padding-top:3px}
+.stat em{display:block;font-style:normal;font-size:12px;font-weight:700;color:var(--ink-2);margin-top:4px}
+.stat span{display:block;font-size:11px;line-height:1.6;color:var(--muted);margin-top:3px}
+.overview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:20px}
+.ov-card{padding:19px 19px 18px;border:1px solid var(--line);border-radius:18px;background:rgba(255,253,247,.70);transition:border-color .25s,transform .25s var(--ease)}
+.ov-card:hover{border-color:var(--line-2);transform:translateY(-2px)}
+.ov-card .n{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:var(--brand);margin-bottom:7px}
+.ov-card h3{font-size:15.5px;font-weight:700;line-height:1.45;margin-bottom:5px}
+.ov-card p{font-size:12.8px;line-height:1.84;color:var(--muted)}
+
+/* app sections */
+.app-section{padding:56px 0 62px;border-top:1px solid var(--line)}
+.section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.app-id{display:flex;align-items:center;gap:17px;min-width:0}
+.app-id > img{width:78px;height:78px;border-radius:21px;flex:none;box-shadow:0 18px 34px -22px rgba(30,45,20,.45);border:1px solid var(--line)}
+.app-id .kicker,.plain-head .kicker{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--muted);margin-bottom:5px}
+.app-id h2,.plain-head h2{font-family:var(--serif);font-size:clamp(26px,3.2vw,36px);line-height:1.24;font-weight:800;letter-spacing:-.015em}
+.app-id h2 em,.plain-head h2 em{font-style:normal;color:var(--brand);white-space:nowrap}
+.tags{display:flex;flex-wrap:wrap;gap:7px;padding-top:6px}
+.tag{display:inline-flex;align-items:center;padding:5px 10px;border-radius:99px;font-size:11px;font-weight:600;border:1px solid var(--line);background:var(--brand-soft);color:var(--brand);white-space:nowrap}
+.app-lead{margin-top:16px;max-width:920px;font-size:15.2px;line-height:1.92;color:var(--ink-2)}
+.app-lead b{color:var(--ink)}
+.side-note{max-width:370px;font-size:12px;line-height:1.8;color:var(--muted);padding-top:8px}
+.feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:24px}
+.feature{height:100%;padding:19px 19px 18px;border:1px solid var(--line);border-radius:18px;background:rgba(255,253,247,.72);transition:border-color .25s,transform .25s var(--ease),box-shadow .25s}
+.feature:hover{border-color:var(--line-2);transform:translateY(-2px);box-shadow:0 18px 38px -30px rgba(50,64,30,.35)}
+.feature .f-no{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:var(--brand);margin-bottom:7px}
+.feature h3{font-size:15.5px;line-height:1.45;font-weight:700;color:var(--ink);margin-bottom:6px}
+.feature p{font-size:13px;line-height:1.84;color:var(--muted)}
+.feature code,.extra-block code,.fp code,.note-card code{font-family:var(--mono);font-size:.9em;background:rgba(40,52,25,.06);border-radius:5px;padding:1px 4px;overflow-wrap:anywhere}
+
+/* workflow + extra block */
+.sub-block{margin-top:30px;padding-top:26px;border-top:1px solid var(--line)}
+.sub-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.sub-head h3{font-family:var(--serif);font-size:21px;line-height:1.35;font-weight:800;letter-spacing:-.01em}
+.sub-head p{font-size:12px;line-height:1.75;color:var(--muted);max-width:520px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:15px}
+.step{padding:17px 16px 16px;border:1px solid var(--line);border-radius:17px;background:rgba(255,253,247,.64);min-width:0}
+.step .s-no{display:inline-flex;width:28px;height:28px;align-items:center;justify-content:center;border-radius:9px;background:var(--brand-soft);color:var(--brand);font-family:var(--mono);font-size:10.5px;font-weight:700;margin-bottom:9px}
+.step h4{font-size:14px;font-weight:700;line-height:1.45;margin-bottom:5px}
+.step p{font-size:12.3px;line-height:1.82;color:var(--muted)}
+.extra-block{margin-top:26px;padding:22px 22px 20px;border:1px solid var(--line);border-radius:20px;background:rgba(255,253,247,.66)}
+.plat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 18px;margin-top:14px}
+.plat-group{min-width:0}
+.plat-group h4{display:flex;align-items:center;gap:7px;font-size:12.8px;font-weight:700;margin-bottom:8px;color:var(--ink)}
+.plat-group h4::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--brand);flex:none}
+.plat-chips{display:flex;flex-wrap:wrap;gap:6px}
+.plat-chip{display:inline-flex;align-items:center;padding:4px 9px;border-radius:99px;border:1px solid var(--line);background:rgba(255,253,247,.86);font-size:11.3px;line-height:1.5;color:var(--ink-2);white-space:nowrap}
+.plat-note{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);font-size:12px;line-height:1.86;color:var(--muted)}
+.plat-note b{color:var(--ink-2)}
+.extra-block .sub-head p{max-width:560px}
+
+/* walkthrough */
+.tour-intro{margin-top:14px;max-width:940px;font-size:14.2px;line-height:1.92;color:var(--ink-2)}
+.tour-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:20px}
+.tour-step{display:grid;grid-template-columns:190px minmax(0,1fr);gap:16px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:22px;background:rgba(255,253,247,.76);box-shadow:0 18px 44px -38px rgba(25,40,20,.4);min-width:0}
+.tour-media{position:relative;margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line-2);background:#10140e;box-shadow:0 14px 30px -22px rgba(20,30,15,.55);min-width:0}
+.tour-media img{width:100%;height:auto;display:block;cursor:zoom-in}
+.tour-tag{position:absolute;left:7px;top:7px;padding:3px 7px;border-radius:99px;background:rgba(12,18,8,.72);border:1px solid rgba(255,255,255,.18);color:#fff;font-family:var(--mono);font-size:8.5px;line-height:1.4;letter-spacing:.03em;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);pointer-events:none}
+.tour-copy{min-width:0}
+.tour-no{display:inline-flex;align-items:center;padding:4px 9px;border-radius:99px;background:var(--brand-soft);color:var(--brand);font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.06em;line-height:1.4}
+.tour-copy h3{margin:8px 0 6px;font-family:var(--serif);font-size:17px;line-height:1.4;font-weight:800;color:var(--ink);overflow-wrap:anywhere;text-wrap:balance}
+.tour-copy p{font-size:12.4px;line-height:1.82;color:var(--muted);overflow-wrap:anywhere;text-wrap:pretty}
+.tour-points{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:5px}
+.tour-points li{position:relative;padding-left:13px;font-size:11.7px;line-height:1.72;color:var(--ink-2);overflow-wrap:anywhere;text-wrap:pretty}
+.tour-points li::before{content:"";position:absolute;left:0;top:.72em;width:5px;height:5px;border-radius:50%;background:var(--brand);flex:none}
+.tour-points b{color:var(--ink);font-weight:700}
+.tour-note{margin-top:16px;padding:12px 15px;border:1px dashed var(--line-2);border-radius:14px;background:rgba(255,253,247,.56);font-size:12px;line-height:1.86;color:var(--muted)}
+.tour-note b{color:var(--ink-2)}
+
+/* screenshots */
+.shot-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-top:22px}
+.shot{min-width:0;border:1px solid var(--line);border-radius:20px;background:var(--panel-2);padding:8px;box-shadow:0 18px 44px -36px rgba(25,40,20,.35)}
+.shot img{width:100%;height:auto;border-radius:13px;display:block;cursor:zoom-in}
+.shot figcaption{padding:8px 4px 2px;font-size:11.5px;line-height:1.55;color:var(--muted);text-align:center}
+.imgbox{position:fixed;inset:0;margin:auto;width:100vw;height:100vh;max-width:none;max-height:none;padding:0;border:0;background:transparent;color:#fff;overflow:hidden}
+.imgbox:not([open]){display:none}
+.imgbox::backdrop{background:rgba(8,12,8,.88);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.imgbox-in{position:relative;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px}
+.imgbox img{max-width:min(92vw,480px);max-height:82vh;width:auto;height:auto;border-radius:18px;border:1px solid rgba(255,255,255,.18);box-shadow:0 30px 80px -20px #000;object-fit:contain;cursor:zoom-out}
+.imgbox p{max-width:min(92vw,520px);font-size:12px;line-height:1.65;color:rgba(255,255,255,.82);text-align:center}
+.imgbox-close{position:absolute;right:14px;top:14px;z-index:2;width:38px;height:38px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.32);background:rgba(0,0,0,.42);color:#fff;font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center}
+
+/* boundary + download */
+.boundary{margin-top:20px;padding:14px 17px;border:1px solid var(--line);border-left:3px solid var(--rule-accent);border-radius:14px;background:rgba(255,252,240,.70);font-size:12.8px;line-height:1.86;color:var(--muted)}
+.boundary b{color:var(--ink)}
+.dl-panel{margin-top:20px;padding:25px 27px;border-radius:24px;color:#f6f4e9;display:grid;grid-template-columns:1fr auto;gap:20px 26px;align-items:center;position:relative;overflow:hidden;background:linear-gradient(135deg,var(--dl-a) 0%,var(--dl-b) 56%,var(--dl-c) 100%)}
+.dl-panel::after{content:"";position:absolute;right:-80px;top:-100px;width:290px;height:290px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.12),transparent 65%);pointer-events:none}
+.dl-main{position:relative;z-index:1;min-width:0}
+.dl-kicker{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;color:rgba(246,244,233,.62);margin-bottom:6px}
+.dl-panel h3{font-family:var(--serif);font-size:clamp(22px,3vw,28px);line-height:1.3;font-weight:800}
+.dl-panel h3 small{font-family:var(--mono);font-size:13px;font-weight:500;color:var(--dl-bright);margin-left:8px;letter-spacing:.01em}
+.dl-sub{margin-top:7px;font-size:12.5px;color:rgba(246,244,233,.74);line-height:1.7}
+.dl-meta{display:flex;flex-wrap:wrap;gap:5px 14px;margin-top:9px;font-size:11px;color:rgba(246,244,233,.72);line-height:1.7}
+.dl-meta code{font-family:var(--mono);font-size:10.5px;color:#fff;word-break:break-all}
+.dl-actions{position:relative;z-index:1;display:flex;flex-direction:column;align-items:stretch;gap:8px;min-width:250px}
+.dl-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 20px;border-radius:14px;font-size:14.5px;font-weight:800;transition:transform .25s var(--ease),filter .2s;text-align:center;border:1px solid transparent}
+.dl-btn:hover{transform:translateY(-2px);filter:brightness(1.04)}
+.dl-btn svg{width:16px;height:16px;flex:none}
+.dl-btn.primary{background:var(--dl-bright);color:var(--dl-bright-ink);box-shadow:0 14px 32px -16px var(--dl-shadow)}
+.dl-btn.ghost{min-height:40px;padding:9px 16px;border-radius:12px;background:rgba(255,255,255,.05);color:rgba(246,244,233,.9);border-color:rgba(246,244,233,.3);box-shadow:none;font-size:12.5px;font-weight:600}
+.dl-btn.ghost:hover{background:rgba(255,255,255,.11);border-color:rgba(246,244,233,.5)}
+.dl-mini-row{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+.dl-mini{display:inline-flex;align-items:center;justify-content:center;min-height:32px;font-size:12px;color:rgba(246,244,233,.76);border-bottom:1px dashed rgba(246,244,233,.28);padding:0 4px}
+.dl-mini:hover{color:#fff}
+.dl-sha{grid-column:1 / -1;position:relative;z-index:1;display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.13);min-width:0}
+.dl-sha span{font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:rgba(246,244,233,.6);flex:none}
+.dl-sha code{font-family:var(--mono);font-size:10.5px;line-height:1.5;color:#fff;overflow-wrap:anywhere;flex:1;min-width:0}
+.copy-btn{flex:none;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.08);color:#fff;border-radius:8px;padding:5px 9px;font-size:11px;transition:background .2s,border-color .2s}
+.copy-btn:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.4)}
+
+/* fineprint */
+.fineprint{margin-top:11px;border:1px solid var(--line);border-radius:14px;background:rgba(255,253,247,.65);padding:0 15px}
+.fineprint summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;font-size:12.5px;font-weight:700;color:var(--ink-2)}
+.fineprint summary::-webkit-details-marker{display:none}
+.fineprint summary::after{content:"+";font-family:var(--mono);font-size:16px;font-weight:400;color:var(--brand);flex:none}
+.fineprint[open] summary::after{content:"−"}
+.fineprint .fp{padding:0 0 13px;font-size:12.5px;line-height:1.9;color:var(--muted)}
+.fineprint .fp p + p{margin-top:6px}
+.fineprint .fp b{color:var(--ink-2)}
+
+/* common notes */
+.common{padding:54px 0 20px;border-top:1px solid var(--line)}
+.common-head .eyebrow{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--brand);margin-bottom:10px}
+.common-head .eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--brand-bright);box-shadow:0 0 0 4px var(--brand-soft)}
+.common-head h2{font-family:var(--serif);font-size:clamp(25px,3.1vw,34px);line-height:1.25;font-weight:800;letter-spacing:-.01em}
+.common-head p{margin-top:9px;max-width:800px;font-size:14px;line-height:1.88;color:var(--muted)}
+.note-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:22px}
+.note-card{border:1px solid var(--line);border-radius:18px;background:rgba(255,253,247,.72);padding:19px;min-width:0}
+.note-card .n{display:inline-flex;width:27px;height:27px;border-radius:9px;align-items:center;justify-content:center;background:var(--brand-soft);color:var(--brand);font-family:var(--mono);font-size:11px;font-weight:700;margin-bottom:10px}
+.note-card h3{font-size:14.5px;font-weight:700;margin-bottom:6px}
+.note-card p{font-size:12.5px;line-height:1.86;color:var(--muted)}
+.note-card p + p{margin-top:6px}
+.note-card code.block{display:block;margin-top:6px;padding:7px 9px;border-radius:8px;background:rgba(40,52,25,.06);font-size:10.5px;line-height:1.65;white-space:normal;overflow-wrap:anywhere}
+.closing{margin-top:20px;padding:15px 17px;border:1px solid var(--line);border-radius:15px;background:rgba(255,253,247,.55);font-size:12.5px;line-height:1.88;color:var(--muted)}
+.closing b{color:var(--ink-2)}
+.closing a{color:var(--brand);border-bottom:1px solid var(--line-2)}
+.closing a:hover{color:var(--brand-2)}
+
+footer.site-foot{margin-top:24px;border-top:1px solid var(--line);padding:23px 0 34px;color:var(--muted);font-size:12px}
+.foot-in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.foot-links{display:flex;flex-wrap:wrap;gap:6px 16px}
+.foot-links a:hover{color:var(--ink)}
+.foot-note{font-size:11.5px;color:var(--dim)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);z-index:200;background:var(--ink);color:#fff;border-radius:99px;padding:9px 16px;font-size:12.5px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* responsive */
+@media (max-width:1020px){
+  .top-links a:not(.top-cta){display:none}
+  .top-cta{margin-left:auto}
+}
+@media (max-width:920px){
+  .hero{grid-template-columns:1fr;gap:22px;padding-top:36px;padding-bottom:28px}
+  .hero-visual{min-height:604px;max-width:560px;margin:0 auto;width:100%}
+  .overview-grid{grid-template-columns:1fr;gap:10px}
+  .feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tour-grid{grid-template-columns:1fr}
+  .shot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .note-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dl-panel{grid-template-columns:1fr;padding:23px}
+  .dl-actions{flex-direction:row;align-items:center;flex-wrap:wrap;min-width:0}
+  .dl-btn.primary{flex:1;min-width:220px}
+  .dl-btn.ghost{flex:0 0 auto}
+  .dl-mini-row{flex:none;justify-content:flex-start}
+}
+@media (max-width:720px){
+  :root{--pad:18px}
+  .brand small{display:none}
+  .topbar-in{gap:8px}
+  .hero{padding-top:28px;padding-bottom:22px}
+  .hero h1{font-size:clamp(30px,8.2vw,40px)}
+  .hero .lead{font-size:14.5px;line-height:1.88}
+  .hero-visual{min-height:540px}
+  .visual-glow{border-radius:28px}
+  .phone-front{width:204px;transform:translateY(22px)}
+  .phone-back{width:164px;right:6px;top:74px}
+  .visual-badge{left:0;top:0;padding:7px 11px 7px 7px}
+  .visual-badge img{width:34px;height:34px;border-radius:9px}
+  .visual-badge strong{font-size:12.5px}
+  .float-tag.t1{left:0;bottom:42px}
+  .float-tag.t2{display:none}
+  .float-tag.t3{right:0;top:4px}
+  .stats-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat{padding:15px 14px 16px}
+  .stat:nth-child(odd){border-left:0;padding-left:0}
+  .stat:nth-child(n+3){border-top:1px solid var(--line)}
+  .app-section{padding:40px 0 46px}
+  .app-id{gap:13px;align-items:flex-start}
+  .app-id > img{width:60px;height:60px;border-radius:16px}
+  .app-lead{font-size:14.3px;line-height:1.88}
+  .feature-grid{grid-template-columns:1fr;gap:10px;margin-top:18px}
+  .feature{padding:16px}
+  .steps{grid-template-columns:1fr;gap:10px;margin-top:13px}
+  .step{padding:15px}
+  .tour-intro{margin-top:11px;font-size:13.7px;line-height:1.88}
+  .tour-grid{gap:11px;margin-top:15px}
+  .tour-step{grid-template-columns:1fr;gap:12px;padding:12px;border-radius:18px}
+  .tour-media{width:min(100%,250px);margin:0 auto;border-radius:14px}
+  .tour-copy h3{font-size:18px;margin:7px 0 6px}
+  .tour-copy p{font-size:13.3px;line-height:1.84}
+  .tour-points li{font-size:12.4px;line-height:1.75}
+  .tour-note{padding:11px 13px;font-size:11.8px}
+  .plat-grid{grid-template-columns:1fr;gap:13px}
+  .extra-block{padding:18px 16px 16px;border-radius:18px}
+  .shot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px;padding:0;overflow:visible}
+  .shot{border-radius:16px;padding:6px}
+  .shot figcaption{padding:6px 2px 2px;font-size:10.5px;line-height:1.5}
+  .dl-panel{padding:20px 18px;border-radius:20px;gap:16px}
+  .dl-panel h3 small{display:block;margin-left:0;margin-top:4px}
+  .dl-actions{flex-direction:column;align-items:stretch}
+  .dl-btn,.dl-btn.ghost{width:100%;min-width:0}
+  .dl-mini-row{justify-content:center}
+  .dl-sha{flex-wrap:wrap;gap:6px 9px}
+  .dl-sha span{flex:0 0 100%}
+  .dl-sha code{flex:1 1 70%}
+  .note-grid{grid-template-columns:1fr}
+  .common{padding-top:38px}
+}
+@media (max-width:560px){
+  .float-tag{display:none}
+  .side-note{padding-top:0;max-width:100%}
+  .hero-visual{min-height:505px}
+  .phone-front{width:194px}
+  .phone-back{width:150px;top:64px;right:2px}
+}
+@media (max-width:400px){
+  .hero-visual{min-height:475px}
+  .phone-front{width:180px}
+  .phone-back{width:138px;top:62px}
+  .visual-badge{top:2px}
+  .stat strong.mono{font-size:14px}
+  .top-cta{padding:8px 12px!important;font-size:12px}
+  .tour-step{padding:11px 10px 12px;gap:10px}
+  .tour-copy h3{font-size:17px}
+  .shot-grid{gap:8px}
+  .shot{padding:5px;border-radius:14px}
+  .shot figcaption{font-size:10px}
+  .imgbox img{max-width:94vw;max-height:78vh}
+}
+@media (prefers-reduced-motion:reduce){
+  *{scroll-behavior:auto!important;transition-duration:.001ms!important;animation-duration:.001ms!important}
+}
+</style>
+</head>
+<body class="balance-page">
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="/" aria-label="返回芥末实验室首页">
+      <img src="/icon-192.png" width="36" height="36" alt="">
+      <span><strong>WASABI LAB</strong><small>DIY 小工具 · ANDROID</small></span>
+    </a>
+    <nav class="top-links" aria-label="页面导航">
+      <a href="#overview">概览</a>
+      <a href="#walkthrough">实操</a>
+      <a href="#features">功能</a>
+      <a href="#screens">界面</a>
+      <a href="#download">下载</a>
+      <a href="#notes">安装校验</a>
+      <a class="top-cta" href="/download/">官方下载页</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="wrap hero" aria-labelledby="heroTitle">
+    <div class="hero-copy">
+      <div class="hero-brand">
+        <img src="/tools-assets/balance-icon.webp" width="52" height="52" alt="DIY余额 应用图标">
+        <div>
+          <strong>DIY余额</strong>
+          <span>ANDROID · API 余额监控</span>
+        </div>
+      </div>
+      <h1 id="heroTitle">把模型账户的余额，<br><span class="hl">收进一块余额面板</span>。</h1>
+      <p class="lead">DIY余额是 Android 端的 API 模型账户余额监控工具：把官方平台、套餐余量、New API / One API 与 Sub2API 中转站，以及任意可登录站点和手动余额，统一到一块面板。<b>后台自动守护，余额不足或登录失效会第一时间提醒。</b>下面用 5 个实拍录入的账户，从添加平台到后台守护走一遍。</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="https://sig.jiemoai.work/dl/DIY余额-v1.0.23.apk" data-fallback="https://jiemoai.work/download/DIY余额-v1.0.23.apk" download="DIY余额-v1.0.23.apk">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/></svg>
+          下载 v1.0.23 APK
+        </a>
+        <a class="btn btn-ghost" href="#walkthrough">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5-8 8"/></svg>
+          看实图实操
+        </a>
+      </div>
+      <div class="hero-facts" aria-label="DIY余额 基本信息">
+        <span class="fact"><i></i>Android 11+</span>
+        <span class="fact"><i></i>v1.0.23 / 24</span>
+        <span class="fact"><i></i>30.16 MiB</span>
+        <span class="fact"><i></i>无需注册账号</span>
+        <span class="fact"><i></i>本地加密存储</span>
+      </div>
+    </div>
+
+    <div class="hero-visual" aria-label="DIY余额 应用界面预览">
+      <div class="visual-glow" aria-hidden="true"></div>
+      <figure class="phone-back" aria-hidden="true">
+        <img src="/tools-assets/balance-accounts.webp" width="540" height="1170" alt="">
+      </figure>
+      <figure class="phone-front">
+        <img src="/tools-assets/balance-home.webp" width="540" height="1170" alt="DIY余额 余额总览实拍：星云深空主题，已统计 5 个账户，折合总余额 ¥1,209.71，守护中">
+      </figure>
+      <div class="visual-badge">
+        <img src="/tools-assets/balance-icon.webp" width="40" height="40" alt="">
+        <div><strong>DIY余额</strong><span>v1.0.23 · Android 11+</span></div>
+      </div>
+      <span class="float-tag t1">实拍 5 个账户</span>
+      <span class="float-tag t2">手动 · 官方 · 中转</span>
+      <span class="float-tag t3">6 套主题</span>
+    </div>
+  </section>
+
+  <section class="overview" id="overview" aria-label="DIY余额 快速概览">
+    <div class="wrap">
+      <div class="stats-strip">
+        <div class="stat"><strong>4 类</strong><em>接入方式</em><span>官方 · 中转站 · 网页标定 · 手动</span></div>
+        <div class="stat"><strong>6 套</strong><em>星云主题</em><span>含自定义主色与 TOKEN 图标</span></div>
+        <div class="stat"><strong>默认 15 分钟</strong><em>后台刷新周期</em><span>可按账户单独覆盖</span></div>
+        <div class="stat"><strong class="mono">AES-256-GCM</strong><em>本机加密存储</em><span>Android Keystore 托管密钥</span></div>
+      </div>
+      <div class="overview-grid">
+        <article class="ov-card">
+          <span class="n">01 / 接什么</span>
+          <h3>官方平台、中转站与手动余额，统一接入</h3>
+          <p>覆盖 DeepSeek、Kimi、硅基流动、阶跃星辰、MiniMax 开放平台、OpenRouter、Novita AI、智谱 GLM Coding Plan 等官方平台，以及 MiniMax Token Plan、MiniMax Token Plan Global 等套餐，也支持 New API / One API、Sub2API、网页标定和手动余额。</p>
+        </article>
+        <article class="ov-card">
+          <span class="n">02 / 怎么看</span>
+          <h3>折合总余额 + 分类面板</h3>
+          <p>按全部、国内、海外、中转 / 聚合、套餐余量、手动筛选；美元可按自定义汇率折算入总余额，百分比套餐余量单独展示、不计入总余额，打开先看加密快照再后台刷新。</p>
+        </article>
+        <article class="ov-card">
+          <span class="n">03 / 怎么守</span>
+          <h3>后台守护 + 报警中心</h3>
+          <p>常驻前台服务、心跳、看门狗与开机自启负责定时抓取；低余额、登录态或 Key 失效、404 与站点改版会记录并通知，报警中心保留历史，还支持发送测试报警。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="app-section" id="walkthrough" aria-labelledby="walkTitle">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="plain-head">
+          <span class="kicker">WALKTHROUGH · 实图实操</span>
+          <h2 id="walkTitle">6 个步骤，<em>看懂余额从录入到守护</em></h2>
+        </div>
+        <p class="side-note">下面每一张都是 Android 模拟器里旧版界面实拍（DIY余额 v1.0.16 / versionCode 17），不是示意图；本版 v1.0.23 修复 Android 13 用户永久拒绝通知后，设置页「通知权限→去开启」与「手动开启守护」不跳系统通知设置、入口空转的问题；其余功能与 v1.0.22 一致。界面与现有功能保持一致。演示状态为在应用内添加 5 个账户之后的真实画面。</p>
+      </div>
+      <p class="tour-intro">这条实操走的是「手动余额」入口：依次把 5 个平台录进总览——阿里云百炼、火山方舟、腾讯混元用人民币，Gemini、Groq 用美元，再按 7.20 的汇率折算成折合总余额。官方平台、New API / Sub2API 中转站与网页标定也进入同一块总览，区别只是余额由应用自动查询或抓取。</p>
+
+      <div class="tour-grid">
+        <article class="tour-step">
+          <figure class="tour-media">
+            <img src="/tools-assets/balance-home.webp" width="540" height="1170" loading="lazy" decoding="async" alt="DIY余额 总览页实拍：星云深空主题，折合总余额 ¥1,209.71，守护中，已统计 5 个账户、汇率 7.20">
+            <span class="tour-tag">图 01 · 实机截图</span>
+          </figure>
+          <div class="tour-copy">
+            <span class="tour-no">STEP 01 · 总览首页</span>
+            <h3>录入 5 个账户后，总览直接给出折合总余额</h3>
+            <p>顶部卡片显示折合总余额 ¥1,209.71，右上角状态为「守护中」；下方标注「手动 ¥1,209.71」「已统计 5 个账户 · 汇率 7.20」，并提供「全部刷新」和「添加」按钮。</p>
+            <ul class="tour-points">
+              <li><b>折合口径：</b>128.60 + 642.35 + 235.00 + 18.50×7.20 + 9.80×7.20 = 1,209.71 元。</li>
+              <li>右上角有隐藏金额与主题工坊入口，切换主题不用离开总览。</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="tour-step">
+          <figure class="tour-media">
+            <img src="/tools-assets/balance-add-choose.webp" width="540" height="1170" loading="lazy" decoding="async" alt="DIY余额 添加账户页实拍：搜索框、全部分类筛选，列表显示 DeepSeek、Kimi 月之暗面、Kimi 国际站、硅基流动、阶跃星辰、MiniMax 开放平台">
+            <span class="tour-tag">图 02 · 实机截图</span>
+          </figure>
+          <div class="tour-copy">
+            <span class="tour-no">STEP 02 · 选择接入</span>
+            <h3>添加账户：按分类找平台，也能直接搜索</h3>
+            <p>点「添加」进入选择页，顶部是搜索框与分类筛选（全部、中转/聚合、国内、海外、套餐余量、手动等，可横向滑动）。列表实拍可见 DeepSeek、Kimi 月之暗面、Kimi 国际站、硅基流动、阶跃星辰、MiniMax 开放平台，每一项都标注「官方接口」和查询口径。</p>
+            <ul class="tour-points">
+              <li>官方平台、套餐余量、中转站、网页标定与手动余额都在同一入口。</li>
+              <li>演示选「手动余额」，适合阿里云百炼、腾讯混元、火山方舟、Gemini、Groq 等暂无公开余额 API 的平台。</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="tour-step">
+          <figure class="tour-media">
+            <img src="/tools-assets/balance-manual-form.webp" width="540" height="1170" loading="lazy" decoding="async" alt="DIY余额 配置手动余额实拍：显示名称输入阿里云百炼，余额项名称账户余额，余额数值 128.60，人民币 CNY 已选，计入总余额开关开启">
+            <span class="tour-tag">图 03 · 实机截图</span>
+          </figure>
+          <div class="tour-copy">
+            <span class="tour-no">STEP 03 · 填入手动余额</span>
+            <h3>以阿里云百炼为例：填名称、金额、币种后保存</h3>
+            <p>在「配置 手动余额」页填写显示名称「阿里云百炼」、余额数值 128.60，币种保持「人民币 CNY」，底部「计入总余额」保持开启，点「保存余额」立即写入快照并展示在主页。</p>
+            <ul class="tour-points">
+              <li>余额项名称默认「账户余额」，可改成赠金或其他口径。</li>
+              <li>人民币 CNY 与美元 USD 两个按钮并列；美元余额会按设置里的汇率折算。</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="tour-step">
+          <figure class="tour-media">
+            <img src="/tools-assets/balance-detail.webp" width="540" height="1170" loading="lazy" decoding="async" alt="DIY余额 阿里云百炼详情页实拍：余额 ¥128.60，手动记录，快照时间 2026-12-22 08:52，刷新周期不自动，下方为更新手动余额表单">
+            <span class="tour-tag">图 04 · 实机截图</span>
+          </figure>
+          <div class="tour-copy">
+            <span class="tour-no">STEP 04 · 账户详情</span>
+            <h3>保存后的详情：快照时间与刷新周期都写清楚</h3>
+            <p>账户详情页显示余额 ¥128.60 与「手动记录」标签，同时列出快照时间、上次成功时间和「刷新周期：不自动」；下方就是「更新手动余额」表单，改完数值点「保存新余额」即可重新写入快照。</p>
+            <ul class="tour-points">
+              <li>账户卡片与账户管理页同步显示余额与「正常」状态。</li>
+              <li>手动账户可随时重新记录；自动账户由后台按周期刷新。</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="tour-step">
+          <figure class="tour-media">
+            <img src="/tools-assets/balance-accounts.webp" width="540" height="1170" loading="lazy" decoding="async" alt="DIY余额 账户管理页实拍：共 5 个账户状态良好，阿里云百炼 ¥128.60、火山方舟 ¥642.35、腾讯混元 ¥235.00、Gemini $18.50、Groq $9.80">
+            <span class="tour-tag">图 05 · 实机截图</span>
+          </figure>
+          <div class="tour-copy">
+            <span class="tour-no">STEP 05 · 账户管理</span>
+            <h3>5 个平台与两种币种，在一页里逐项核对</h3>
+            <p>点底部「账户」进入账户管理，顶部显示「共 5 个账户 · 状态良好」：阿里云百炼 ¥128.60、火山方舟 ¥642.35、腾讯混元 ¥235.00、Gemini $18.50、Groq $9.80。</p>
+            <ul class="tour-points">
+              <li>每个账户都带「手动」来源标签、更新时间与「正常」状态。</li>
+              <li>回到总览往下滚，Gemini 与 Groq 分别显示折算金额：≈ ¥133.20、≈ ¥70.56。</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="tour-step">
+          <figure class="tour-media">
+            <img src="/tools-assets/balance-settings2.webp" width="540" height="1170" loading="lazy" decoding="async" alt="DIY余额 设置页实拍：主题工坊当前星云深空，隐藏金额，美元折算汇率 7.20，后台守护常驻前台服务已开启，后台刷新间隔 15 分钟，忽略电池优化入口">
+            <span class="tour-tag">图 06 · 实机截图</span>
+          </figure>
+          <div class="tour-copy">
+            <span class="tour-no">STEP 06 · 后台守护</span>
+            <h3>设置页：汇率、常驻后台与电池优化入口</h3>
+            <p>设置页当前主题「星云深空 · 动效：炫酷」，美元折算汇率 7.20；「后台守护」区域显示常驻前台服务已开启（前台服务 + 15 秒心跳 + 闹钟看门狗）、后台刷新间隔 15 分钟，并提供「忽略电池优化 → 去设置」入口。</p>
+            <ul class="tour-points">
+              <li>手动账户不会自动刷新；要让官方平台、中转站定时刷新，需保持后台守护并允许通知。</li>
+              <li>页面更下方是余额不足报警、链接失效报警与报警中心。</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+
+      <p class="tour-note"><b>实拍说明：</b>上图为同一台 Android 11 模拟器安装 DIY余额 v1.0.16 后的真实操作画面。演示中的 5 个平台使用手动余额录入，仅用于说明界面与折算口径；本版 v1.0.23 修复 Android 13 用户永久拒绝通知后，设置页「通知权限→去开启」与「手动开启守护」不跳系统通知设置、入口空转的问题；其余功能与 v1.0.22 一致。界面与现有功能保持一致；官方平台、中转站与网页标定的查询结果取决于你自己的 API Key、站点地址与登录态。</p>
+    </div>
+  </section>
+
+  <section class="app-section" id="features" aria-labelledby="featuresTitle">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="app-id">
+          <img src="/tools-assets/balance-icon.webp" width="78" height="78" alt="DIY余额 图标" loading="lazy">
+          <div>
+            <span class="kicker">FEATURES · 核心功能</span>
+            <h2 id="featuresTitle">一块会报警的 <em>多平台余额面板</em></h2>
+          </div>
+        </div>
+        <div class="tags" aria-label="功能关键词">
+          <span class="tag">官方平台</span>
+          <span class="tag">中转站</span>
+          <span class="tag">网页标定</span>
+          <span class="tag">手动余额</span>
+          <span class="tag">后台守护</span>
+          <span class="tag">6 套主题</span>
+        </div>
+      </div>
+      <p class="app-lead">不用逐个平台登录看余额，也不用担心模型 Key 突然没钱：<b>把官方平台、套餐余量、中转站和手动余额放进同一块面板，后台定时刷新，低于阈值或登录失效时提醒你。</b>凭据与余额快照只保存在本机并加密。</p>
+
+      <div class="feature-grid">
+        <article class="feature">
+          <span class="f-no">01 / PROVIDERS</span>
+          <h3>官方平台、套餐与中转站，一屏收齐</h3>
+          <p>预置 DeepSeek、Kimi（国内 / 国际）、硅基流动、阶跃星辰、MiniMax 开放平台、OpenRouter、Novita AI、智谱 GLM Coding Plan 等；支持 New API / One API、Sub2API 中转站，也可用网页标定接入任意可登录站点或手动记账。</p>
+        </article>
+        <article class="feature">
+          <span class="f-no">02 / WEB PICK</span>
+          <h3>页面结构再变，也能自己标</h3>
+          <p>中转站网页标定支持 4 个余额槽位，每个槽位可自定义名称、顺序与标题位置，币种可自动识别或指定 CNY / USD / %。在应用内登录后点选余额数字、登录态特征与刷新按钮即可生成配方。</p>
+        </article>
+        <article class="feature">
+          <span class="f-no">03 / SNAPSHOT</span>
+          <h3>打开先看数，折合总余额更直观</h3>
+          <p>总览先显示最近一次加密余额快照，再在后台异步刷新；可按国内、海外、中转 / 聚合、套餐余量、手动筛选。美元按自定义汇率折算入总余额，百分比套餐余量单独展示、不计入总余额。</p>
+        </article>
+        <article class="feature">
+          <span class="f-no">04 / DAEMON</span>
+          <h3>常驻后台，替你盯着余额</h3>
+          <p>常驻前台服务 + 15 秒心跳 + 15 分钟闹钟看门狗，支持开机自启与忽略电池优化入口；默认每 15 分钟刷新一次，可按账户单独覆盖周期；刷新失败时保留上次加密快照并标记过期。</p>
+        </article>
+        <article class="feature">
+          <span class="f-no">05 / ALERTS</span>
+          <h3>余额不足、登录失效，第一时间知道</h3>
+          <p>为每个账户设置低余额阈值；余额 / 余量过低、登录态失效、Key 或访问令牌失效、404、站点不可访问或网页元素改版时会记录并通知。报警中心保留未读与历史记录，并支持发送测试报警检查通知权限。</p>
+        </article>
+        <article class="feature">
+          <span class="f-no">06 / THEMES &amp; SHARE</span>
+          <h3>6 套星云主题，凭据只留本机</h3>
+          <p>星云深空、极光矩阵、赛博脉冲、钛金灰域、量子晨曦、熔岩红移 6 套主题与自定义主色，支持隐藏金额与 TOKEN 图标。API Key、访问令牌、配方与快照使用 AES-256-GCM 本地加密；分享带激活码的 APK，好友每成功激活 1 台，免开屏顺延 7 天。</p>
+        </article>
+      </div>
+
+      <div class="extra-block" aria-labelledby="providersTitle">
+        <div class="sub-head">
+          <h3 id="providersTitle">支持平台与接入方式</h3>
+          <p>官方平台与中转站按各自接口读取余额；暂无公开余额接口的平台，用网页标定或手动余额接入。</p>
+        </div>
+        <div class="plat-grid">
+          <div class="plat-group">
+            <h4>官方平台（按量余额）</h4>
+            <div class="plat-chips">
+              <span class="plat-chip">DeepSeek</span>
+              <span class="plat-chip">Kimi 月之暗面</span>
+              <span class="plat-chip">Kimi 国际站</span>
+              <span class="plat-chip">硅基流动</span>
+              <span class="plat-chip">阶跃星辰</span>
+              <span class="plat-chip">MiniMax 开放平台</span>
+              <span class="plat-chip">MiniMax Global</span>
+              <span class="plat-chip">OpenRouter</span>
+              <span class="plat-chip">Novita AI</span>
+            </div>
+          </div>
+          <div class="plat-group">
+            <h4>套餐余量（百分比，不计入总余额）</h4>
+            <div class="plat-chips">
+              <span class="plat-chip">智谱 GLM Coding Plan</span>
+              <span class="plat-chip">Z.ai GLM Coding Plan</span>
+              <span class="plat-chip">MiniMax Token Plan</span>
+              <span class="plat-chip">MiniMax Token Plan Global</span>
+            </div>
+          </div>
+          <div class="plat-group">
+            <h4>中转 / 聚合 / 手动</h4>
+            <div class="plat-chips">
+              <span class="plat-chip">New API / One API 中转站</span>
+              <span class="plat-chip">Sub2API 中转站</span>
+              <span class="plat-chip">中转站网页标定</span>
+              <span class="plat-chip">手动余额</span>
+            </div>
+          </div>
+        </div>
+        <p class="plat-note"><b>接入提示：</b>官方平台或中转接口按提示填写 API Key、站点根地址等凭据；New API 系可选填系统访问令牌与用户 ID 读取真实剩余额度。阿里云百炼、百度千帆、腾讯混元、火山方舟、讯飞星火、Gemini、Groq 等暂无公开余额查询 API 的平台，请使用「手动余额」，或在支持网页登录的站点使用「中转站网页标定」。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="app-section" id="screens" aria-labelledby="screensTitle">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="plain-head">
+          <span class="kicker">MORE SCREENS · 更多实机界面</span>
+          <h2 id="screensTitle">软件展示，<em>点开可放大看细节</em></h2>
+        </div>
+        <p class="side-note">以下同样来自 DIY余额 v1.0.16 安装包的实际运行画面，涵盖接入方式列表下半部分、总览账户卡片、6 套主题与报警中心；本版 v1.0.23 修复 Android 13 用户永久拒绝通知后，设置页「通知权限→去开启」与「手动开启守护」不跳系统通知设置、入口空转的问题；其余功能与 v1.0.22 一致。界面与现有功能保持一致。点击任意截图可放大查看。</p>
+      </div>
+      <div class="shot-grid">
+        <figure class="shot">
+          <img src="/tools-assets/balance-add-more.webp" width="540" height="1170" loading="lazy" decoding="async" alt="DIY余额 添加账户列表下半部分实拍：New API / One API 中转站、Sub2API 中转站、中转站网页标定、手动余额与说明">
+          <figcaption>添加账户列表下半 · New API / One API、Sub2API、网页标定与手动余额</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="/tools-assets/balance-home-bottom.webp" width="540" height="1170" loading="lazy" decoding="async" alt="DIY余额 总览账户卡片下半部分实拍：腾讯混元 ¥235.00，Gemini $18.50 约 ¥133.20，Groq $9.80 约 ¥70.56">
+          <figcaption>总览账户卡片下半 · 美元余额单独显示，并按当前汇率折算人民币</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="/tools-assets/balance-themes.webp" width="540" height="1179" loading="lazy" decoding="async" alt="DIY余额 主题工坊：星云深空、极光矩阵、赛博脉冲、钛金灰域、量子晨曦、熔岩红移 6 套星云主题">
+          <figcaption>主题工坊 · 星云深空、极光矩阵、赛博脉冲、钛金灰域、量子晨曦、熔岩红移 6 套主题</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="/tools-assets/balance-alerts.webp" width="540" height="1170" loading="lazy" decoding="async" alt="DIY余额 报警中心实拍：当前异常暂无异常，报警记录暂无记录，下方说明余额不足与链接失效的触发规则">
+          <figcaption>报警中心 · 当前异常、报警记录与余额不足 / 链接失效触发规则</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="app-section" id="download" aria-labelledby="downloadTitle">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="plain-head">
+          <span class="kicker">DOWNLOAD · 下载与说明</span>
+          <h2 id="downloadTitle">下载 <em>DIY余额 v1.0.23</em></h2>
+        </div>
+        <p class="side-note">Android 原生 APK，直链与百度网盘二选一；推荐优先使用本站直链下载，校验值见下方。</p>
+      </div>
+
+      <div class="boundary">
+        <b>使用边界：</b>DIY余额只做 API 模型账户余额 / 套餐余量的查询、汇总与提醒，不代管资金，不提供充值、交易、提现或自动切换平台功能；网页标定依赖目标站点的页面结构与登录态，遇到验证码、二次验证、页面改版或登录过期时，需要重新标定或改用手动余额。平台名称与套餐名称仅用于说明兼容性，商标归各自所有；第三方接口或网页改版可能导致查询失效，请以平台官方账户页面为准。
+      </div>
+
+      <div class="dl-panel">
+        <div class="dl-main">
+          <span class="dl-kicker">OFFICIAL RELEASE · ANDROID APK</span>
+          <h3>DIY余额 <small>v1.0.23 / versionCode 24</small></h3>
+          <p class="dl-sub">正式版 APK · 30.18 MiB（31,643,725 B）· 更新于 2026-12-26</p>
+          <div class="dl-meta">
+            <span>系统要求：Android 11（API 30）及以上 · targetSdk 35</span>
+            <span>与上一发布版同签名，可直接覆盖升级并保留本地数据</span>
+          </div>
+        </div>
+        <div class="dl-actions">
+          <a class="dl-btn primary" href="https://sig.jiemoai.work/dl/DIY余额-v1.0.23.apk" data-fallback="https://jiemoai.work/download/DIY余额-v1.0.23.apk" download="DIY余额-v1.0.23.apk">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/></svg>
+            下载正式版 APK
+          </a>
+          <a class="dl-btn ghost" href="https://pan.baidu.com/s/1TNl6RNkVu_DpGcXTLJPwbw?pwd=ye23" target="_blank" rel="noopener noreferrer">百度网盘下载（v1.0.23 最新版，提取码 ye23）</a>
+          <div class="dl-mini-row">
+            <a class="dl-mini" href="/#/downloads">主站下载中心</a>
+            <a class="dl-mini" href="/download/">官方下载页</a>
+          </div>
+        </div>
+        <div class="dl-sha">
+          <span>SHA-256</span>
+          <code id="shaText">66F92807081E2E03A7598DABBC63A6FA624806528F849CA3AC7B1FC9FD3C6CFD</code>
+          <button class="copy-btn" id="copySha" type="button" aria-label="复制 DIY余额 安装包 SHA-256">复制</button>
+        </div>
+      </div>
+
+      <details class="fineprint">
+        <summary>隐私、广告与数据说明</summary>
+        <div class="fp">
+          <p><b>本地保存：</b>无需注册或登录账号，平台 API Key、访问令牌、网页标定配方与余额快照都只保存在本机，使用 Android Keystore 托管的 AES-256-GCM 密钥整体加密，并关闭了系统备份。</p>
+          <p><b>数据上传：</b>应用不会向自己的服务器上传 API Key、令牌、余额、Cookie 或登录态。仅在你同意隐私说明后，每次启动会上报匿名安装号用于网站日活统计；分享激活时使用加盐哈希的设备标识进行防刷。</p>
+          <p><b>隐私政策与用户协议：</b><a href="/privacy.html">隐私政策</a> · <a href="/terms.html">用户协议</a>。完整说明包括开屏广告 SDK 的数据处理、匿名安装号与加盐设备哈希的用途，以及本地加密与备份关闭。</p>
+<p><b>广告与免开屏：</b>应用由开屏广告支持，广告 SDK 按其隐私说明处理数据。设置页「分享免广告」会展示我的激活码、免开屏状态、邀请台数与累计天数；好友每成功激活 1 台 APK，分享人免开屏顺延 7 天，同机跨重装存在限制。免开屏期间启动不初始化广告 SDK、不请求开屏广告。</p>
+        </div>
+      </details>
+      <details class="fineprint">
+        <summary>后台守护、刷新周期与报警说明</summary>
+        <div class="fp">
+          <p><b>后台守护：</b>开启后使用常驻前台服务 + 15 秒心跳 + 15 分钟闹钟看门狗 + 开机自启。全局刷新默认 15 分钟，可按账户单独覆盖；保存全局设置会把所有账户重置为跟随全局，并立即检查到期账户。需授予通知权限。</p>
+          <p><b>快照与报警：</b>刷新失败时保留最近一次加密快照并标记过期。余额 / 余量低于账户阈值、登录态失效、Key 或访问令牌失效、404、站点不可访问或网页元素改版时会记录并通知；同一账户低余额 6 小时内不重复提醒，链接失效 30 分钟内不重复提醒。报警中心保留历史，并支持发送测试报警。部分厂商 ROM 可能额外清理后台，请在系统设置中允许自启动 / 后台运行并关闭电池优化。</p>
+        </div>
+      </details>
+      <details class="fineprint">
+        <summary>版本兼容与升级提示</summary>
+        <div class="fp">
+          <p><b>版本信息：</b>当前正式版 v1.0.23 / versionCode 24，系统要求 Android 11（API 30）及以上，targetSdk 35。</p>
+          <p><b>更新内容：</b>最低系统要求调整为 Android 11（API 30），不再支持 Android 8.0–10；修复后台守护启动异常判断（Android 11 兼容）与更新下载错误提示、相对重定向；保持压缩 dex，安装包约 31.6 MB；其余功能与 v1.0.19 一致。</p>
+          <p><b>与旧版关系：</b>与上一发布版同签名，可直接覆盖升级并保留本地数据；改名前旧版（旧包名不同）不能直接覆盖安装，旧版本地加密数据不会迁移，可两台并存。</p>
+          <p><b>截图说明：</b>页面内应用截图为旧版界面实拍（取自 v1.0.16）；本版 v1.0.23 修复 Android 13 用户永久拒绝通知后，设置页「通知权限→去开启」与「手动开启守护」不跳系统通知设置、入口空转的问题；其余功能与 v1.0.22 一致。界面与截图保持一致。不同系统与版本下的界面细节可能略有差异，具体功能以本页说明及当前安装包为准。</p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="common" id="notes" aria-labelledby="notesTitle">
+    <div class="wrap">
+      <div class="common-head">
+        <span class="eyebrow">BEFORE INSTALL · 安装与校验</span>
+        <h2 id="notesTitle">安装之前，先确认这几件事</h2>
+        <p>DIY收益与 DIY余额 均为 Android 原生 APK，通过本站直链或百度网盘分发，无账号体系，数据默认只在手机本地加密保存。下面以 DIY余额 为例，DIY收益 的安装与校验方法相同。</p>
+      </div>
+      <div class="note-grid">
+        <article class="note-card">
+          <span class="n">01</span>
+          <h3>系统要求与安装</h3>
+          <p>系统要求 Android 11（API 30）及以上，已按 targetSdk 35 适配。首次安装需允许浏览器或文件管理器安装未知应用。</p>
+          <p>若手机中已安装上一版 v1.0.19，本版可直接覆盖升级并保留本地数据；改名前旧版（旧包名不同）不能直接覆盖，可并存但不会继承旧版加密数据。</p>
+        </article>
+        <article class="note-card">
+          <span class="n">02</span>
+          <h3>下载后校验 SHA-256</h3>
+          <p>Windows 可用 PowerShell 或 certutil，Linux / macOS 可用 sha256sum；任选其一即可，结果应与上方 SHA-256 一致。校验值不一致时请勿安装，并重新下载。</p>
+          <code class="block">Get-FileHash .\DIY余额-v1.0.23.apk -Algorithm SHA256</code>
+          <p>Linux / macOS：<code>sha256sum DIY余额-v1.0.23.apk</code>；Windows certutil：<code>certutil -hashfile DIY余额-v1.0.23.apk SHA256</code>。</p>
+          <p>校验 DIY收益 包时，请把文件名换成 <code>DIY收益-v1.0.18.apk</code>。</p>
+        </article>
+        <article class="note-card">
+          <span class="n">03</span>
+          <h3>广告与分享免开屏</h3>
+          <p>应用由开屏广告支持。设置页「分享免广告」会展示我的激活码、免开屏状态、邀请台数与累计天数；好友安装并成功激活 1 台 APK，分享人免开屏顺延 7 天，同机跨重装存在限制。</p>
+          <p>免开屏期间启动不初始化广告 SDK、不请求开屏广告；邀请奖励仅限应用内免开屏权益，不可提现或转让。</p>
+        </article>
+      </div>
+      <div class="closing">
+        <b>页面数据：</b>DIY余额 v1.0.23 / 24 · 30.18 MiB · 更新于 2026-12-26；DIY收益 v1.0.18 / 19 · 30.99 MiB · 更新于 2026-12-26。想对比两款工具或前往其他下载入口，可查看 <a href="/download/">官方下载页</a>、<a href="/#/downloads">主站下载中心</a>、<a href="/diyai-mobile.html">DIY-AI 手机端介绍</a>、<a href="/diyai-loader.html">DIY-AI 模型装载器介绍</a>。
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-in">
+    <div class="foot-links">
+      <a href="/">首页</a>
+      <a href="/#/downloads">主站下载中心</a>
+      <a href="/download/">官方下载页</a>
+      <a href="/diyai-mobile.html">DIY-AI 手机端介绍</a>
+      <a href="/diyai-loader.html">DIY-AI 模型装载器介绍</a>
+    </div>
+    <span class="foot-note">© 2026 WASABI LAB（芥末实验室）· 开发者：芥末 · 页面更新于 2026-12-26</span>
+  </div>
+</footer>
+
+<dialog class="imgbox" id="imgbox" aria-label="截图放大预览">
+  <div class="imgbox-in">
+    <button class="imgbox-close" type="button" aria-label="关闭预览">×</button>
+    <p></p>
+  </div>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(function(){
+  var btn=document.getElementById('copySha');
+  var toast=document.getElementById('toast');
+  var code=document.getElementById('shaText');
+  if(!btn||!toast||!code){return;}
+  btn.addEventListener('click',function(){
+    var text=code.textContent.trim();
+    function done(){
+      btn.textContent='已复制';
+      toast.textContent='SHA-256 已复制';
+      toast.classList.add('show');
+      clearTimeout(window.__toastT);
+      window.__toastT=setTimeout(function(){toast.classList.remove('show');btn.textContent='复制';},1800);
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(function(){fallback();});
+    }else{fallback();}
+    function fallback(){
+      try{
+        var ta=document.createElement('textarea');
+        ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done();
+      }catch(e){toast.textContent='复制失败，请手动选择 SHA-256';toast.classList.add('show');}
+    }
+  });
+})();
+</script>
+<script>
+(function(){
+  var box=document.getElementById('imgbox');
+  if(!box||typeof box.showModal!=='function'){return;}
+  var cap=box.querySelector('p');
+  var closeBtn=box.querySelector('.imgbox-close');
+  var pic=null;
+  function getPic(){
+    if(!pic){
+      pic=document.createElement('img');
+      pic.alt='';
+      pic.addEventListener('click',function(){box.close();});
+      box.querySelector('.imgbox-in').insertBefore(pic,cap);
+    }
+    return pic;
+  }
+  function openBox(img){
+    var big=getPic();
+    big.src=img.currentSrc||img.src;
+    big.alt=img.alt||'';
+    var fig=img.closest('figure');
+    var fc=fig?fig.querySelector('figcaption'):null;
+    var text=fc?fc.textContent.trim():(img.alt||'');
+    cap.textContent=text;
+    cap.style.display=text?'block':'none';
+    box.showModal();
+  }
+  document.querySelectorAll('.tour-media img, .shot img').forEach(function(img){
+    img.setAttribute('tabindex','0');
+    img.setAttribute('role','button');
+    img.setAttribute('aria-label','放大查看：'+(img.alt||'应用截图'));
+    img.addEventListener('click',function(){openBox(img);});
+    img.addEventListener('keydown',function(e){
+      if(e.key==='Enter'||e.key===' '){e.preventDefault();openBox(img);}
+    });
+  });
+  closeBtn.addEventListener('click',function(){box.close();});
+  box.addEventListener('click',function(e){
+    if(e.target===box||e.target===box.querySelector('.imgbox-in')||e.target===pic){box.close();}
+  });
+})();
+</script>
+<script>
+(function(){
+  function dlPrimaryOk(url){return new Promise(function(res){if(!url||/^#/.test(url)){res(true);return;}var d=false;var t=setTimeout(function(){if(!d){d=true;res(false);}},4000);fetch(url,{method:'HEAD',cache:'no-store'}).then(function(r){if(d)return;d=true;clearTimeout(t);res(r.ok);}).catch(function(){if(d)return;d=true;res(false);});});}
+  document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[data-fallback]'):null;if(!a)return;var fb=a.getAttribute('data-fallback');if(!fb)return;var p=a.href;e.preventDefault();dlPrimaryOk(p).then(function(y){window.location.href=y?p:fb;});},true);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#f5f2e8">
+<title>DIY-AI 录屏工作台 · Windows 竖屏录屏与 AI 字幕 · 完整功能介绍 | 芥末实验室</title>
+<meta name="description" content="DIY-AI 录屏工作台是一款 Windows 本地录屏工具：支持全屏、窗口、区域录制，系统声音与麦克风同时收录，默认输出竖屏 9:16 成片，也可横屏或同步双份；默认收在系统托盘且不抢前台；录完可按需调用本机模型装载器的 ASR 模型生成 SRT 并烧录带字幕成片，原片保留。">
+<link rel="icon" href="/favicon.ico">
+<style>
+  :root{
+    --bg:#f5f2e8; --bg-2:#efece0; --panel:#fffdf7; --panel-2:#f8f5ea;
+    --ink:#1f2518; --ink-2:#44503c; --muted:#5f6b55; --dim:#66725c;
+    --line:rgba(40,55,28,.13); --line-2:rgba(40,55,28,.24); --line-3:rgba(40,55,28,.38);
+    --lime:#6b8a1a; --lime-2:#55700f; --lime-ink:#101a06; --lime-bright:#c9f25a;
+    --mob:#1d4ed8; --mob-2:#1e3a8a; --mob-soft:rgba(37,99,235,.10); --mob-bright:#93c5fd;
+    --pc:#0f766e; --pc-2:#0b5c56; --pc-soft:rgba(15,118,110,.10); --pc-bright:#7de3d4;
+    --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong",Georgia,"Times New Roman",serif;
+    --sans:"Segoe UI","Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,sans-serif;
+    --mono:"Cascadia Code","JetBrains Mono","SFMono-Regular",Consolas,"Microsoft YaHei UI","Microsoft YaHei",monospace;
+    --maxw:1120px; --pad:24px; --ease:cubic-bezier(.16,1,.3,1);
+    --shadow:0 24px 60px -36px rgba(50,64,30,.28);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:90px;-webkit-text-size-adjust:100%;overflow-x:clip}
+  body{
+    margin:0;color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.78;
+    -webkit-font-smoothing:antialiased;overflow-x:hidden;
+    background-color:var(--bg);
+    background-image:
+      radial-gradient(1000px 580px at 6% -8%, rgba(201,242,90,.17), transparent 62%),
+      radial-gradient(860px 560px at 102% 6%, rgba(123,215,255,.10), transparent 60%),
+      radial-gradient(900px 700px at 50% 108%, rgba(255,209,102,.075), transparent 60%);
+  }
+  ::selection{background:var(--lime);color:#fff}
+  a{color:inherit;text-decoration:none}
+  img{max-width:100%;display:block}
+  h1,h2,h3,h4,p{margin:0}
+  button{font:inherit;cursor:pointer}
+  :focus-visible{outline:2px solid var(--lime);outline-offset:3px;border-radius:6px}
+  .wrap{width:100%;max-width:var(--maxw);margin:0 auto;padding:0 var(--pad)}
+  .mono{font-family:var(--mono)}
+  .skip{position:fixed;left:16px;top:-80px;z-index:999;background:var(--lime);color:#fff;padding:10px 16px;border-radius:99px;font-size:13px;font-weight:700}
+  .skip:focus{top:14px}
+
+  /* top bar */
+  .topbar{position:sticky;top:0;z-index:80;background:rgba(245,242,232,.9);backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);border-bottom:1px solid var(--line)}
+  .topbar-in{max-width:var(--maxw);margin:0 auto;padding:0 var(--pad);min-height:68px;display:flex;align-items:center;gap:20px}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .brand img{width:36px;height:36px;border-radius:11px;box-shadow:0 8px 20px -12px rgba(40,52,25,.35)}
+  .brand strong{display:block;font-family:var(--serif);font-size:16px;letter-spacing:.02em;line-height:1.15}
+  .brand small{display:block;font-family:var(--mono);font-size:8.5px;letter-spacing:.15em;color:var(--muted);margin-top:3px}
+  .top-links{display:flex;align-items:center;gap:4px;margin-left:auto}
+  .top-links a{padding:8px 12px;border-radius:99px;font-size:13px;color:var(--ink-2);transition:background .2s,color .2s;white-space:nowrap}
+  .top-links a:hover{background:rgba(40,52,25,.06);color:var(--ink)}
+  .top-cta{margin-left:6px;padding:9px 15px!important;background:var(--ink)!important;color:#fff!important;font-weight:600}
+
+  /* hero */
+  .hero{padding:56px 0 38px;display:grid;grid-template-columns:1.05fr .95fr;gap:42px;align-items:center}
+  .eyebrow{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--mob);text-transform:uppercase;margin-bottom:14px}
+  .eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 4px var(--mob-soft)}
+  .hero h1{font-family:var(--serif);font-size:clamp(34px,5vw,52px);line-height:1.16;letter-spacing:-.02em;font-weight:800}
+  .hero h1 .hl{position:relative;display:inline-block;color:var(--lime-2)}
+  .hero h1 .hl::after{content:"";position:absolute;left:0;right:0;bottom:3px;height:9px;background:rgba(201,242,90,.48);z-index:-1;border-radius:4px}
+  .hero .lead{margin-top:18px;color:var(--ink-2);font-size:15.5px;line-height:1.9;max-width:610px}
+  .hero .lead b{color:var(--ink);font-weight:700}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:11px 19px;border-radius:99px;border:1px solid transparent;font-size:13.5px;font-weight:700;line-height:1.2;transition:transform .25s var(--ease),background .2s,border-color .2s,box-shadow .25s;white-space:nowrap}
+  .btn:hover{transform:translateY(-2px)}
+  .btn svg{width:15px;height:15px;flex:none}
+  .btn-lime{background:var(--lime-bright);color:var(--lime-ink);box-shadow:0 16px 34px -20px rgba(107,138,26,.75)}
+  .btn-ghost{border-color:var(--line-2);background:rgba(255,253,247,.6);color:var(--ink)}
+  .btn-ghost:hover{border-color:var(--line-3);background:var(--panel)}
+  .hero-facts{display:flex;flex-wrap:wrap;gap:7px;margin-top:22px}
+  .fact{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;background:rgba(255,253,247,.6);padding:5px 10px;font-family:var(--mono);font-size:10px;color:var(--muted);white-space:nowrap}
+  .fact i{width:5px;height:5px;border-radius:50%;background:var(--lime)}
+
+  .hero-stack{display:grid;gap:13px}
+  .mini-card{display:flex;align-items:center;gap:15px;padding:17px 18px;border:1px solid var(--line);border-radius:22px;background:rgba(255,253,247,.88);box-shadow:0 20px 50px -36px rgba(50,64,30,.35);transition:transform .3s var(--ease),border-color .25s}
+  .mini-card:hover{transform:translateY(-3px);border-color:var(--line-2)}
+  .mini-card img{width:58px;height:58px;border-radius:16px;flex:none;object-fit:cover}
+  .mini-card .mc-body{flex:1;min-width:0}
+  .mini-card small{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--muted);margin-bottom:2px}
+  .mini-card strong{display:block;font-family:var(--serif);font-size:19px;line-height:1.3}
+  .mini-card .mc-body > span{display:block;font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.55}
+  .mini-card .arrow{width:32px;height:32px;border-radius:50%;border:1px solid var(--line-2);display:grid;place-items:center;color:var(--ink-2);flex:none;font-size:15px;line-height:1.5;transition:background .2s,transform .25s}
+  .mini-card:hover .arrow{background:var(--lime-bright);transform:translateX(2px);color:var(--lime-ink)}
+  .mini-card.mobile-card{border-left:3px solid #5b93f7}
+  .mini-card.desktop-card{border-left:3px solid #35b5a7}
+  .stack-note{font-family:var(--serif);font-size:12px;font-style:italic;color:var(--muted);text-align:center;padding-top:2px}
+
+  /* app sections */
+  .app-section{padding:58px 0 64px;border-top:1px solid var(--line)}
+  .app-section.desktop{border-top-color:rgba(15,118,110,.16)}
+  .section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:22px;flex-wrap:wrap}
+  .app-id{display:flex;align-items:center;gap:18px}
+  .app-id>img{width:80px;height:80px;border-radius:22px;flex:none;box-shadow:0 18px 34px -22px rgba(30,45,20,.45);border:1px solid var(--line)}
+  .app-id .kicker{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--muted);margin-bottom:5px}
+  .app-id h2{font-family:var(--serif);font-size:clamp(27px,3.4vw,38px);line-height:1.22;font-weight:800;letter-spacing:-.015em}
+  .app-id h2 span{font-weight:600}
+  .app-id h2 em{white-space:nowrap;font-style:normal}
+  .mobile .app-id h2 em{color:var(--mob)}
+  .desktop .app-id h2 em{color:var(--pc)}
+  .tags{display:flex;flex-wrap:wrap;gap:7px;padding-top:6px}
+  .tag{display:inline-flex;align-items:center;padding:5px 10px;border-radius:99px;font-size:11px;font-weight:600;border:1px solid var(--line);background:rgba(255,253,247,.65);color:var(--ink-2);white-space:nowrap}
+  .mobile .tag{background:var(--mob-soft);border-color:rgba(37,99,235,.22);color:var(--mob)}
+  .desktop .tag{background:var(--pc-soft);border-color:rgba(15,118,110,.22);color:var(--pc)}
+  .app-lead{margin-top:18px;max-width:900px;font-size:16px;line-height:1.92;color:var(--ink-2)}
+  .app-lead b{color:var(--ink)}
+
+  .feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:25px}
+  .feature{height:100%;padding:19px 19px 18px;border:1px solid var(--line);border-radius:18px;background:rgba(255,253,247,.72);transition:border-color .25s,transform .25s var(--ease),box-shadow .25s}
+  .feature:hover{border-color:var(--line-2);transform:translateY(-2px);box-shadow:0 18px 38px -30px rgba(50,64,30,.35)}
+  .feature .f-no{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:var(--muted);margin-bottom:7px}
+  .mobile .feature .f-no{color:var(--mob)}
+  .desktop .feature .f-no{color:var(--pc)}
+  .feature h3{font-size:15.5px;line-height:1.45;font-weight:700;color:var(--ink);margin-bottom:6px}
+  .feature p{font-size:13px;line-height:1.82;color:var(--muted)}
+  .feature code{font-family:var(--mono);font-size:.9em;background:rgba(40,52,25,.06);border-radius:5px;padding:1px 4px;overflow-wrap:anywhere}
+
+  .shots{margin-top:24px}
+  .shots-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:11px}
+  .shots-head h3{font-size:14px;font-weight:700;color:var(--ink-2)}
+  .shots-head span{font-size:11px;color:var(--dim);font-family:var(--mono)}
+  .shot-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .shot{min-width:0;border:1px solid var(--line);border-radius:20px;background:var(--panel-2);padding:8px;box-shadow:0 18px 44px -36px rgba(25,40,20,.35)}
+  .shot img{width:100%;height:auto;border-radius:13px;display:block}
+  .shot figcaption{padding:8px 5px 2px;font-size:11.5px;line-height:1.5;color:var(--muted);text-align:center}
+
+  .boundary{margin-top:22px;padding:15px 18px;border:1px solid var(--line);border-left:3px solid #b7a15a;border-radius:14px;background:rgba(255,252,240,.7);font-size:13px;line-height:1.85;color:var(--muted)}
+  .boundary b{color:var(--ink)}
+  .mobile .boundary{border-left-color:#6b9df2}
+  .desktop .boundary{border-left-color:#45ad9f}
+
+  /* download panel */
+  .dl-panel{margin-top:22px;padding:26px 28px;border-radius:24px;color:#f6f4e9;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px 28px;align-items:center;position:relative;overflow:hidden}
+  .mobile .dl-panel{background:linear-gradient(135deg,#0d1d3d 0%,#15346e 56%,#1e4b9c 100%)}
+  .desktop .dl-panel{background:linear-gradient(135deg,#062a2b 0%,#0c4746 56%,#0f625e 100%)}
+  .dl-panel::after{content:"";position:absolute;right:-80px;top:-100px;width:290px;height:290px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.12),transparent 65%);pointer-events:none}
+  .dl-main{position:relative;z-index:1;min-width:0}
+  .dl-kicker{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;color:rgba(246,244,233,.62);margin-bottom:6px}
+  .dl-panel h3{font-family:var(--serif);font-size:clamp(22px,3vw,28px);line-height:1.3;font-weight:800}
+  .dl-panel h3 small{font-family:var(--mono);font-size:13px;font-weight:500;color:var(--mob-bright);margin-left:8px;letter-spacing:.01em}
+  .desktop .dl-panel h3 small{color:var(--pc-bright)}
+  .dl-sub{margin-top:7px;font-size:12.5px;color:rgba(246,244,233,.72);line-height:1.7}
+.dl-actions .dl-sub{overflow-wrap:anywhere}
+  .dl-meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:11px;color:rgba(246,244,233,.7);line-height:1.7}
+  .dl-meta code{font-family:var(--mono);font-size:10.5px;color:#fff;word-break:break-all}
+  .dl-actions{position:relative;z-index:1;display:flex;flex-direction:column;align-items:stretch;gap:8px;min-width:248px}
+  .dl-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 20px;border-radius:14px;font-size:14.5px;font-weight:800;transition:transform .25s var(--ease),filter .2s;text-align:center;border:1px solid transparent}
+  .dl-btn:hover{transform:translateY(-2px);filter:brightness(1.04)}
+  .dl-btn svg{width:16px;height:16px;flex:none}
+  .mobile .dl-btn{background:var(--mob-bright);color:#0b1a33;box-shadow:0 14px 32px -16px rgba(147,197,253,.5)}
+  .desktop .dl-btn{background:var(--pc-bright);color:#062624;box-shadow:0 14px 32px -16px rgba(125,227,212,.5)}
+  .mobile .dl-btn.ghost,.desktop .dl-btn.ghost{min-height:40px;padding:9px 16px;border-radius:12px;background:rgba(255,255,255,.05);color:rgba(246,244,233,.9);border-color:rgba(246,244,233,.3);box-shadow:none;font-size:12.5px;font-weight:600}
+  .mobile .dl-btn.ghost:hover,.desktop .dl-btn.ghost:hover{background:rgba(255,255,255,.11);border-color:rgba(246,244,233,.5)}
+  .dl-mini-row{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+  .dl-mini{display:inline-flex;align-items:center;justify-content:center;min-height:32px;font-size:12px;color:rgba(246,244,233,.76);border-bottom:1px dashed rgba(246,244,233,.28);padding:0 4px}
+  .dl-mini:hover{color:#fff}
+  .dl-sha{grid-column:1 / -1;position:relative;z-index:1;display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.13);min-width:0}
+  .dl-sha span{font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:rgba(246,244,233,.6);flex:none}
+  .dl-sha code{font-family:var(--mono);font-size:10.5px;line-height:1.5;color:#fff;overflow-wrap:anywhere;flex:1;min-width:0}
+  .copy-btn{flex:none;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.08);color:#fff;border-radius:8px;padding:5px 9px;font-size:11px;transition:background .2s,border-color .2s}
+  .copy-btn:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.4)}
+
+  .fineprint{margin-top:11px;border:1px solid var(--line);border-radius:14px;background:rgba(255,253,247,.65);padding:0 15px}
+  .fineprint summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;font-size:12.5px;font-weight:700;color:var(--ink-2)}
+  .fineprint summary::-webkit-details-marker{display:none}
+  .fineprint summary::after{content:"+";font-family:var(--mono);font-size:16px;font-weight:400;color:var(--lime);flex:none}
+  .mobile .fineprint summary::after{color:var(--mob)}
+  .desktop .fineprint summary::after{color:var(--pc)}
+  .fineprint[open] summary::after{content:"−"}
+  .fineprint .fp{padding:0 0 13px;font-size:12.5px;line-height:1.9;color:var(--muted)}
+  .fineprint .fp p+p{margin-top:6px}
+  .fineprint .fp b{color:var(--ink-2)}
+  .fineprint code{font-family:var(--mono);font-size:11px;background:rgba(40,52,25,.06);border-radius:5px;padding:1px 4px;overflow-wrap:anywhere}
+
+  /* common notes */
+  .common{padding:54px 0 22px;border-top:1px solid var(--line)}
+  .common-head .eyebrow{margin-bottom:11px}
+  .common-head h2{font-family:var(--serif);font-size:clamp(25px,3.2vw,34px);line-height:1.25;font-weight:800;letter-spacing:-.01em}
+  .common-head p{margin-top:9px;max-width:790px;font-size:14px;line-height:1.88;color:var(--muted)}
+  .note-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:22px}
+  .note-card{border:1px solid var(--line);border-radius:18px;background:rgba(255,253,247,.72);padding:19px}
+  .note-card .n{display:inline-flex;width:27px;height:27px;border-radius:9px;align-items:center;justify-content:center;background:var(--pc-soft);color:var(--pc);font-family:var(--mono);font-size:11px;font-weight:700;margin-bottom:10px}
+  .note-card h3{font-size:14.5px;font-weight:700;margin-bottom:6px}
+  .note-card p{font-size:12.5px;line-height:1.85;color:var(--muted)}
+  .note-card code{font-family:var(--mono);font-size:11px;background:rgba(40,52,25,.06);border-radius:5px;padding:1px 4px;overflow-wrap:anywhere}
+  .closing{margin-top:20px;padding:16px 18px;border:1px solid var(--line);border-radius:15px;background:rgba(255,253,247,.55);font-size:12.5px;line-height:1.85;color:var(--muted)}
+  .closing b{color:var(--ink-2)}
+  .closing a{color:var(--mob);border-bottom:1px solid rgba(29,78,216,.35)}
+
+  footer.site-foot{margin-top:26px;border-top:1px solid var(--line);padding:24px 0 34px;color:var(--muted);font-size:12px}
+  .foot-in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+  .foot-links{display:flex;flex-wrap:wrap;gap:6px 16px}
+  .foot-links a:hover{color:var(--ink)}
+  .foot-note{font-size:11.5px;color:var(--dim)}
+
+  .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);z-index:200;background:var(--ink);color:#fff;border-radius:99px;padding:9px 16px;font-size:12.5px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:920px){
+    .hero{grid-template-columns:1fr;gap:26px;padding-top:38px}
+    .hero-stack{grid-template-columns:1fr 1fr;align-items:stretch}
+    .stack-note{grid-column:1 / -1}
+    .feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .note-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .dl-panel{grid-template-columns:1fr;padding:23px}
+    .dl-actions{flex-direction:row;align-items:center;flex-wrap:wrap;min-width:0}
+    .dl-btn:not(.ghost){flex:1;min-width:200px}
+    .dl-btn.ghost{flex:0 0 auto}
+    .dl-mini-row{flex:none;justify-content:flex-start}
+  }
+  @media (max-width:720px){
+    :root{--pad:18px}
+    .top-links a:not(.top-cta){display:none}
+    .top-cta{margin-left:auto}
+    .hero{padding:30px 0 24px}
+    .hero h1{font-size:clamp(30px,8.4vw,40px)}
+    .hero-stack{grid-template-columns:1fr}
+    .app-section{padding:40px 0 46px}
+    .app-id{gap:13px;align-items:flex-start}
+    .app-id>img{width:62px;height:62px;border-radius:17px}
+    .app-lead{font-size:14.5px;line-height:1.88}
+    .feature-grid{grid-template-columns:1fr;gap:10px;margin-top:19px}
+    .feature{padding:16px}
+    .shot-grid{display:flex;overflow-x:auto;gap:10px;padding:2px 2px 10px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+    .shot{flex:0 0 min(74vw,270px);scroll-snap-align:start}
+    .dl-panel{padding:20px 18px;border-radius:20px;gap:16px}
+    .dl-panel h3 small{display:block;margin-left:0;margin-top:4px}
+    .dl-actions{flex-direction:column;align-items:stretch}
+    .dl-btn{width:100%;min-width:0}
+    .dl-btn.ghost{width:100%}
+    .dl-mini-row{justify-content:center}
+    .dl-sha{flex-wrap:wrap;gap:6px 9px}
+    .dl-sha span{flex:0 0 100%}
+    .dl-sha code{flex:1 1 70%}
+    .note-grid{grid-template-columns:1fr}
+    .common{padding-top:38px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{scroll-behavior:auto!important;transition-duration:.001ms!important;animation-duration:.001ms!important}
+  }
+
+  /* ---- 拆分页新增：单产品速览卡 / 装载器主视觉 / 单产品强调色 ---- */
+  .hero-preview{display:flex;align-items:center;justify-content:center;min-width:0}
+  .phone-frame{width:min(248px,72vw);padding:9px;border-radius:34px;background:linear-gradient(160deg,#16294f,#0b1428);border:1px solid rgba(147,197,253,.35);box-shadow:0 32px 70px -34px rgba(11,26,51,.7),inset 0 0 0 1px rgba(255,255,255,.06)}
+  .phone-frame img{display:block;width:100%;height:auto;border-radius:25px}
+  .pc-frame{width:100%;max-width:520px;padding:8px;border-radius:18px;background:linear-gradient(160deg,#0c3b3a,#062221);border:1px solid rgba(125,227,212,.3);box-shadow:0 32px 70px -36px rgba(6,42,43,.7)}
+  .pc-frame-bar{display:flex;align-items:center;gap:5px;padding:3px 5px 9px}
+  .pc-frame-bar i{width:7px;height:7px;border-radius:50%;background:rgba(246,244,233,.3)}
+  .pc-frame-bar span{margin-left:6px;font-family:var(--mono);font-size:9px;letter-spacing:.06em;color:rgba(246,244,233,.55)}
+  .pc-frame img{display:block;width:100%;height:auto;border-radius:11px}
+  .spec-card{border:1px solid var(--line);border-radius:24px;background:rgba(255,253,247,.9);box-shadow:var(--shadow);padding:22px 22px 18px}
+  .spec-top{display:flex;align-items:center;gap:14px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+  .spec-top img{width:58px;height:58px;border-radius:16px;flex:none;box-shadow:0 12px 26px -18px rgba(30,45,20,.45)}
+  .spec-top small{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--muted)}
+  .spec-top strong{display:block;font-family:var(--serif);font-size:20px;line-height:1.3;color:var(--ink)}
+  .spec-top span{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+  .spec-list{list-style:none;margin:0;padding:12px 0 4px;display:grid;gap:0}
+  .spec-list li{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:12.5px;line-height:1.65}
+  .spec-list li:last-child{border-bottom:0}
+  .spec-list b{font-weight:600;color:var(--ink-2);white-space:nowrap}
+  .nw{white-space:nowrap}
+  .spec-list span{color:var(--muted);text-align:right}
+  .spec-note{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--mob-soft);color:var(--mob-2);font-size:11.5px;line-height:1.7}
+  .shot-grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .common-head p a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+  .mobile .hero h1 .hl{color:var(--mob)}
+  .mobile .hero h1 .hl::after{background:rgba(147,197,253,.55)}
+  .mobile .note-card .n{background:var(--mob-soft);color:var(--mob)}
+  .desktop .eyebrow{color:var(--pc)}
+  .desktop .eyebrow::before{box-shadow:0 0 0 4px var(--pc-soft)}
+  .desktop .hero h1 .hl{color:var(--pc-2)}
+  .desktop .hero h1 .hl::after{background:rgba(125,227,212,.52)}
+  .desktop .closing a{color:var(--pc);border-bottom-color:rgba(15,118,110,.35)}
+  .desktop .common-head .eyebrow{color:var(--pc)}
+  @media (max-width:920px){
+    .hero-preview{display:none}
+  }
+  @media (max-width:720px){
+    .shot-grid.two{display:flex}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="/" aria-label="返回首页">
+      <img src="/icon-192.png" width="36" height="36" alt="">
+      <span><strong>WASABI LAB</strong><small>DIY-AI · WINDOWS SCREEN RECORDER</small></span>
+    </a>
+    <nav class="top-links" aria-label="页面导航">
+      <a href="#features">功能</a>
+      <a href="#shots">界面预览</a>
+      <a href="#notes">安装说明</a>
+      <a href="/#/downloads">下载中心</a>
+      <a class="top-cta" href="#download">下载 ZIP</a>
+    </nav>
+  </div>
+</header>
+<main id="main" class="desktop">
+  <div class="wrap">
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <span class="eyebrow">WINDOWS SCREEN RECORDER · DIY-AI 录屏工作台</span>
+        <h1 id="page-title">录屏收进托盘，<br>成片<span class="hl">带字幕直接发</span>。</h1>
+        <p class="lead"><b>DIY-AI 录屏工作台</b>是一款 Windows 本地录屏工具：支持<b>全屏 / 窗口 / 区域</b>录制，系统声音与麦克风同时收录，默认输出<b>竖屏 9:16</b> 成片，也可以横屏或同步双份。程序默认收在系统托盘里，不抢前台；录完后点“<b>生成字幕（AI）</b>”，录屏端会按需调用本机<b>模型装载器</b>的 ASR 模型（不再需要提前手动启动语音识别槽位，也不需要连接密码），自动生成 SRT 并烧录带字幕成片，原始成片保留。</p>
+        <div class="hero-actions">
+          <a class="btn btn-lime" href="#features">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+            看录屏功能
+          </a>
+          <a class="btn btn-ghost" href="#download">直接下载完整包</a>
+          <a class="btn btn-ghost" href="/#/downloads">主站下载中心</a>
+        </div>
+        <div class="hero-facts" aria-label="录屏工作台核心信息">
+          <span class="fact"><i></i>Windows 64 位</span>
+          <span class="fact"><i></i>v2.5.3 · 20261225</span>
+          <span class="fact"><i></i>全屏 / 窗口 / 区域</span>
+          <span class="fact"><i></i>竖屏 9:16 · 系统声 + 麦克风</span>
+          <span class="fact"><i></i>托盘后台 · 不抢前台</span>
+          <span class="fact"><i></i>AI 字幕（需模型装载器）</span>
+        </div>
+      </div>
+      <div class="hero-preview">
+        <div class="pc-frame" aria-label="DIY-AI 录屏工作台主界面预览">
+          <div class="pc-frame-bar"><i></i><i></i><i></i><span>DIY-AI 录屏工作台 · 主界面</span></div>
+          <img src="/diyai-assets/screenrec-main-253.webp" width="1180" height="960" alt="DIY-AI 录屏工作台主界面：全屏、窗口、区域三种录制画面，竖屏/横屏/同步双份，系统声与麦克风，输出目录，结果栏与底部官网图片赞助栏">
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="app-section desktop" id="features" aria-labelledby="screenrec-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="app-id">
+          <img src="/diyai-assets/screenrec-icon.webp" width="360" height="360" alt="DIY-AI 录屏工作台图标">
+          <div>
+            <span class="kicker">03 / WINDOWS SCREEN RECORDER · 功能总览</span>
+            <h2 id="screenrec-title"><span class="nw">DIY-AI</span> <span class="nw">录屏工作台</span><br><span>录完就成片，</span><em>字幕本地生成。</em></h2>
+          </div>
+        </div>
+        <div class="tags" aria-label="DIY-AI 录屏工作台 功能标签">
+          <span class="tag">全屏 / 窗口 / 区域</span>
+          <span class="tag">系统声 + 麦克风</span>
+          <span class="tag">竖屏 9:16 / 横屏 / 双份</span>
+          <span class="tag">托盘后台</span>
+          <span class="tag">AI 字幕</span>
+          <span class="tag">独立工作区</span>
+        </div>
+      </div>
+
+      <p class="app-lead"><b>给内容制作人的本地录屏工具</b>：不注册账号、不上传画面；适合录展示页、录手机投屏窗口、录模型界面和操作过程。默认直接输出 1080×1920 的竖屏成片；录完后按需调用模型装载器的本地 ASR 模型，就能得到“<b>画面 + 讲解字幕</b>”的成片。项目数据、录屏文件和音频都留在本机。</p>
+
+      <div class="feature-grid">
+        <article class="feature">
+          <span class="f-no">01 / 三种录制画面</span>
+          <h3>全屏、窗口、区域，按需要选</h3>
+          <p>全屏可选“全部屏幕”或某一块显示器；窗口从下拉列表选，或点“点选窗口”后在屏幕上直接点击目标；区域可框选任意矩形。右侧预览会显示实际入镜画面，竖屏模式下预览就是最终成片构图。</p>
+        </article>
+        <article class="feature">
+          <span class="f-no">02 / 声音分开收，电平看得见</span>
+          <h3>系统声音 + 麦克风，各自开关与音量</h3>
+          <p>系统声音（扬声器回放 loopback）和麦克风可分别启用，每个通道都有实时电平条与 0–200% 音量。设备列表可刷新，支持热插拔；不勾选的通道不会录进成片，AI 字幕也只读取麦克风单轨。</p>
+        </article>
+        <article class="feature">
+          <span class="f-no">03 / 成片画幅</span>
+          <h3>竖屏 9:16 默认，也能横屏与同步双份</h3>
+          <p>竖屏固定输出 1080×1920，可选“铺满裁剪”或“完整留边”；在预览上拖动可调整取景位置。“同步双份”会同时导出横屏（原比例）和竖屏两份。帧率可选 20 / 25 / 30 / 60 fps，画质分标准 / 高清 / 超清。</p>
+        </article>
+        <article class="feature">
+          <span class="f-no">04 / 托盘后台</span>
+          <h3>不占桌面，不抢焦点</h3>
+          <p>启动默认收进系统托盘；左键托盘图标显示主窗口，右键可开始/停止/暂停录制、打开输出文件夹或退出。关闭主窗口只收进托盘，要退出请用托盘菜单；录制停止后主窗口不会自动弹回、不抢焦点，只发托盘通知。全局热键 F9 / F10 默认关闭，需要时可在设置中开启。</p>
+        </article>
+        <article class="feature">
+          <span class="f-no">05 / AI 字幕</span>
+          <h3>按需调用模型装载器，讲解自动变字幕</h3>
+          <p>录制结束后，结果栏和托盘菜单会出现“生成字幕（AI）”。点击后，录屏工作台通过本机模型装载器的控制接口按需获取 ASR 模型：有多个模型时先列出清单让你选，只有一个时直接使用；未加载的模型会按需加载，1–3 号槽位被占用时会列出占用情况并由你决定替换哪个或取消，4 号不参与。不再要求你提前在装载器里手动启动“语音识别（ASR）”槽位，也不需要连接密码；转写期间保持使用租约，不会强停正在使用的槽位。生成 SRT 并烧录 <code>_字幕.mp4</code>，原片保留。</p>
+        </article>
+        <article class="feature">
+          <span class="f-no">06 / 工作区与可靠性</span>
+          <h3>要录的页面可以独立打开；异常退出能恢复</h3>
+          <p>可选的“工作区（独立窗口）”可拖入 HTML / 图片 / 文件，在系统默认程序中打开后自动把新窗口锁定为录制目标；也可随时隐藏、F11 全屏。录制中间片放在输出目录 <code>.screenrec_tmp</code>，正常结束自动清理；程序异常退出后，下次打开主窗口会提示恢复未完成的录制。开始前还会检查输出磁盘剩余空间。</p>
+        </article>
+      </div>
+
+      <div class="shots" id="shots">
+        <div class="shots-head">
+          <h3>界面预览</h3>
+          <span>2.5.3 实机截图 · 测试机环境 · 2026-12-25</span>
+        </div>
+        <div class="shot-grid two">
+          <figure class="shot">
+            <img src="/diyai-assets/screenrec-settings-253.webp" width="560" height="800" loading="lazy" alt="DIY-AI 录屏工作台设置中的 AI 字幕区域：模型装载器连接状态、重新检测、模型装载器位置与怎么设置入口">
+            <figcaption>设置 → AI 字幕：打开就自动检测本机模型装载器的控制接口；位置一般会自动找到，无需预先启动 ASR 槽位，也不需要连接密码。<br>图中为模型装载器尚未就绪时的提示状态。</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="/diyai-assets/screenrec-subtitle.webp" width="720" height="1280" loading="lazy" alt="AI 字幕成片示例：竖屏 9:16 画面，底部中文讲解字幕，由本地模型装载器语音识别转写后烧录">
+            <figcaption>AI 字幕成片示例：用模型装载器的本地语音识别转写麦克风讲解，输出 SRT 并烧录字幕成片，原片保留。截图为测试环境示意。</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="boundary"><b>AI 字幕使用边界：</b>它需要本机运行最新版 <b>DIY-AI 模型装载器</b>；由录屏端按需请求 ASR 模型，不再要求提前手动启动“语音识别（ASR）”槽位，也不需要连接密码。发布包不含模型权重或语音识别模型，模型由你自行准备。AI 字幕只转写麦克风讲解，不读取系统声音；语言由模型自动判断，本版没有语言选择器，也没有内置字幕编辑界面（可导出 .srt 在外部编辑）。只有你点击“生成字幕（AI）”时，才会通过本机回环接口请求模型；不会上传到作者服务器。多个 ASR 模型时由你选择；槽位占用时由你决定替换或取消，4 号槽位不参与。</div>
+
+      <div class="dl-panel" id="download">
+        <div class="dl-main">
+          <span class="dl-kicker">OFFICIAL RELEASE · WINDOWS SCREEN RECORDER</span>
+          <h3>下载 DIY-AI 录屏工作台 <small>v2.5.3 · 2026-12-25 完整包</small></h3>
+          <p class="dl-sub">Windows 64 位 ZIP · 70.77 MiB<span class="nw">（74,204,912 B）</span>· 更新于 2026-12-25</p>
+          <div class="dl-meta">
+            <span>系统要求：Windows 64 位（建议 Windows 10 / 11）</span>
+            <span>顶层目录：<code>DIY-AI-ScreenRec-2.5.3/录屏工作台/</code></span>
+            <span>包含：程序、运行时、README、使用说明与第三方许可；不含模型、配置、日志或录屏文件</span>
+            <span>AI 字幕需要模型装载器里的本地 ASR 模型；本包不包含 ASR / LLM 模型权重</span>
+          </div>
+        </div>
+        <div class="dl-actions">
+          <a class="dl-btn" href="https://sig.jiemoai.work/dl/DIY-AI-ScreenRec-2.5.3-20261225-full.zip" data-fallback="https://jiemoai.work/files/DIY-AI-ScreenRec-2.5.3-20261225-full.zip" download="DIY-AI-ScreenRec-2.5.3-20261225-full.zip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+            下载完整 ZIP
+          </a>
+          <p class="dl-sub">百度网盘暂无当前版本镜像（旧版链接已下架）；最新版请用上方官网直链。</p>
+          <div class="dl-mini-row">
+            <a class="dl-mini" href="/#/downloads">主站下载中心</a>
+            <a class="dl-mini" href="/download/">官方下载页</a>
+          </div>
+        </div>
+        <div class="dl-sha">
+          <span>SHA-256</span>
+          <code>27f2ede010afdccf4144da6abae1fea6a34a06f2c7328707f2e7298138f6b875</code>
+          <button class="copy-btn" type="button" data-copy="27f2ede010afdccf4144da6abae1fea6a34a06f2c7328707f2e7298138f6b875">复制</button>
+        </div>
+      </div>
+
+      <details class="fineprint">
+        <summary>更新内容、AI 字幕与隐私说明</summary>
+        <div class="fp">
+          <p><b>2026-12-25 v2.5.3：</b>主窗口底部加入官网统一图片赞助栏：970×90、最多 6 张图片、每张独立链接、统一“查看详情”按钮与轮播圆点；由官网后台统一配置，默认 8 秒轮播，支持悬停/键盘聚焦暂停；后台关闭、无图或接口不可用时隐藏。广告位不读取录屏内容、不弹窗、不置顶；录制时主窗口收进托盘，不会进入成片。</p>
+          <p><b>2026-12-25 v2.4.0：</b>AI 字幕改为按需调用模型装载器的本机控制接口：不再需要提前手动启动 ASR 槽位，也不需要连接密码；支持多个 ASR 模型的清单选择、按需加载、1–3 号槽位占用时由用户选择替换或取消、4 号槽位不参与、使用租约与忙碌保护；输出 SRT 并烧录字幕成片，原片保留。</p>
+          <p><b>2026-12-25 v2.3.0（旧连接区，已由 v2.4.0 按需控制接口取代）：</b>在“设置”里加入 AI 字幕连接区：显示模型装载器连接状态、自动检测、重新检测、模型装载器位置、自动查找/浏览、可选连接密码与“怎么设置？”步骤帮助；自动检测还会校验连接密码是否正确。AI 字幕继续在结果栏与托盘菜单提供“生成字幕（AI）”，输出 SRT 与带字幕成片并保留原片。</p>
+          <p><b>2026-12-25 v2.2.0（继续保留）：</b>新增 AI 字幕第一版：录制时保留麦克风单轨；录制后可调用模型装载器的 OpenAI 兼容 ASR 接口，生成 SRT 并烧录字幕；同步双份时横屏、竖屏各生成一份。</p>
+          <p><b>2026-12-25 v2.1.0（继续保留）：</b>改为系统托盘后台模式：默认启动收进托盘、关闭主窗口收进托盘、录制停止后不弹回主窗口、不抢焦点；全局热键 F9 / F10 默认关闭。</p>
+          <p><b>AI 字幕与隐私：</b>录屏、系统声、麦克风、字幕和设置默认只保存在本机；只有你主动点击“生成字幕（AI）”时，才把本段麦克风音轨发送到本机回环地址上的模型装载器语音识别接口；不发送到作者服务器。模型装载器、ASR 模型及其许可由模型提供方负责；本软件不内置、不再分发模型权重。</p>
+          <p><b>官网图片赞助栏与隐私：</b>主窗口底部显示一条由官网后台配置的图片赞助栏（970×90，最多 6 张轮播）；仅在打开主窗口时读取广告配置与图片，不读取或上传录屏内容、麦克风音轨、字幕或设备标识。图片位关闭、无图或接口不可用时隐藏；不弹窗、不置顶，按钮/图片点击由系统默认浏览器打开当前图片链接。</p>
+          <p><b>第三方许可：</b>程序使用 Python、Tcl/Tk、tkinterdnd2、mss、SoundCard、NumPy、Pillow 等第三方组件；随包的 FFmpeg（由 ImageIO-FFmpeg 分发）按 GPLv3 许可。完整组件与许可说明见包内《第三方与许可.txt》。</p>
+        </div>
+      </details>
+      <details class="fineprint">
+        <summary>系统要求、安装步骤与校验</summary>
+        <div class="fp">
+          <p><b>系统要求：</b>64 位 Windows（建议 Windows 10 / 11）；需要麦克风才能使用 AI 字幕；输出磁盘需留有足够空间（1080p 录制约 2–4 GB/小时）。</p>
+          <p><b>安装步骤：</b>1) 完整解压 ZIP，不要直接在压缩包里运行；2) 双击 <code>录屏工作台.exe</code>，程序默认收进系统托盘；3) 左键点击托盘图标打开主窗口；4) 选择全屏 / 窗口 / 区域、画幅与声音，点“开始录制”。需要退出程序时，右键托盘图标选“退出”。</p>
+          <p><b>AI 字幕准备：</b>启动最新版模型装载器，让它在后台运行并开启本机控制接口；录屏工作台“设置 → AI 字幕”会自动检测，并显示可用的 ASR 模型数量。模型文件由你自行准备，放到模型装载器能识别的 ASR 模型目录/模型根目录即可。需要生成字幕时点击“生成字幕（AI）”；有多个模型时选择本次要用的模型；槽位被占用时选择替换或取消。无需提前手动启动 ASR 槽位，也不需要连接密码。</p>
+          <p><b>下载校验：</b>PowerShell 可执行 <code>Get-FileHash .\DIY-AI-ScreenRec-2.5.3-20261225-full.zip -Algorithm SHA256</code>，与上方 SHA-256 逐字比对；哈希不一致时不要解压运行。请只从本站直链下载。</p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="common" id="notes" aria-labelledby="notes-title">
+    <div class="wrap">
+      <div class="common-head">
+        <span class="eyebrow">TRAY · AI SUBTITLES · VERIFY</span>
+        <h2 id="notes-title">安装之前，看这三点。</h2>
+        <p>DIY-AI 录屏工作台是独立的 Windows 软件，不依赖模型装载器也能录屏；只有需要“生成字幕（AI）”时，才需要本机运行最新版模型装载器；录屏端会按需请求/加载 ASR 模型，槽位占用时由你确认替换。</p>
+      </div>
+      <div class="note-grid">
+        <article class="note-card">
+          <span class="n">01</span>
+          <h3>它默认在托盘里</h3>
+          <p>双击后先看右下角系统托盘；左键图标打开主窗口，右键菜单可以开始/停止/暂停录制、打开输出文件夹或退出。点主窗口的 × 只是收进托盘；要彻底退出请用托盘菜单“退出”。全局热键 F9/F10 默认关闭。</p>
+        </article>
+        <article class="note-card">
+          <span class="n">02</span>
+          <h3>AI 字幕要先接模型装载器</h3>
+          <p>打开最新版模型装载器并保持运行；录屏工作台“设置 → AI 字幕”会自动检测本机控制接口和可用 ASR 模型。录制完成后点“生成字幕（AI）”，有多个模型时选择，槽位占用时选择替换或取消；不需要提前手动启动 ASR 槽位，也不需要连接密码。模型和 ASR 模型需要你自己准备。</p>
+        </article>
+        <article class="note-card">
+          <span class="n">03</span>
+          <h3>核对哈希，只从官网下载</h3>
+          <p>下载后请核对上方 SHA-256；哈希不一致不要解压运行。请优先使用副站直链，主站文件作兜底；当前暂无该版本的百度网盘镜像。只有在本机确认来源可信时才运行可执行文件。</p>
+        </article>
+      </div>
+      <p class="closing"><b>更多入口：</b>主站软件下载页 <a href="https://jiemoai.work/#/downloads">jiemoai.work/#/downloads</a> 汇总了 DIY-AI 手机端、DIY-AI 模型装载器、DIY-AI 麦克风美声、DIY-AI 录屏工作台、DIY收益与 DIY余额；独立静态下载页 <a href="https://jiemoai.work/download/">jiemoai.work/download/</a> 可直接保存到浏览器书签。相关页面：<a href="/diyai-loader.html">DIY-AI 模型装载器完整介绍</a>、<a href="/diyai-mobile.html">DIY-AI 手机端完整介绍</a>、<a href="/diyai-voice.html">DIY-AI 麦克风美声完整介绍</a>、<a href="/tools/earn.html">DIY收益</a>、<a href="/tools/balance.html">DIY余额</a>。本页截图来自 2026-12-25 测试机；具体功能以当前安装包与软件内说明为准。</p>
+    </div>
+  </section>
+</main>
+
+
+<footer class="site-foot">
+  <div class="wrap foot-in">
+    <div class="foot-links">
+      <a href="/">返回首页</a>
+      <a href="/#/downloads">主站下载中心</a>
+      <a href="/download/">官方下载页</a>
+      <a href="/diyai-loader.html">DIY-AI 模型装载器</a>
+      <a href="/diyai-mobile.html">DIY-AI 手机端</a>
+      <a href="/diyai-voice.html">DIY-AI 麦克风美声</a>
+      <a href="/tools/earn.html">DIY收益</a>
+      <a href="/tools/balance.html">DIY余额</a>
+      <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">吉ICP备2026013381号</a>
+    </div>
+    <span class="foot-note">WASABI LAB · 2026-12-25 更新 · DIY-AI 录屏工作台 v2.5.3 完整包</span>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  var toast = document.getElementById('toast');
+  var timer = 0;
+  function showToast(text) {
+    if (!toast) return;
+    toast.textContent = text;
+    toast.classList.add('show');
+    clearTimeout(timer);
+    timer = setTimeout(function () { toast.classList.remove('show'); }, 1800);
+  }
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-copy]'), function (btn) {
+    btn.addEventListener('click', function () {
+      var text = btn.getAttribute('data-copy') || '';
+      if (!text) return;
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(function () {
+          btn.textContent = '已复制';
+          showToast('SHA-256 已复制');
+          setTimeout(function () { btn.textContent = '复制'; }, 1800);
+        }, function () {
+          if (fallbackCopy(text)) {
+            btn.textContent = '已复制';
+            showToast('SHA-256 已复制');
+            setTimeout(function () { btn.textContent = '复制'; }, 1800);
+          } else {
+            showToast('复制失败，请手动选择文本');
+          }
+        });
+      } else if (fallbackCopy(text)) {
+        btn.textContent = '已复制';
+        showToast('SHA-256 已复制');
+        setTimeout(function () { btn.textContent = '复制'; }, 1800);
+      } else {
+        showToast('复制失败，请手动选择文本');
+      }
+    });
+  });
+})();
+</script>
+<script>
+(function(){
+  function dlPrimaryOk(url){return new Promise(function(res){if(!url||/^#/.test(url)){res(true);return;}var d=false;var t=setTimeout(function(){if(!d){d=true;res(false);}},4000);fetch(url,{method:'HEAD',cache:'no-store'}).then(function(r){if(d)return;d=true;clearTimeout(t);res(r.ok);}).catch(function(){if(d)return;d=true;clearTimeout(t);res(false);});});}
+  document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[data-fallback]'):null;if(!a)return;var fb=a.getAttribute('data-fallback');if(!fb)return;var p=a.href;e.preventDefault();dlPrimaryOk(p).then(function(y){window.location.href=y?p:fb;});},true);
+})();
+</script>
+</body>
+</html>

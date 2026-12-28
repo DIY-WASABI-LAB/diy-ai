@@ -1,0 +1,16 @@
+{
+  "_note": "示例模板：请复制为 data/site.json 并按实际部署填写。本仓库不包含任何有效密钥、广告位 ID 或回调地址。",
+  "site": {
+    "name": "DIY-AI",
+    "url": "https://example.com"
+  },
+  "mobileApp": {
+    "appKey": ""
+  },
+  "mobileAds": {
+    "postback": {
+      "secret": ""
+    }
+  },
+  "linkEndpoints": []
+}

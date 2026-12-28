@@ -1,0 +1,569 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#f5f2e8">
+<title>DIY-AI 麦克风美声 · Windows 实时音色转换 · 完整功能介绍 | 芥末实验室</title>
+<meta name="description" content="DIY-AI 麦克风美声是一款 Windows 实时变声软件：参考音频直换音色，不用训练、不用转写校准；内置音色提取器去背景音乐与响度统一；MeanVC2 120ms + WASAPI 低延迟；本包含自研框架 + 可商用的 UVR/CAM++ 模型 + 精简运行环境（Python/依赖/CUDA/FFmpeg）；不含 MeanVC2（未获再分发授权）、VB-Cable（需 VB-Audio 授权）等；均需自行合法获取，说明中仅作依赖/兼容说明。仅限本人或已获授权的目标声音，严禁冒充、诈骗等违法用途。">
+<link rel="icon" href="/favicon.ico">
+<style>
+  :root{
+    --bg:#f5f2e8; --bg-2:#efece0; --panel:#fffdf7; --panel-2:#f8f5ea;
+    --ink:#1f2518; --ink-2:#44503c; --muted:#5f6b55; --dim:#66725c;
+    --line:rgba(40,55,28,.13); --line-2:rgba(40,55,28,.24); --line-3:rgba(40,55,28,.38);
+    --lime:#6b8a1a; --lime-2:#55700f; --lime-ink:#101a06; --lime-bright:#c9f25a;
+    --mob:#1d4ed8; --mob-2:#1e3a8a; --mob-soft:rgba(37,99,235,.10); --mob-bright:#93c5fd;
+    --pc:#0f766e; --pc-2:#0b5c56; --pc-soft:rgba(15,118,110,.10); --pc-bright:#7de3d4;
+    --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong",Georgia,"Times New Roman",serif;
+    --sans:"Segoe UI","Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,sans-serif;
+    --mono:"Cascadia Code","JetBrains Mono","SFMono-Regular",Consolas,"Microsoft YaHei UI","Microsoft YaHei",monospace;
+    --maxw:1120px; --pad:24px; --ease:cubic-bezier(.16,1,.3,1);
+    --shadow:0 24px 60px -36px rgba(50,64,30,.28);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:90px;-webkit-text-size-adjust:100%;overflow-x:clip}
+  body{
+    margin:0;color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.78;
+    -webkit-font-smoothing:antialiased;overflow-x:hidden;
+    background-color:var(--bg);
+    background-image:
+      radial-gradient(1000px 580px at 6% -8%, rgba(201,242,90,.17), transparent 62%),
+      radial-gradient(860px 560px at 102% 6%, rgba(123,215,255,.10), transparent 60%),
+      radial-gradient(900px 700px at 50% 108%, rgba(255,209,102,.075), transparent 60%);
+  }
+  ::selection{background:var(--lime);color:#fff}
+  a{color:inherit;text-decoration:none}
+  img{max-width:100%;display:block}
+  h1,h2,h3,h4,p{margin:0}
+  button{font:inherit;cursor:pointer}
+  :focus-visible{outline:2px solid var(--lime);outline-offset:3px;border-radius:6px}
+  .wrap{width:100%;max-width:var(--maxw);margin:0 auto;padding:0 var(--pad)}
+  .mono{font-family:var(--mono)}
+  .skip{position:fixed;left:16px;top:-80px;z-index:999;background:var(--lime);color:#fff;padding:10px 16px;border-radius:99px;font-size:13px;font-weight:700}
+  .skip:focus{top:14px}
+
+  /* top bar */
+  .topbar{position:sticky;top:0;z-index:80;background:rgba(245,242,232,.9);backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);border-bottom:1px solid var(--line)}
+  .topbar-in{max-width:var(--maxw);margin:0 auto;padding:0 var(--pad);min-height:68px;display:flex;align-items:center;gap:20px}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .brand img{width:36px;height:36px;border-radius:11px;box-shadow:0 8px 20px -12px rgba(40,52,25,.35)}
+  .brand strong{display:block;font-family:var(--serif);font-size:16px;letter-spacing:.02em;line-height:1.15}
+  .brand small{display:block;font-family:var(--mono);font-size:8.5px;letter-spacing:.15em;color:var(--muted);margin-top:3px}
+  .top-links{display:flex;align-items:center;gap:4px;margin-left:auto}
+  .top-links a{padding:8px 12px;border-radius:99px;font-size:13px;color:var(--ink-2);transition:background .2s,color .2s;white-space:nowrap}
+  .top-links a:hover{background:rgba(40,52,25,.06);color:var(--ink)}
+  .top-cta{margin-left:6px;padding:9px 15px!important;background:var(--ink)!important;color:#fff!important;font-weight:600}
+
+  /* hero */
+  .hero{padding:56px 0 38px;display:grid;grid-template-columns:1.05fr .95fr;gap:42px;align-items:center}
+  .eyebrow{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--mob);text-transform:uppercase;margin-bottom:14px}
+  .eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 4px var(--mob-soft)}
+  .hero h1{font-family:var(--serif);font-size:clamp(34px,5vw,52px);line-height:1.16;letter-spacing:-.02em;font-weight:800}
+  .hero h1 .hl{position:relative;display:inline-block;color:var(--lime-2)}
+  .hero h1 .hl::after{content:"";position:absolute;left:0;right:0;bottom:3px;height:9px;background:rgba(201,242,90,.48);z-index:-1;border-radius:4px}
+  .hero .lead{margin-top:18px;color:var(--ink-2);font-size:15.5px;line-height:1.9;max-width:610px}
+  .hero .lead b{color:var(--ink);font-weight:700}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:11px 19px;border-radius:99px;border:1px solid transparent;font-size:13.5px;font-weight:700;line-height:1.2;transition:transform .25s var(--ease),background .2s,border-color .2s,box-shadow .25s;white-space:nowrap}
+  .btn:hover{transform:translateY(-2px)}
+  .btn svg{width:15px;height:15px;flex:none}
+  .btn-lime{background:var(--lime-bright);color:var(--lime-ink);box-shadow:0 16px 34px -20px rgba(107,138,26,.75)}
+  .btn-ghost{border-color:var(--line-2);background:rgba(255,253,247,.6);color:var(--ink)}
+  .btn-ghost:hover{border-color:var(--line-3);background:var(--panel)}
+  .hero-facts{display:flex;flex-wrap:wrap;gap:7px;margin-top:22px}
+  .fact{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;background:rgba(255,253,247,.6);padding:5px 10px;font-family:var(--mono);font-size:10px;color:var(--muted);white-space:nowrap}
+  .fact i{width:5px;height:5px;border-radius:50%;background:var(--lime)}
+
+  .hero-stack{display:grid;gap:13px}
+  .mini-card{display:flex;align-items:center;gap:15px;padding:17px 18px;border:1px solid var(--line);border-radius:22px;background:rgba(255,253,247,.88);box-shadow:0 20px 50px -36px rgba(50,64,30,.35);transition:transform .3s var(--ease),border-color .25s}
+  .mini-card:hover{transform:translateY(-3px);border-color:var(--line-2)}
+  .mini-card img{width:58px;height:58px;border-radius:16px;flex:none;object-fit:cover}
+  .mini-card .mc-body{flex:1;min-width:0}
+  .mini-card small{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--muted);margin-bottom:2px}
+  .mini-card strong{display:block;font-family:var(--serif);font-size:19px;line-height:1.3}
+  .mini-card .mc-body > span{display:block;font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.55}
+  .mini-card .arrow{width:32px;height:32px;border-radius:50%;border:1px solid var(--line-2);display:grid;place-items:center;color:var(--ink-2);flex:none;font-size:15px;line-height:1.5;transition:background .2s,transform .25s}
+  .mini-card:hover .arrow{background:var(--lime-bright);transform:translateX(2px);color:var(--lime-ink)}
+  .mini-card.mobile-card{border-left:3px solid #5b93f7}
+  .mini-card.desktop-card{border-left:3px solid #35b5a7}
+  .stack-note{font-family:var(--serif);font-size:12px;font-style:italic;color:var(--muted);text-align:center;padding-top:2px}
+
+  /* app sections */
+  .app-section{padding:58px 0 64px;border-top:1px solid var(--line)}
+  .app-section.desktop{border-top-color:rgba(15,118,110,.16)}
+  .section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:22px;flex-wrap:wrap}
+  .app-id{display:flex;align-items:center;gap:18px}
+  .app-id>img{width:80px;height:80px;border-radius:22px;flex:none;box-shadow:0 18px 34px -22px rgba(30,45,20,.45);border:1px solid var(--line)}
+  .app-id .kicker{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--muted);margin-bottom:5px}
+  .app-id h2{font-family:var(--serif);font-size:clamp(27px,3.4vw,38px);line-height:1.22;font-weight:800;letter-spacing:-.015em}
+  .app-id h2 span{font-weight:600}
+  .app-id h2 em{white-space:nowrap;font-style:normal}
+  .mobile .app-id h2 em{color:var(--mob)}
+  .desktop .app-id h2 em{color:var(--pc)}
+  .tags{display:flex;flex-wrap:wrap;gap:7px;padding-top:6px}
+  .tag{display:inline-flex;align-items:center;padding:5px 10px;border-radius:99px;font-size:11px;font-weight:600;border:1px solid var(--line);background:rgba(255,253,247,.65);color:var(--ink-2);white-space:nowrap}
+  .mobile .tag{background:var(--mob-soft);border-color:rgba(37,99,235,.22);color:var(--mob)}
+  .desktop .tag{background:var(--pc-soft);border-color:rgba(15,118,110,.22);color:var(--pc)}
+  .app-lead{margin-top:18px;max-width:900px;font-size:16px;line-height:1.92;color:var(--ink-2)}
+  .app-lead b{color:var(--ink)}
+
+  .feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:25px}
+  .feature{height:100%;padding:19px 19px 18px;border:1px solid var(--line);border-radius:18px;background:rgba(255,253,247,.72);transition:border-color .25s,transform .25s var(--ease),box-shadow .25s}
+  .feature:hover{border-color:var(--line-2);transform:translateY(-2px);box-shadow:0 18px 38px -30px rgba(50,64,30,.35)}
+  .feature .f-no{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:var(--muted);margin-bottom:7px}
+  .mobile .feature .f-no{color:var(--mob)}
+  .desktop .feature .f-no{color:var(--pc)}
+  .feature h3{font-size:15.5px;line-height:1.45;font-weight:700;color:var(--ink);margin-bottom:6px}
+  .feature p{font-size:13px;line-height:1.82;color:var(--muted)}
+  .feature code{font-family:var(--mono);font-size:.9em;background:rgba(40,52,25,.06);border-radius:5px;padding:1px 4px;overflow-wrap:anywhere}
+
+  .shots{margin-top:24px}
+  .shots-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:11px}
+  .shots-head h3{font-size:14px;font-weight:700;color:var(--ink-2)}
+  .shots-head span{font-size:11px;color:var(--dim);font-family:var(--mono)}
+  .shot-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .shot{min-width:0;border:1px solid var(--line);border-radius:20px;background:var(--panel-2);padding:8px;box-shadow:0 18px 44px -36px rgba(25,40,20,.35)}
+  .shot img{width:100%;height:auto;border-radius:13px;display:block}
+  .shot figcaption{padding:8px 5px 2px;font-size:11.5px;line-height:1.5;color:var(--muted);text-align:center}
+
+  .boundary{margin-top:22px;padding:15px 18px;border:1px solid var(--line);border-left:3px solid #b7a15a;border-radius:14px;background:rgba(255,252,240,.7);font-size:13px;line-height:1.85;color:var(--muted)}
+  .boundary b{color:var(--ink)}
+  .mobile .boundary{border-left-color:#6b9df2}
+  .desktop .boundary{border-left-color:#45ad9f}
+
+  /* download panel */
+  .dl-panel{margin-top:22px;padding:26px 28px;border-radius:24px;color:#f6f4e9;display:grid;grid-template-columns:1fr auto;gap:22px 28px;align-items:center;position:relative;overflow:hidden}
+  .mobile .dl-panel{background:linear-gradient(135deg,#0d1d3d 0%,#15346e 56%,#1e4b9c 100%)}
+  .desktop .dl-panel{background:linear-gradient(135deg,#062a2b 0%,#0c4746 56%,#0f625e 100%)}
+  .dl-panel::after{content:"";position:absolute;right:-80px;top:-100px;width:290px;height:290px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.12),transparent 65%);pointer-events:none}
+  .dl-main{position:relative;z-index:1;min-width:0}
+  .dl-kicker{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;color:rgba(246,244,233,.62);margin-bottom:6px}
+  .dl-panel h3{font-family:var(--serif);font-size:clamp(22px,3vw,28px);line-height:1.3;font-weight:800}
+  .dl-panel h3 small{font-family:var(--mono);font-size:13px;font-weight:500;color:var(--mob-bright);margin-left:8px;letter-spacing:.01em}
+  .desktop .dl-panel h3 small{color:var(--pc-bright)}
+  .dl-sub{margin-top:7px;font-size:12.5px;color:rgba(246,244,233,.72);line-height:1.7}
+  .dl-meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:11px;color:rgba(246,244,233,.7);line-height:1.7}
+  .dl-meta code{font-family:var(--mono);font-size:10.5px;color:#fff;word-break:break-all}
+  .dl-actions{position:relative;z-index:1;display:flex;flex-direction:column;align-items:stretch;gap:8px;min-width:248px}
+  .dl-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 20px;border-radius:14px;font-size:14.5px;font-weight:800;transition:transform .25s var(--ease),filter .2s;text-align:center;border:1px solid transparent}
+  .dl-btn:hover{transform:translateY(-2px);filter:brightness(1.04)}
+  .dl-btn svg{width:16px;height:16px;flex:none}
+  .mobile .dl-btn{background:var(--mob-bright);color:#0b1a33;box-shadow:0 14px 32px -16px rgba(147,197,253,.5)}
+  .desktop .dl-btn{background:var(--pc-bright);color:#062624;box-shadow:0 14px 32px -16px rgba(125,227,212,.5)}
+  .mobile .dl-btn.ghost,.desktop .dl-btn.ghost{min-height:40px;padding:9px 16px;border-radius:12px;background:rgba(255,255,255,.05);color:rgba(246,244,233,.9);border-color:rgba(246,244,233,.3);box-shadow:none;font-size:12.5px;font-weight:600}
+  .mobile .dl-btn.ghost:hover,.desktop .dl-btn.ghost:hover{background:rgba(255,255,255,.11);border-color:rgba(246,244,233,.5)}
+  .dl-mini-row{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+  .dl-mini{display:inline-flex;align-items:center;justify-content:center;min-height:32px;font-size:12px;color:rgba(246,244,233,.76);border-bottom:1px dashed rgba(246,244,233,.28);padding:0 4px}
+  .dl-mini:hover{color:#fff}
+  .dl-sha{grid-column:1 / -1;position:relative;z-index:1;display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.13);min-width:0}
+  .dl-sha span{font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:rgba(246,244,233,.6);flex:none}
+  .dl-sha code{font-family:var(--mono);font-size:10.5px;line-height:1.5;color:#fff;overflow-wrap:anywhere;flex:1;min-width:0}
+  .copy-btn{flex:none;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.08);color:#fff;border-radius:8px;padding:5px 9px;font-size:11px;transition:background .2s,border-color .2s}
+  .copy-btn:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.4)}
+
+  .fineprint{margin-top:11px;border:1px solid var(--line);border-radius:14px;background:rgba(255,253,247,.65);padding:0 15px}
+  .fineprint summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;font-size:12.5px;font-weight:700;color:var(--ink-2)}
+  .fineprint summary::-webkit-details-marker{display:none}
+  .fineprint summary::after{content:"+";font-family:var(--mono);font-size:16px;font-weight:400;color:var(--lime);flex:none}
+  .mobile .fineprint summary::after{color:var(--mob)}
+  .desktop .fineprint summary::after{color:var(--pc)}
+  .fineprint[open] summary::after{content:"−"}
+  .fineprint .fp{padding:0 0 13px;font-size:12.5px;line-height:1.9;color:var(--muted)}
+  .fineprint .fp p+p{margin-top:6px}
+  .fineprint .fp b{color:var(--ink-2)}
+  .fineprint code{font-family:var(--mono);font-size:11px;background:rgba(40,52,25,.06);border-radius:5px;padding:1px 4px;overflow-wrap:anywhere}
+
+  /* common notes */
+  .common{padding:54px 0 22px;border-top:1px solid var(--line)}
+  .common-head .eyebrow{margin-bottom:11px}
+  .common-head h2{font-family:var(--serif);font-size:clamp(25px,3.2vw,34px);line-height:1.25;font-weight:800;letter-spacing:-.01em}
+  .common-head p{margin-top:9px;max-width:790px;font-size:14px;line-height:1.88;color:var(--muted)}
+  .note-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:22px}
+  .note-card{border:1px solid var(--line);border-radius:18px;background:rgba(255,253,247,.72);padding:19px}
+  .note-card .n{display:inline-flex;width:27px;height:27px;border-radius:9px;align-items:center;justify-content:center;background:var(--pc-soft);color:var(--pc);font-family:var(--mono);font-size:11px;font-weight:700;margin-bottom:10px}
+  .note-card h3{font-size:14.5px;font-weight:700;margin-bottom:6px}
+  .note-card p{font-size:12.5px;line-height:1.85;color:var(--muted)}
+  .note-card code{font-family:var(--mono);font-size:11px;background:rgba(40,52,25,.06);border-radius:5px;padding:1px 4px;overflow-wrap:anywhere}
+  .closing{margin-top:20px;padding:16px 18px;border:1px solid var(--line);border-radius:15px;background:rgba(255,253,247,.55);font-size:12.5px;line-height:1.85;color:var(--muted)}
+  .closing b{color:var(--ink-2)}
+  .closing a{color:var(--mob);border-bottom:1px solid rgba(29,78,216,.35)}
+
+  footer.site-foot{margin-top:26px;border-top:1px solid var(--line);padding:24px 0 34px;color:var(--muted);font-size:12px}
+  .foot-in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+  .foot-links{display:flex;flex-wrap:wrap;gap:6px 16px}
+  .foot-links a:hover{color:var(--ink)}
+  .foot-note{font-size:11.5px;color:var(--dim)}
+
+  .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);z-index:200;background:var(--ink);color:#fff;border-radius:99px;padding:9px 16px;font-size:12.5px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:920px){
+    .hero{grid-template-columns:1fr;gap:26px;padding-top:38px}
+    .hero-stack{grid-template-columns:1fr 1fr;align-items:stretch}
+    .stack-note{grid-column:1 / -1}
+    .feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .note-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .dl-panel{grid-template-columns:1fr;padding:23px}
+    .dl-actions{flex-direction:row;align-items:center;flex-wrap:wrap;min-width:0}
+    .dl-btn:not(.ghost){flex:1;min-width:200px}
+    .dl-btn.ghost{flex:0 0 auto}
+    .dl-mini-row{flex:none;justify-content:flex-start}
+  }
+  @media (max-width:720px){
+    :root{--pad:18px}
+    .top-links a:not(.top-cta){display:none}
+    .top-cta{margin-left:auto}
+    .hero{padding:30px 0 24px}
+    .hero h1{font-size:clamp(30px,8.4vw,40px)}
+    .hero-stack{grid-template-columns:1fr}
+    .app-section{padding:40px 0 46px}
+    .app-id{gap:13px;align-items:flex-start}
+    .app-id>img{width:62px;height:62px;border-radius:17px}
+    .app-lead{font-size:14.5px;line-height:1.88}
+    .feature-grid{grid-template-columns:1fr;gap:10px;margin-top:19px}
+    .feature{padding:16px}
+    .shot-grid{display:flex;overflow-x:auto;gap:10px;padding:2px 2px 10px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+    .shot{flex:0 0 min(74vw,270px);scroll-snap-align:start}
+    .dl-panel{padding:20px 18px;border-radius:20px;gap:16px}
+    .dl-panel h3 small{display:block;margin-left:0;margin-top:4px}
+    .dl-actions{flex-direction:column;align-items:stretch}
+    .dl-btn{width:100%;min-width:0}
+    .dl-btn.ghost{width:100%}
+    .dl-mini-row{justify-content:center}
+    .dl-sha{flex-wrap:wrap;gap:6px 9px}
+    .dl-sha span{flex:0 0 100%}
+    .dl-sha code{flex:1 1 70%}
+    .note-grid{grid-template-columns:1fr}
+    .common{padding-top:38px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{scroll-behavior:auto!important;transition-duration:.001ms!important;animation-duration:.001ms!important}
+  }
+
+  /* ---- 拆分页新增：单产品速览卡 / 装载器主视觉 / 单产品强调色 ---- */
+  .hero-preview{display:flex;align-items:center;justify-content:center;min-width:0}
+  .phone-frame{width:min(248px,72vw);padding:9px;border-radius:34px;background:linear-gradient(160deg,#16294f,#0b1428);border:1px solid rgba(147,197,253,.35);box-shadow:0 32px 70px -34px rgba(11,26,51,.7),inset 0 0 0 1px rgba(255,255,255,.06)}
+  .phone-frame img{display:block;width:100%;height:auto;border-radius:25px}
+  .pc-frame{width:100%;max-width:520px;padding:8px;border-radius:18px;background:linear-gradient(160deg,#0c3b3a,#062221);border:1px solid rgba(125,227,212,.3);box-shadow:0 32px 70px -36px rgba(6,42,43,.7)}
+  .pc-frame-bar{display:flex;align-items:center;gap:5px;padding:3px 5px 9px}
+  .pc-frame-bar i{width:7px;height:7px;border-radius:50%;background:rgba(246,244,233,.3)}
+  .pc-frame-bar span{margin-left:6px;font-family:var(--mono);font-size:9px;letter-spacing:.06em;color:rgba(246,244,233,.55)}
+  .pc-frame img{display:block;width:100%;height:auto;border-radius:11px}
+  .spec-card{border:1px solid var(--line);border-radius:24px;background:rgba(255,253,247,.9);box-shadow:var(--shadow);padding:22px 22px 18px}
+  .spec-top{display:flex;align-items:center;gap:14px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+  .spec-top img{width:58px;height:58px;border-radius:16px;flex:none;box-shadow:0 12px 26px -18px rgba(30,45,20,.45)}
+  .spec-top small{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--muted)}
+  .spec-top strong{display:block;font-family:var(--serif);font-size:20px;line-height:1.3;color:var(--ink)}
+  .spec-top span{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+  .spec-list{list-style:none;margin:0;padding:12px 0 4px;display:grid;gap:0}
+  .spec-list li{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:12.5px;line-height:1.65}
+  .spec-list li:last-child{border-bottom:0}
+  .spec-list b{font-weight:600;color:var(--ink-2);white-space:nowrap}
+  .nw{white-space:nowrap}
+  .spec-list span{color:var(--muted);text-align:right}
+  .spec-note{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--mob-soft);color:var(--mob-2);font-size:11.5px;line-height:1.7}
+  .shot-grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .common-head p a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+  .mobile .hero h1 .hl{color:var(--mob)}
+  .mobile .hero h1 .hl::after{background:rgba(147,197,253,.55)}
+  .mobile .note-card .n{background:var(--mob-soft);color:var(--mob)}
+  .desktop .eyebrow{color:var(--pc)}
+  .desktop .eyebrow::before{box-shadow:0 0 0 4px var(--pc-soft)}
+  .desktop .hero h1 .hl{color:var(--pc-2)}
+  .desktop .hero h1 .hl::after{background:rgba(125,227,212,.52)}
+  .desktop .closing a{color:var(--pc);border-bottom-color:rgba(15,118,110,.35)}
+  .desktop .common-head .eyebrow{color:var(--pc)}
+  @media (max-width:920px){
+    .hero-preview{display:none}
+  }
+  @media (max-width:720px){
+    .shot-grid.two{display:flex}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="/" aria-label="返回首页">
+      <img src="/icon-192.png" width="36" height="36" alt="">
+      <span><strong>WASABI LAB</strong><small>DIY-AI · WINDOWS VOICE</small></span>
+    </a>
+    <nav class="top-links" aria-label="页面导航">
+      <a href="#features">功能</a>
+      <a href="#shots">界面预览</a>
+      <a href="#notes">安装说明</a>
+      <a href="/#/downloads">下载中心</a>
+      <a class="top-cta" href="#download">下载精简集成包</a>
+    </nav>
+  </div>
+</header><main id="main" class="desktop">
+  <div class="wrap">
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <span class="eyebrow">WINDOWS VOICE · DIY-AI 麦克风美声</span>
+        <h1 id="page-title">选一段参考音色，<br>实时<span class="hl">换成你的声音</span>。</h1>
+        <p class="lead"><b>DIY-AI 麦克风美声</b>是一款 Windows 实时变声软件：选一段目标音色（视频/音频里提取，或直接选 wav），对着麦克风说话，就能在微信、游戏、会议里用这个音色实时发声。不用训练、不用写中文稿、不用跟读校准；内置音色提取器自动分说话人、去背景音乐、统一响度；<b>本包含自研框架与可商用的 UVR 人声净化模型、CAM++ 声纹模型</b>（均附许可/归属）；不含 MeanVC2（未获再分发授权）、VB-Cable（需 VB-Audio 授权）等。精简运行环境（Python/依赖/CUDA/FFmpeg）已集成在软件文件夹（音色引擎\py）；MeanVC2 与 VB-Cable 需自行准备。</p>
+        <div class="hero-actions">
+          <a class="btn btn-lime" href="#features">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+            看麦克风美声功能
+          </a>
+          <a class="btn btn-ghost" href="#download">直接下载精简集成包</a>
+          <a class="btn btn-ghost" href="/#/downloads">主站下载中心</a>
+        </div>
+        <div class="hero-facts" aria-label="麦克风美声核心信息">
+          <span class="fact"><i></i>Windows 10/11 64 位</span>
+          <span class="fact"><i></i>v4.0 · 20261225 </span>
+          <span class="fact"><i></i>自研框架 + UVR/CAM++ 模型</span>
+          <span class="fact"><i></i>约 0.24–0.26 秒（不含外部缓冲）</span>
+          <span class="fact"><i></i>需要 NVIDIA 显卡</span>
+        </div>
+      </div>
+      <div class="hero-preview">
+        <div class="pc-frame" aria-label="DIY-AI 麦克风美声主界面预览">
+          <div class="pc-frame-bar"><i></i><i></i><i></i><span>DIY-AI 麦克风美声 · 主通道</span></div>
+          <img src="/diyai-assets/voice-main.webp" width="780" height="680" alt="DIY-AI 麦克风美声主界面：目标音色下拉、麦克风与虚拟声卡选择、开始变声、底部模型/音色/净化自检与作者官网/广告位">
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="app-section desktop" id="features" aria-labelledby="voice-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="app-id">
+          <img src="/icon-192.png" width="360" height="360" alt="DIY-AI 麦克风美声图标">
+          <div>
+            <span class="kicker">02 / WINDOWS VOICE · 功能总览</span>
+            <h2 id="voice-title"><span class="nw">DIY-AI</span> <span class="nw">麦克风美声</span><br><span>参考音频一换，</span><em>音色就变。</em></h2>
+          </div>
+        </div>
+        <div class="tags" aria-label="DIY-AI 麦克风美声 功能标签">
+          <span class="tag">参考音频直换音色</span>
+          <span class="tag">MeanVC2 120ms</span>
+          <span class="tag">WASAPI 低延迟</span>
+          <span class="tag">音色提取 / 去 BGM</span>
+          <span class="tag">虚拟声卡</span>
+          <span class="tag">精简集成包 · UVR/CAM++ 已含</span>
+        </div>
+      </div>
+
+      <p class="app-lead">Windows 端的<b>实时音色转换工具</b>。旧做法要先把目标声音转成中文稿、自己照读、再对比校准；现在改成<b>参考音频直换</b>：把目标人的一段干净语音作为参考，软件用 MeanVC2 实时把你的麦克风换成这个音色。换音色就是换参考音频，不训练、不为每个声音单独存模型；参考音色优先使用净化版，原始拼接保留为 <code>_raw</code> 备份。</p>
+
+      <div class="feature-grid">
+        <article class="feature">
+          <span class="f-no">01 / 参考音频直换音色</span>
+          <h3>不训练、不校准，换一段参考就换音色</h3>
+          <p>在「目标音色」下拉里选一段参考音频，点「应用音色」即生效；运行中切换参考也会热切换（约 0.4 秒重算音色）。音色只由参考音频决定，不再需要「目标转写 → 中文稿 → 跟读 → 差值」的旧校准流程；模型固定为 MeanVC2 120ms，不需要为每个声音单独挂模型。</p>
+        </article>
+        <article class="feature">
+          <span class="f-no">02 / 音色提取器</span>
+          <h3>从视频/音频里把目标人声分出来</h3>
+          <p>内置「音色提取器」：导入视频或音频，自动做语音活动检测、CAM++ 声纹聚类，把不同说话人拆开；对每个说话人拼接后用 MDX-Net（Kim_Vocal_2）去除背景音乐/伴奏，统一响度到约 -23dB，并另存原始拼接 <code>_raw</code>。30 秒以内的素材处理一般几十秒；提取完回主软件选音色即可。</p>
+        </article>
+        <article class="feature">
+          <span class="f-no">03 / 低延迟</span>
+          <h3>用的是 WASAPI，不是 MME</h3>
+          <p>输入/输出自动优先 Windows WASAPI 低延迟共享模式，识别并跳过「声音映射器」占位设备。实测（RTX 3080、120ms 档、3 步）：输入/输出设备缓冲各约 22ms，推理约 28–48ms，端到端估算约 <b>0.24–0.26 秒</b>，连续运行无欠载；界面会按实际估算动态显示，不写死。VB-Cable、微信/游戏与系统混音自身的缓冲不在本软件控制内。参考音色切换、首次出声会额外花约 0.4 秒做音色计算。</p>
+        </article>
+        <article class="feature">
+          <span class="f-no">04 / 电脑盲可用</span>
+          <h3>只留两个页面，其余都替你收好</h3>
+          <p>主界面只保留「主通道」「虚拟声卡」两页：选音色 → 应用 → 开始变声 → 在微信/游戏里把麦克风选成「美声」。底部自检行直接显示模型、当前音色（净化版/原始版）、净化模型是否就绪；模型装载器不在旁边时会自动查找（配置/同级目录/注册表/浅层搜索），找不到才让你选一次并记住。音色提取器、开始变声、耳返、设备错误都有中文提示。</p>
+        </article>
+        <article class="feature">
+          <span class="f-no">05 / 精简集成包</span>
+          <h3>自研框架 + 可商用模型 + 精简环境，一个文件夹</h3>
+          <p>精简集成包含麦克风美声自研主程序、服务/提取脚本、文档与出厂配置，以及可商用的 UVR 人声净化模型（Kim 作者声明 / MIT）与 CAM++ 声纹（Apache-2.0，附许可/归属）。精简运行环境已集成在 <code>音色引擎\py</code>（Python 3.11/依赖、onnxruntime-gpu、CUDA/cuDNN 运行库与 FFmpeg；约 2.0GB），解压即可使用，无需另行配置环境。MeanVC2 模型/代码未获再分发授权、不随包；VB-Cable 需自行安装或取得 VB-Audio 授权。放置与核验见包内《依赖说明.txt》《环境说明.txt》。</p>
+        </article>
+        <article class="feature">
+          <span class="f-no">06 / 使用场景</span>
+          <h3>微信、游戏、会议，麦克风选「美声」就行</h3>
+          <p>装好 VB-Cable 后，主软件把变声结果送到虚拟麦克风；在微信、游戏或会议软件里把麦克风选成「美声」，对方听到的就是变声后的声音。耳返可选，外放时建议关闭或戴耳机；切换参考音色不影响正在使用的麦克风设置。主界面只保留最常用的按钮，不需要看说明书也能开始。</p>
+        </article>
+      </div>
+
+      <div class="shots" id="shots">
+        <div class="shots-head">
+          <h3>界面预览</h3>
+          <span>780 宽实机截图 · 2026-12-25 测试版同源界面</span>
+        </div>
+        <div class="shot-grid two">
+          <figure class="shot">
+            <img src="/diyai-assets/voice-latency.webp" width="780" height="680" loading="lazy" alt="DIY-AI 麦克风美声运行中：WASAPI 低延迟，界面显示声音延迟约 0.26 秒">
+            <figcaption>运行中：WASAPI 低延迟，界面动态显示估算延迟；实测约 0.24–0.26 秒</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="/diyai-assets/voice-legal.webp" width="706" height="619" loading="lazy" alt="DIY-AI 麦克风美声启动时的使用须知与免责声明，含合法使用、声音授权、隐私、广告与第三方许可说明">
+            <figcaption>启动须知：合法使用与声音授权、数据隐私、广告位与第三方、免责声明、作者联系方式</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="boundary"><b>使用小提示：</b>精简集成包含自研框架与 UVR/CAM++ 模型；不含 MeanVC2 与 VB-Cable，也不含目标音色示例、旧校准录音、提取结果或本机使用数据；目标音色请用音色提取器从你合法可用的视频/音频里准备，或选择已有 wav。请只使用本人或已获明确授权的目标声音；详细条款见软件启动时的《使用须知与免责声明》与包内《第三方与许可.txt》。</div>
+
+      <div class="dl-panel" id="download">
+        <div class="dl-main">
+          <span class="dl-kicker">OFFICIAL RELEASE · WINDOWS FULL PACKAGE</span>
+          <h3>下载 DIY-AI 麦克风美声 <small>v4.0 · 2026-12-25 </small></h3>
+          <p class="dl-sub">Windows 64 位基础 ZIP · 1,553.96 MiB<span class="nw">（1,629,451,159 B）</span>· 更新于 2026-12-25</p>
+          <div class="dl-meta">
+            <span>运行前提：Windows 10/11 64 位 · NVIDIA 显卡 · 精简运行环境已集成（Python/依赖/CUDA/FFmpeg）；MeanVC2 模型/代码需自行准备（未授权，不随包）；VB-Cable 需自行安装或取得授权；UVR/CAM++ 已随精简集成包</span>
+            <span>顶层目录：<code>DIY-AI-MicBeauty-4.0/麦克风美声/</code></span>
+            <span>仅含：自研框架（主程序/服务/提取脚本/文档/出厂配置）+ <b>UVR/CAM++ 模型 + 精简运行环境（Python/依赖/CUDA/FFmpeg）</b>；不含 MeanVC2（未授权）、VB-Cable（需授权）；不含目标音色、旧校准录音或本机使用数据</span>
+            <span>虚拟声卡 VB-Cable 为第三方驱动，本包不含，请自行安装并遵守 VB-Audio 许可</span>
+          </div>
+        </div>
+        <div class="dl-actions">
+          <a class="dl-btn" href="https://sig.jiemoai.work/dl/DIY-AI-MicBeauty-4.0-20261225.zip" data-fallback="https://jiemoai.work/files/DIY-AI-MicBeauty-4.0-20261225.zip" download="DIY-AI-MicBeauty-4.0-20261225.zip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+            下载精简集成包（1.52 GiB）
+          </a>
+          </a>
+          <p class="dl-sub">精简集成包 1,553.96 MiB（副站主用，主站备用地址 302 到副站）；已集成精简运行环境（Python/依赖/CUDA/FFmpeg）与 UVR/CAM++ 模型；MeanVC2 与 VB-Cable 需另行准备。详见《依赖说明.txt》《环境说明.txt》。</p>
+          <div class="dl-mini-row">
+            <a class="dl-mini" href="/#/downloads">主站下载中心</a>
+            <a class="dl-mini" href="/download/">官方下载页</a>
+          </div>
+        </div>
+        <div class="dl-sha">
+          <span>SHA-256</span>
+          <code>9da05119ebec1657523655add153239aba9415c69000c8a8d39b70535037d5ba</code>
+          <button class="copy-btn" type="button" data-copy="9da05119ebec1657523655add153239aba9415c69000c8a8d39b70535037d5ba">复制</button>
+        </div>
+      </div>
+
+      <details class="fineprint">
+        <summary>更新内容、启动须知与授权说明</summary>
+        <div class="fp">
+          <p><b>2026-12-25 v4.0 （首个精简集成包）：</b>实时链路固定为 MeanVC2 120ms + 参考音频直换音色；新增参考音频净化（MDX-Net Kim_Vocal_2）与响度统一、音色下拉去重并优先净化版；MeanVC2 改用整段参考（最多 35 秒）提音色；界面收敛为「主通道」「虚拟声卡」两页，去掉转写/校准/引擎选择/高级参数；输入/输出改 WASAPI 低延迟并修复线程 COM 启动问题；新增启动《使用须知与免责声明》、作者/官网/广告位、第三方许可与模型位置自动定位。</p>
+          <p><b>声音与合规：</b>仅可使用本人或已取得明确授权的目标声音；严禁冒充、诈骗、虚假信息、色情、绕过风控等违法用途。详细条款见软件启动时的《使用须知与免责声明》及包内《第三方与许可.txt》。购买、授权、分发或广告合作请联系作者。</p>
+          <p><b>数据与联网：</b>参考音频、目标音色、模型、配置与提取结果默认只保存在本机，不上传作者；启动/刷新时仅向官网请求广告位配置，不携带本机音频或文件；点击广告跳转外部浏览器。</p>
+          <p><b>广告位：</b>页脚广告位由 jiemoai.work 控制台下发；不可用时显示「广告位招租 · 商务/广告合作请联系作者（QQ 1057787214）」。点击广告会跳转外部链接。</p>
+          <p><b>模型与许可：</b>本精简集成包含自研框架，以及允许商业使用的 UVR 人声净化模型（Kim 作者声明/MIT，附 NOTICE/README）与 CAM++ 声纹（Apache-2.0，附 NOTICE/LICENSE）；不包含 MeanVC2（未获再分发授权，仅作兼容/依赖说明）与 VB-Cable；精简运行环境（Python/依赖/CUDA/FFmpeg）已随包。完整说明见包内《第三方与许可.txt》。</p>
+        </div>
+      </details>
+      <details class="fineprint">
+        <summary>系统要求、安装步骤与校验</summary>
+        <div class="fp">
+          <p><b>运行前提：</b>64 位 Windows 10/11；NVIDIA 显卡；可用 USB 麦克风；耳返可选。精简运行环境（Python 3.11/依赖/CUDA/FFmpeg）已集成在软件文件夹；MeanVC2 代码与模型需自行准备（未获再分发授权）；VB-Cable 需自行安装或取得授权；UVR/CAM++ 已随精简集成包。详细路径见《依赖说明.txt》《环境说明.txt》。</p>
+          <p><b>安装步骤：</b>1) 解压精简集成包（已含精简运行环境）；2) MeanVC2 模型/代码、VB-Cable 另行准备（UVR/CAM++ 已随精简集成包）；3) 运行 <code>麦克风美声.exe</code>，首次启动阅读并同意使用须知；4) 用「音色提取器」从合法来源的视频/音频提取目标声音（或「选择wav…」选一段干净语音）；5) 返回主软件选音色 → 应用音色 → 开始变声；6) 在微信/游戏里把麦克风选成「美声」。</p>
+          <p><b>依赖放置位置：</b>UVR/CAM++、Python 运行时/依赖/CUDA/FFmpeg 已随精简集成包；MeanVC2 代码/模型、VB-Cable 按《依赖说明.txt》另行准备；软件会自动定位 MeanVC2 模型与模型装载器，找不到时点底部状态行选择一次。目标音色由你准备，包内不提供示例音色。</p>
+          <p><b>下载校验：</b>PowerShell 可执行 <code>Get-FileHash .\DIY-AI-MicBeauty-4.0-20261225.zip -Algorithm SHA256</code>，与上方 SHA-256 逐字比对；不一致时不要解压运行。请只从本站直链下载。</p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="common" id="notes" aria-labelledby="notes-title">
+    <div class="wrap">
+      <div class="common-head">
+        <span class="eyebrow">INSTALL &amp; AUTHORIZATION</span>
+        <h2 id="notes-title">安装之前，看这三点。</h2>
+        <p>麦克风美声是独立的 Windows 软件；精简集成包含自研框架、可商用的 UVR/CAM++ 模型与精简运行环境；MeanVC2 与 VB-Cable 需另行准备。</p>
+      </div>
+      <div class="note-grid">
+        <article class="note-card">
+          <span class="n">01</span>
+          <h3>先装虚拟声卡，再选麦克风</h3>
+          <p>请自行安装 VB-Cable（本包不含）；安装后音频设备里会出现「美声 (VB-Audio Virtual Cable)」。主软件里「虚拟麦克风」选它，微信/游戏里也把麦克风选成「美声」，对方就会听到变声后的声音。耳返需要外放时可能回声，建议戴耳机或关闭耳返。</p>
+        </article>
+        <article class="note-card">
+          <span class="n">02</span>
+          <h3>目标音色要自己合法准备</h3>
+          <p>用「音色提取器」从你有权使用的视频/音频里提取：会自动拆说话人、去 BGM、统一响度，并优先输出净化版；原始拼接另存 <code>_raw</code>。也可以直接「选择wav…」选一段 3–10 秒以上的干净人声。请只用本人或已获明确授权的目标声音；包内不含示例音色。</p>
+        </article>
+        <article class="note-card">
+          <span class="n">03</span>
+          <h3>下载后核对一下 SHA-256</h3>
+          <p>下载后请核对 SHA-256；哈希不一致不要解压运行。精简集成包含自研框架与 UVR/CAM++ 模型；不含 MeanVC2 与 VB-Cable，也不含示例音色；这些需自行合法准备。开始使用即表示同意软件启动时的使用须知。</p>
+        </article>
+      </div>
+      <p class="closing"><b>更多入口：</b>主站软件下载页 <a href="https://jiemoai.work/#/downloads">jiemoai.work/#/downloads</a> 汇总了 DIY-AI 模型装载器、DIY-AI 手机端、DIY-AI 麦克风美声、DIY-AI 录屏工作台、DIY收益与 DIY余额；独立静态下载页 <a href="https://jiemoai.work/download/">jiemoai.work/download/</a> 可直接保存到浏览器书签。相关页面：<a href="/diyai-loader.html">DIY-AI 模型装载器完整介绍</a>、<a href="/diyai-mobile.html">DIY-AI 手机端完整介绍</a>、<a href="/diyai-screenrec.html">DIY-AI 录屏工作台完整介绍</a>、<a href="/tools/earn.html">DIY收益</a>、<a href="/tools/balance.html">DIY余额</a>。本页截图来自 2026-12-25 测试机；具体功能以当前安装包与启动须知为准。</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-in">
+    <div class="foot-links">
+      <a href="/">返回首页</a>
+      <a href="/#/downloads">主站下载中心</a>
+      <a href="/download/">官方下载页</a>
+      <a href="/diyai-mobile.html">DIY-AI 手机端</a>
+      <a href="/diyai-voice.html">DIY-AI 麦克风美声</a>
+      <a href="/diyai-screenrec.html">DIY-AI 录屏工作台</a>
+      <a href="/tools/earn.html">DIY收益</a>
+      <a href="/tools/balance.html">DIY余额</a>
+      <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">吉ICP备2026013381号</a>
+    </div>
+    <span class="foot-note">WASABI LAB · 2026-12-25 更新 · DIY-AI 麦克风美声 v4.0 </span>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  var toast = document.getElementById('toast');
+  var timer = 0;
+  function showToast(text) {
+    if (!toast) return;
+    toast.textContent = text;
+    toast.classList.add('show');
+    clearTimeout(timer);
+    timer = setTimeout(function () { toast.classList.remove('show'); }, 1800);
+  }
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-copy]'), function (btn) {
+    btn.addEventListener('click', function () {
+      var text = btn.getAttribute('data-copy') || '';
+      if (!text) return;
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(function () {
+          btn.textContent = '已复制';
+          showToast('SHA-256 已复制');
+          setTimeout(function () { btn.textContent = '复制'; }, 1800);
+        }, function () {
+          if (fallbackCopy(text)) {
+            btn.textContent = '已复制';
+            showToast('SHA-256 已复制');
+            setTimeout(function () { btn.textContent = '复制'; }, 1800);
+          } else {
+            showToast('复制失败，请手动选择文本');
+          }
+        });
+      } else if (fallbackCopy(text)) {
+        btn.textContent = '已复制';
+        showToast('SHA-256 已复制');
+        setTimeout(function () { btn.textContent = '复制'; }, 1800);
+      } else {
+        showToast('复制失败，请手动选择文本');
+      }
+    });
+  });
+})();
+</script>
+<script>
+(function(){
+  function dlPrimaryOk(url){return new Promise(function(res){if(!url||/^#/.test(url)){res(true);return;}var d=false;var t=setTimeout(function(){if(!d){d=true;res(false);}},4000);fetch(url,{method:'HEAD',cache:'no-store'}).then(function(r){if(d)return;d=true;clearTimeout(t);res(r.ok);}).catch(function(){if(d)return;d=true;clearTimeout(t);res(false);});});}
+  document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[data-fallback]'):null;if(!a)return;var fb=a.getAttribute('data-fallback');if(!fb)return;var p=a.href;e.preventDefault();dlPrimaryOk(p).then(function(y){window.location.href=y?p:fb;});},true);
+})();
+</script>
+</body>
+</html>

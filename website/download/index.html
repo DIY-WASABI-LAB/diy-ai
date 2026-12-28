@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="index, follow">
+<title>软件下载 · DIY-AI 手机端、模型装载器、麦克风美声、录屏工作台、DIY-GO 与手机小工具</title>
+<meta name="description" content="下载 DIY-AI 手机端（Android）、DIY-AI 模型装载器（Windows）、DIY-AI 麦克风美声（Windows 实时变声完整包）、DIY-AI 录屏工作台（Windows 录屏与 AI 字幕完整包）、DIY-GO（Android 手机端+Windows 同步端+dsh-phone-cast 插件），以及 DIY收益、DIY余额两款独立 Android 小工具的正式版安装包；查看功能要点、版本与 SHA-256，并进入各软件完整的介绍/说明入口。">
+<style>
+  .meta a{color:var(--brand-dark);text-decoration:none}
+  .meta a:hover{text-decoration:underline}
+  :root{
+    --bg:#f4f6f8;
+    --card:#ffffff;
+    --ink:#17202a;
+    --dim:#5d6875;
+    --line:#dfe5ec;
+    --brand:#2563eb;
+    --brand-dark:#1d4ed8;
+    --brand-soft:#eaf1ff;
+    --pc:#0f766e;
+    --pc-dark:#0f5f59;
+    --pc-soft:#e8f7f5;
+    --warn:#8a5a17;
+    --warn-bg:#fbf3e2;
+    --warn-line:#ecd9ae;
+    --mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  html,body{max-width:100%;overflow-x:hidden}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    background:radial-gradient(circle at 20% 0%,#e8f0ff 0,#f4f6f8 34rem);
+    color:var(--ink);
+    line-height:1.65;
+    width:100%;
+    max-width:100%;
+    padding:max(18px,env(safe-area-inset-top)) 16px max(36px,env(safe-area-inset-bottom));
+  }
+  .wrap{max-width:1080px;width:100%;min-width:0;margin:0 auto}
+  header.hero{padding:10px 0 22px}
+  .eyebrow{
+    display:inline-block;margin-bottom:10px;padding:4px 10px;border:1px solid #cdddff;
+    border-radius:999px;background:rgba(255,255,255,.72);color:var(--brand-dark);
+    font-size:12px;font-weight:700;letter-spacing:.08em;
+  }
+  h1{font-size:clamp(26px,5vw,40px);line-height:1.18;letter-spacing:-.02em}
+  .lead{margin-top:10px;max-width:760px;color:var(--dim);font-size:15px}
+  .url{margin-top:10px;font-family:var(--mono);font-size:12.5px;color:var(--dim);word-break:break-all}
+  .url a{color:inherit;text-decoration:none}
+  .grid{display:grid;grid-template-columns:1fr;gap:18px;margin-top:20px}
+  .card{
+    min-width:0;max-width:100%;background:var(--card);border:1px solid var(--line);
+    border-radius:20px;padding:22px;box-shadow:0 10px 30px rgba(23,32,42,.07);
+  }
+  .card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:8px}
+  .platform{font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--dim)}
+  .badge{
+    flex:0 0 auto;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800;
+    background:var(--brand-soft);color:var(--brand-dark);
+  }
+  .badge.pc{background:var(--pc-soft);color:var(--pc-dark)}
+  .badge.tool-earn{background:#edf5dc;color:#4d6a0d}
+  .badge.tool-bal{background:#e3f3fa;color:#155277}
+  h2{font-size:22px;line-height:1.3;margin:2px 0 6px}
+  .sub{color:var(--dim);font-size:14px;margin-bottom:16px}
+  .features{list-style:none;display:grid;gap:9px;margin:16px 0 18px}
+  .features li{position:relative;padding-left:24px;font-size:14px;overflow-wrap:anywhere}
+  .features li::before{
+    content:"";position:absolute;left:2px;top:.58em;width:8px;height:8px;border-radius:50%;
+    background:var(--brand);box-shadow:0 0 0 4px var(--brand-soft);
+  }
+  .pc .features li::before{background:var(--pc);box-shadow:0 0 0 4px var(--pc-soft)}
+  .download{
+    display:flex;align-items:center;justify-content:center;gap:10px;width:100%;
+    min-height:54px;padding:15px 18px;border-radius:14px;text-decoration:none;
+    color:#fff;font-size:17px;font-weight:800;text-align:center;
+    background:var(--brand);box-shadow:0 8px 18px rgba(37,99,235,.25);
+  }
+  .download:active{background:var(--brand-dark)}
+  .download.pc{background:var(--pc);box-shadow:0 8px 18px rgba(15,118,110,.22)}
+  .download.pc:active{background:var(--pc-dark)}
+  .download.mirror{
+    margin-top:10px;min-height:50px;padding:13px 18px;font-size:16px;
+    background:#fff;color:var(--brand-dark);border:1.5px solid #a8c1ff;box-shadow:none;
+  }
+  .download.mirror.pc{background:#fff;color:var(--pc-dark);border-color:#8bd3ca;box-shadow:none}
+  .download.mirror:active{background:var(--brand-soft)}
+  .download.mirror.pc:active{background:var(--pc-soft)}
+  .download.tool-earn{background:#55720f;box-shadow:0 8px 18px rgba(85,114,15,.25)}
+  .download.tool-earn:active{background:#425a0b}
+  .download.tool-bal{background:#155277;box-shadow:0 8px 18px rgba(21,82,119,.25)}
+  .download.tool-bal:active{background:#0f3f5d}
+  .download.mirror.tool-earn{background:#fff;color:#425a0b;border:1.5px solid #a8c77a;box-shadow:none}
+  .download.mirror.tool-earn:active{background:#edf5dc}
+  .download.mirror.tool-bal{background:#fff;color:#0f3f5d;border:1.5px solid #8cc4d8;box-shadow:none}
+  .download.mirror.tool-bal:active{background:#e3f3fa}
+  .download.secondary{margin-top:10px;min-height:50px;padding:13px 18px;font-size:15.5px;background:#fff;color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
+  .download.secondary:active{background:#f3f6f9}
+  .tool.earn .features li::before{background:#6b8a1a;box-shadow:0 0 0 4px #edf5dc}
+  .tool.balance .features li::before{background:#1f7a9c;box-shadow:0 0 0 4px #e3f3fa}
+  .mirror-note{margin-top:10px;font-size:13px;line-height:1.7;color:var(--dim);overflow-wrap:anywhere}
+  .mirror-note b{color:var(--ink)}
+  .meta{margin-top:16px;border-top:1px solid var(--line);padding-top:13px}
+  .row{display:flex;gap:12px;padding:6px 0;font-size:13.5px;min-width:0}
+  .k{flex:0 0 72px;color:var(--dim)}
+  .v{flex:1;min-width:0;word-break:break-all;overflow-wrap:anywhere}
+  .v.mono{font-family:var(--mono);font-size:12px;line-height:1.55}
+  .v.plain{font-family:inherit}
+  .requirements{
+    margin-top:14px;padding:12px 13px;border-radius:12px;background:#f7f9fb;
+    border:1px solid var(--line);font-size:13px;color:var(--dim);
+  }
+  .requirements b{color:var(--ink)}
+  .section-title{margin:26px 0 4px;font-size:20px}
+  .tools-intro{margin:4px 0 0;color:var(--dim);font-size:13.5px;line-height:1.75}
+  .tools-intro a{color:var(--brand-dark);font-weight:700;text-decoration:none}
+  .tools-grid{display:grid;grid-template-columns:1fr;gap:18px;margin-top:14px}
+  .steps{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px}
+  .step{background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px}
+  .step .num{
+    display:inline-flex;width:26px;height:26px;border-radius:9px;align-items:center;justify-content:center;
+    background:var(--brand-soft);color:var(--brand-dark);font-weight:900;font-size:13px;margin-bottom:8px;
+  }
+  .step h3{font-size:15.5px;margin-bottom:5px}
+  .step p{font-size:13.5px;color:var(--dim);overflow-wrap:anywhere}
+  code{font-family:var(--mono);font-size:.92em;background:#f1f4f8;padding:1px 5px;border-radius:5px}
+  .notice{
+    margin-top:18px;border:1px solid var(--warn-line);background:var(--warn-bg);
+    color:#6b4a16;border-radius:16px;padding:17px;font-size:13.5px;
+  }
+  .notice b{color:var(--warn)}
+  footer{margin-top:26px;text-align:center;color:var(--dim);font-size:12.5px}
+  footer a{color:var(--dim);text-decoration:none;margin:0 8px}
+  @media (min-width:900px){
+    .grid.two{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+    .tools-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+    .steps.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .steps.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .steps.five{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .card{padding:26px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="eyebrow">DIY-AI OFFICIAL DOWNLOAD</span>
+    <h1>下载 DIY-AI 手机端、模型装载器、麦克风美声、录屏工作台、DIY-GO 与手机小工具</h1>
+    <p class="lead">DIY-AI 手机端（Android）、DIY-AI 模型装载器（Windows）、DIY-AI 麦克风美声（Windows 实时变声）与 DIY-AI 录屏工作台（Windows 本地录屏与 AI 字幕）是四款独立软件：手机端适合随身对话、角色卡扮演与多 AI 人物设置，可加载本机 GGUF 模型或连接模型接口，PC 端首次使用信令前需手机授权；授权后手机端用房间号 + Key 加入同一房间，即可使用模型装载器的本地模型与书库；模型装载器可在本地运行 AI 模型、管理离线书库，并支持语音识别（ASR）、文字识别（OCR）、音乐/音频生成、实时变声（VC）、语音、图像与视频创作，选一个模型文件夹即可自动识别装载（仅 3D 模型暂不支持）；麦克风美声用参考音频直换实时音色、内置音色提取；精简集成包只含自研框架，MeanVC2/UVR 等第三方依赖需自备，不含第三方运行时/模型/驱动；录屏工作台支持全屏/窗口/区域录制、系统声+麦克风与竖屏 9:16 成片，并可通过模型装载器的语音识别生成 AI 字幕。DIY余额、DIY收益两款提供主站直链与最新百度网盘镜像；手机端、模型装载器、录屏工作台暂无当前版本百度网盘镜像（旧版链接已下架），请使用官网直链；麦克风美声为精简集成包（仅自研框架），仅提供官网直链；DIY-GO 手机端 1.7.4、Windows 同步端 1.3.6 与 dsh-phone-cast 插件 0.6.0 目前仅提供官网直链（暂无百度网盘镜像）。七款独立软件各有完整的介绍入口；同步端与插件为 DIY-GO 配套组件。</p>
+    <div class="url">官方下载页：<a href="https://jiemoai.work/download/">https://jiemoai.work/download/</a></div>
+  </header>
+
+  <main>
+    <div class="grid two">
+      <section class="card" aria-labelledby="android-title">
+        <div class="card-head">
+          <div>
+            <div class="platform">ANDROID APK · 独立应用</div>
+            <h2 id="android-title">DIY-AI 手机端</h2>
+          </div>
+          <span class="badge">1.54 / 290</span>
+        </div>
+        <p class="sub">适用于 Android 手机的独立应用，可加载手机本机 GGUF 模型，也可配置局域网或线上模型接口使用。本版本（v1.54 / 290）与上一发布版 v1.53（289）同包名、同签名，可直接覆盖升级并保留本地数据；v289 等同包名版本会被覆盖升级，更早且包名不同的旧版可共存安装，不会覆盖该旧版或迁移其旧数据。</p>
+
+        <ul class="features">
+          <li>随时随地进行 AI 对话，本地保存会话与设置；支持手机本机 GGUF、局域网 / 线上接口 / P2P 网关连接；支持角色卡专区与 AI 一键生成角色卡。</li>
+          <li>多 AI 人物设置：同一聊天页可添加多个 AI，分别设置头像、名字、人设与当前对话对象；开启「AI 语音」后可导入参考音色，开启「AI 视频」后可管理人物图片素材（每个 AI 最多 8 张）。</li>
+          <li>PC 端首次需手机授权；授权后用房间号 + Key 加入同一房间，可经 P2P 使用电脑上的模型与离线书库，也可把手机角色卡导入电脑端书库；在电脑书库角色卡详情点「载入手机角色卡」，可把 PNG、WebP、JPG、JSON（Tavern V1/V2、catai、通用、DIY-AI）与 HTML 角色卡一键载入手机「角色卡专区」。</li>
+          <li>5 套主题可选；内置浏览器与收藏夹；签到、邀请激活码与看广告得免费时长。</li>
+        </ul>
+
+        <a class="download" href="https://sig.jiemoai.work/dl/DIY-AI-290.apk" data-fallback="https://jiemoai.work/download/DIY-AI-290.apk" download="DIY-AI-290.apk" rel="noopener">下载 Android APK</a>
+        <div class="mirror-note"><b>百度网盘暂无当前版本镜像（旧版链接已下架）。</b>最新版 1.54 / 290 请用上方官网直链；下载后请核对 SHA-256。</div>
+        <a class="download secondary" href="/diyai-mobile.html">查看手机端完整介绍</a>
+
+        <div class="meta">
+          <div class="row"><span class="k">文件名</span><span class="v mono">DIY-AI-290.apk</span></div>
+          <div class="row"><span class="k">官网直链</span><span class="v mono"><a href="https://jiemoai.work/download/DIY-AI-290.apk" target="_blank" rel="noopener">https://jiemoai.work/download/DIY-AI-290.apk</a></span></div>
+          <div class="row"><span class="k">版本</span><span class="v plain">versionName 1.54 · versionCode 290</span></div>
+          <div class="row"><span class="k">大小</span><span class="v plain">28,369,377 B（约 27.06 MiB）</span></div>
+          <div class="row"><span class="k">SHA256</span><span class="v mono">682126435FCDBA9F4428EA0F328182D31BB0016821D00663E900EE4658D60D56</span></div>
+          <div class="row"><span class="k">更新日期</span><span class="v plain">2026-12-28 构建并上架本下载页</span></div>
+        </div>
+
+        <div class="requirements">
+          <b>系统要求：</b>Android 7.0（API 24）及以上；安装时需按系统提示允许当前浏览器或文件管理器安装未知应用。
+        </div>
+        <div class="requirements" style="margin-top:12px">
+          <b>本轮更新：</b>应用版本 1.54（versionCode 290）：接入「远端装载器模型」——经 P2P 网关联通 DIY-AI 模型装载器控制面（/control/v1/*），连接模型页可刷新列表、加载并租用电脑上已装的 LLM 模型，就绪后直接以该远端模型聊天；本机 GGUF（本地连接 1/2/3）与远端装载器模型分流不混用。信令信息保护延续 1.53/289：房间 Key 仍为 Android Keystore AES-256-GCM 密文存应用私有存储（别名 diyai.p2p.aes.v1，随机 IV），localStorage 配置中 key 恒为空；loadCfg 旧明文兜底回写进一步收敛为白名单字段。同为包名 ink.yuexi.app.diy.ai、同签名，可直接覆盖升级并保留本地数据；保留正式签名。
+        </div>
+      </section>
+
+      <section class="card pc" aria-labelledby="windows-title">
+        <div class="card-head">
+          <div>
+            <div class="platform">WINDOWS ZIP · 独立软件</div>
+            <h2 id="windows-title">DIY-AI 模型装载器</h2>
+          </div>
+          <span class="badge pc">1.00 · 20261225 广告修复</span>
+        </div>
+        <p class="sub">独立的 Windows 本地 AI 模型装载器：在本机运行 GGUF 模型、管理离线书库，并支持语音识别（ASR）、文字识别（OCR）、音乐/音频生成、实时变声（VC）、语音、图像与视频创作，选一个模型文件夹即可自动识别装载（仅 3D 模型暂不支持）；模型和书库内容由你自行准备。</p>
+
+        <ul class="features">
+          <li>选一个模型文件夹即可自动识别文本/多模态、ASR、OCR、音乐生成、实时变声（VC）、语音、图像与视频模型，自动切换槽位并配好参数（仅 3D 模型暂不支持）。</li>
+          <li>离线管理书库：分类、搜索、封面与详情浏览，断网也能阅读。</li>
+          <li>支持语音合成、语音识别、文字识别、音乐/音频生成、实时变声（VC）、图像生成与视频生成，按需开启或关闭。</li>
+          <li>PC 端首次需手机授权；授权后用房间号 + Key 加入同一房间，手机可使用电脑上的模型与离线书库；打开本地书库角色卡详情点「载入手机角色卡」，还可把 PNG、WebP、JPG、JSON（Tavern V1/V2、catai、通用、DIY-AI）与 HTML 角色卡一键载入手机「角色卡专区」。</li>
+        </ul>
+
+        <div class="requirements" style="margin:0 0 16px">
+          <b>2026-12-25 统一图片广告修复版：</b>装载器底部广告改为官网统一 imageBanner 单槽全宽轮播（后台可配最多 10 张），支持自动轮播、底部居中圆点，鼠标悬停或按钮聚焦时暂停；右下角新增 30px 自绘胶囊 CTA。接口存在 imageBanner 字段时只以图片位为准：enabled=false、slides 为空、字段为 null 或图片全部加载失败时整条隐藏，不再回退旧文字/H5/SDK；仅整个字段缺失时兼容旧 loaderAds。按钮文案和当前图片链接由官网后台统一控制，无文案或无链接时隐藏按钮，整张图片仍可点击。旧客户端继续读取旧字段。<br><b>2026-12-25 实时变声（VC）与本地书库适配版（同一发布包保留）：</b>槽位类型新增「实时变声（VC）」（槽位 1–3 可用，槽位 4 仍固定 API 转发），支持 MeanVC2 ONNX、Seed-VC 与 RVC 音色目录，选文件夹自动识别并配置；提供 OpenAI 兼容 POST /v1/audio/voice-conversion，API KEY 经 VC_API_KEY 传入。本地书库修复爬虫按来源抓取、标签伪书籍与重复书籍、持续限流时索引快速中止及并发状态显示实际 workers；保留角色卡多格式、SQLite 检索预热、世界书、书库助手与手机 P2P 载入角色卡能力。同步修正版本构建日期，避免最新版仍提示更新。发布包不含模型权重，VC 等模型权重需自行准备。<br><b>2026-12-25 全模态支持与一键选文件夹（继续保留）：</b>用户只需选择模型所在文件夹，自动识别类型、切换槽位并写好引擎/路径/默认参数；补齐 ASR、OCR、音乐/音频生成等主流模型支持，适配层不再阻断实验性扩散模型、未知 safetensors、FunASR model.pt 与 Diffusers/HF 目录（仅 3D 模型暂不支持）。新增“自识别”按钮与多模型候选弹窗主题化：识别后自动登记当前槽位装载源并刷新下拉列表，候选弹窗与装载器界面风格统一；同步修复本地书库详情封面占位与进度页加载问题。<br><b>2026-12-23 本地书库联动修复（继续保留）：</b>补齐手机经 P2P 打开电脑本地书库后的一键载入链路——书库角色卡详情重新读取完整原始卡片与封面并传回手机，在详情点「载入手机角色卡」即可把 PNG、WebP、JPG、JSON（Tavern V1/V2、catai、通用、DIY-AI）与 HTML 角色卡载入手机「角色卡专区」；手机端同步补齐多开场白、人设、世界书、交互开局器与卡片元数据映射。继续沿用最小发布集：发布包内本地书库运行数据为空（随包 data 文件均为空，首次打开书库为空）；不含模型权重、书库实际内容、日志或本机使用数据。
+        </div>
+
+        <a class="download pc" href="https://sig.jiemoai.work/dl/DIY-AI-Loader-1.00-20261225-all-p2p-adfix.zip" data-fallback="https://jiemoai.work/files/DIY-AI-Loader-1.00-20261225-all-p2p-adfix.zip" download="DIY-AI-Loader-1.00-20261225-all-p2p-adfix.zip" rel="noopener">下载 Windows ZIP</a>
+        <div class="mirror-note"><b>百度网盘暂无当前版本镜像（旧版链接已下架）。</b>最新版请用上方官网直链；下载后请核对 SHA-256。</div>
+        <a class="download secondary" href="/diyai-loader.html">查看装载器完整介绍</a>
+
+        <div class="meta">
+          <div class="row"><span class="k">文件名</span><span class="v mono">DIY-AI-Loader-1.00-20261225-all-p2p-adfix.zip</span></div>
+          <div class="row"><span class="k">版本</span><span class="v plain">1.00 · 2026-12-25 统一图片广告修复版（含 VC 与本地书库）</span></div>
+          <div class="row"><span class="k">大小</span><span class="v plain">870,071,848 B（约 829.77 MiB）</span></div>
+          <div class="row"><span class="k">SHA256</span><span class="v mono">7740120bdfc66b4c79196540b3be08454c1fe25fe4b89deb072faf0834283174</span></div>
+          <div class="row"><span class="k">更新日期</span><span class="v plain">2026-12-25</span></div>
+          <div class="row"><span class="k">包内说明</span><span class="v plain">压缩包内不含模型权重、书库实际内容、日志或本机使用数据，仅含出厂默认配置与空数据文件。</span></div>
+        </div>
+
+        <div class="requirements">
+          <b>系统要求：</b>Windows 7 SP1 64 位或更新的 64 位 Windows；可使用 CPU 模式，或在支持图形加速的环境下获得更快速度。模型所需内存与显存随模型规格变化。
+        </div>
+      </section>
+    </div>
+
+    <h2 class="section-title" id="voice-section">Windows 实时变声 · 独立软件</h2>
+    <section class="card pc" aria-labelledby="voice-title">
+      <div class="card-head">
+        <div>
+          <div class="platform">WINDOWS ZIP · 精简集成包 · </div>
+          <h2 id="voice-title">DIY-AI 麦克风美声</h2>
+        </div>
+        <span class="badge pc">4.0 · 20261225 </span>
+      </div>
+      <p class="sub">Windows 实时变声软件：选一段参考音频（从合法来源的视频/音频提取，或直接选 wav），对着麦克风说话，即可在微信、游戏、会议里用这个音色实时发声。不用训练、不用写中文稿、不用跟读校准；内置音色提取器自动拆说话人、去背景音乐、统一响度；本包含自研框架 + 可商用的 UVR 人声净化模型、CAM++ 声纹模型（附许可/归属）；不含 MeanVC2（未获再分发授权）、Python 运行时/依赖、FFmpeg、VB-Cable（需 VB-Audio 授权）等；需自行合法准备（说明中仅作依赖/兼容说明）。</p>
+
+      <ul class="features">
+        <li>参考音频直换音色：下拉选音色 → 应用 → 开始变声；运行中切换参考会热切换（约 0.4 秒重算音色），不需要为每个声音单独训练/挂模型。</li>
+        <li>音色提取器：导入视频/音频，CAM++ 自动拆说话人；MDX-Net（Kim_Vocal_2）去背景音乐/伴奏，响度统一约 -23dB；原始拼接另存 <code>_raw</code>；音色下拉自动去重并优先净化版。</li>
+        <li>低延迟：输入/输出自动优先 Windows WASAPI；实测（RTX 3080、120ms 档、3 步、MeanVC2 模型）端到端估算约 0.24–0.26 秒，连续运行无欠载；不含 VB-Cable、微信/游戏与系统混音缓冲。</li>
+        <li>电脑盲可用：主界面只留「主通道」「虚拟声卡」；底部自检行显示模型/音色/净化状态；模型装载器自动定位、找不到才选一次；耳返/设备/启动错误均有中文提示。</li>
+        <li>精简集成包：含自研框架（主程序/服务/提取脚本/文档/出厂配置）+ 可商用的 UVR 人声净化模型 + CAM++ 声纹模型（附许可/归属）；不含 MeanVC2（未授权）、Python 运行时/依赖、FFmpeg、VB-Cable（需授权），也不含示例音色、旧校准录音、提取结果或本机使用数据；依赖放置见包内《依赖说明.txt》。</li>
+      </ul>
+
+      <div class="requirements" style="margin:0 0 16px">
+        <b>2026-12-25 v4.0 ：</b>参考音频直换实时音色，不用训练、不用转写/校准；内置音色提取器（拆说话人、去 BGM、统一响度）；MeanVC2 120ms + WASAPI 低延迟。精简集成包含自研框架与可商用的 UVR/CAM++ 模型；<b>不含 MeanVC2（未授权）、Python 运行时/依赖、FFmpeg、VB-Cable（需授权）</b>；运行环境由发行方统一配置，MeanVC2 与 VB-Cable 需另行准备。详细说明见完整介绍页、依赖说明与启动须知。
+      </div>
+
+      <a class="download pc" href="https://sig.jiemoai.work/dl/DIY-AI-MicBeauty-4.0-20261225.zip" data-fallback="https://jiemoai.work/files/DIY-AI-MicBeauty-4.0-20261225.zip" download="DIY-AI-MicBeauty-4.0-20261225.zip" rel="noopener">下载 Windows 精简集成包</a>
+      <div class="mirror-note"><b>暂无百度网盘镜像。</b>精简集成包 1,553.96 MiB（副站主用，主站备用地址 302 到副站）；已集成精简运行环境（Python/依赖/CUDA/FFmpeg）与 UVR/CAM++ 模型；MeanVC2、VB-Cable 需另行准备。下载后请核对 SHA-256。</div>
+      <a class="download secondary" href="/diyai-voice.html">查看麦克风美声完整介绍</a>
+
+      <div class="meta">
+        <div class="row"><span class="k">文件名</span><span class="v mono">DIY-AI-MicBeauty-4.0-20261225.zip</span></div>
+        <div class="row"><span class="k">版本</span><span class="v plain">v4.0 / 20261225 · 精简集成包</span></div>
+        <div class="row"><span class="k">大小</span><span class="v plain">1,629,451,159 B（约 1,553.96 MiB）</span></div>
+        <div class="row"><span class="k">SHA256</span><span class="v mono">9da05119ebec1657523655add153239aba9415c69000c8a8d39b70535037d5ba</span></div>
+        <div class="row"><span class="k">更新日期</span><span class="v plain">2026-12-25</span></div>
+        <div class="row"><span class="k">包内说明</span><span class="v plain">含自研框架 + UVR 人声净化模型 + CAM++ 声纹模型（附许可/归属）；不含 MeanVC2（未授权）、Python 运行时/依赖、FFmpeg、VB-Cable（需授权），也不含目标音色、旧校准录音、提取结果或本机使用数据。</span></div>
+      </div>
+
+      <div class="requirements">
+        <b>运行前提：</b>64 位 Windows 10/11；NVIDIA 显卡；USB 麦克风。精简运行环境（Python 3.11/依赖/CUDA/FFmpeg）已集成在软件文件夹；MeanVC2 代码与模型需自行准备（未授权，不随包）；VB-Cable 需自行安装或取得授权；UVR/CAM++ 已随精简集成包。详见包内《依赖说明.txt》《环境说明.txt》。
+      </div>
+    </section>
+
+    <h2 class="section-title" id="screenrec-section">Windows 录屏 · 独立软件</h2>
+    <section class="card pc" aria-labelledby="screenrec-title">
+      <div class="card-head">
+        <div>
+          <div class="platform">WINDOWS ZIP · 完整包 · 独立软件</div>
+          <h2 id="screenrec-title">DIY-AI 录屏工作台</h2>
+        </div>
+        <span class="badge pc">2.5.3 · 20261225 完整包</span>
+      </div>
+      <p class="sub">Windows 本地录屏工具：支持全屏 / 窗口 / 区域录制，系统声音与麦克风同时收录，默认竖屏 9:16 成片；程序默认收在系统托盘、不抢前台；录完可调用本机模型装载器的语音识别生成 SRT 并烧录带字幕成片，原片保留。</p>
+
+      <ul class="features">
+        <li>全屏（可指定显示器）、窗口（列表或点选）与区域框选三种画面，右侧实时预览；竖屏下预览就是最终构图；可选独立工作区载入 HTML / 图片 / 文件并自动锁定新窗口。</li>
+        <li>托盘后台：默认启动、关闭主窗口与开始录制时收进托盘；停止录制后不弹回主窗口、不抢焦点；F9 / F10 全局热键默认关闭，可在设置中开启。</li>
+        <li>成片：竖屏 1080×1920（铺满裁剪 / 完整留边，可拖动取景）、横屏原比例、同步双份；20 / 25 / 30 / 60 fps，标准 / 高清 / 超清画质。</li>
+        <li>声音：系统声音与麦克风各自开关、选设备与 0–200% 音量；AI 字幕只转写麦克风单轨。</li>
+        <li>AI 字幕：按需调用模型装载器的本机控制接口（/control/v1），多个 ASR 模型可选；无需提前手动启动槽位或连接密码；录制结束后点结果栏或托盘的“生成字幕（AI）”，输出 SRT 与带字幕成片，原片保留。</li>
+        <li>主窗口底部含官网统一图片赞助栏（970×90、最多 6 张、圆点轮播、悬停/聚焦暂停；后台关闭/无图/接口不可用时隐藏）。</li>
+        <li>可靠性：输出目录、磁盘空间检查、临时文件清理，异常退出后下次打开主窗口提示恢复未完成的录制。</li>
+      </ul>
+
+      <div class="requirements" style="margin:0 0 16px">
+        <b>2026-12-25 v2.5.3：</b>主窗口底部加入官网统一图片赞助栏：970×90、最多 6 张图片、每张独立链接、统一“查看详情”按钮与轮播圆点；默认 8 秒轮播，支持悬停/键盘聚焦暂停；后台关闭、无图或接口不可用时隐藏。广告位不读取录屏内容、不弹窗、不置顶；录制时主窗口收进托盘，不会进入成片。<br><b>2026-12-25 v2.4.0：</b>AI 字幕改为按需调用模型装载器的本机控制接口：不再需要提前手动启动 ASR 槽位，也不需要连接密码；支持多个 ASR 模型的清单选择、按需加载、1–3 号槽位占用时由用户选择替换或取消、4 号槽位不参与，输出 SRT 并烧录字幕成片，原片保留。<br><b>使用边界：</b>AI 字幕需要本机另外运行 DIY-AI 模型装载器，并提供 ASR 模型；本包不含 ASR / LLM 模型权重。模型、ASR 模型与模型许可由你自行准备并遵守；只有点击“生成字幕（AI）”时才把本段麦克风音轨通过本机回环接口发给模型装载器。
+      </div>
+
+      <a class="download pc" href="https://sig.jiemoai.work/dl/DIY-AI-ScreenRec-2.5.3-20261225-full.zip" data-fallback="https://jiemoai.work/files/DIY-AI-ScreenRec-2.5.3-20261225-full.zip" download="DIY-AI-ScreenRec-2.5.3-20261225-full.zip" rel="noopener">下载 Windows 完整包</a>
+      <div class="mirror-note"><b>百度网盘暂无当前版本镜像（旧版链接已下架）。</b>最新版请用上方官网直链；下载后请核对 SHA-256。</div>
+      <a class="download secondary" href="/diyai-screenrec.html">查看录屏工作台完整介绍</a>
+
+      <div class="meta">
+        <div class="row"><span class="k">文件名</span><span class="v mono">DIY-AI-ScreenRec-2.5.3-20261225-full.zip</span></div>
+        <div class="row"><span class="k">版本</span><span class="v plain">v2.5.3 / 20261225 · 完整包</span></div>
+        <div class="row"><span class="k">大小</span><span class="v plain">74,204,912 B（约 70.77 MiB）</span></div>
+        <div class="row"><span class="k">SHA256</span><span class="v mono">27f2ede010afdccf4144da6abae1fea6a34a06f2c7328707f2e7298138f6b875</span></div>
+        <div class="row"><span class="k">更新日期</span><span class="v plain">2026-12-25</span></div>
+        <div class="row"><span class="k">包内说明</span><span class="v plain">程序、Python 运行时、README、使用说明与第三方许可；不含模型、配置、日志或录屏文件。AI 字幕所需 ASR 模型需在模型装载器中另行准备。</span></div>
+      </div>
+
+      <div class="requirements">
+        <b>系统要求：</b>Windows 64 位（建议 Windows 10 / 11）；AI 字幕需要麦克风，并需本机模型装载器的语音识别（ASR）槽位已装载本地模型；输出磁盘需留足空间（1080p 录制约 2–4 GB/小时）。解压后运行 <code>录屏工作台.exe</code>；程序默认收进系统托盘，左键托盘图标打开主界面，退出用托盘菜单。
+      </div>
+    </section>
+
+
+    <h2 class="section-title" id="diygo-section">DIY-GO · DSH 完整 Harness 手机端 / 同步端</h2>
+    <p class="tools-intro">DIY-GO 是配套 <code>dsh-phone-cast</code> 插件与模型装载器的 DSH 工作区客户端，三件套分别下载：Android 手机端、Windows 同步端和 DSH 侧插件。手机端与同步端都内置原版完整 DeepSeek Harness 界面（83 个 DSH 客户端插件 bundle），通过本机插件 18780、模型装载器 API Hub 1237、局域网 / IPv6 直连或 5.0 房间（8 位字母+数字房间号 + Key）访问电脑端 DSH 的会话、工作区、插件与自动化任务；PC 端首次使用信令前需由手机端在「管理电脑授权」输入电脑屏幕上的 8 位授权码，授权后同房间已授权端点自动互联，不再做逐端配对/白名单/信任。完整说明、界面预览与使用前准备见 <a href="/diygo/">DIY-GO 介绍页</a>。</p>
+    <div class="grid two">
+      <section class="card" aria-labelledby="diygo-apk-title">
+        <div class="card-head">
+          <div>
+            <div class="platform">ANDROID APK · DSH 完整 HARNESS</div>
+            <h2 id="diygo-apk-title">DIY-GO 手机端</h2>
+          </div>
+          <span class="badge">1.7.4 / 22</span>
+        </div>
+        <p class="sub">配套 dsh-phone-cast 0.6.0 与模型装载器槽位4 dsh-screen 的 Android 端。APK 内置原版完整 DeepSeek Harness 界面与 83 个 DSH 客户端插件 bundle，连接后直接进入完整 Harness：真实会话、工作区、插件、自动化任务、模型选择与附件上传；支持本机插件 18780 / 装载器 1237 / 局域网 / IPv6 / 5.0 房间号 + Key。</p>
+        <ul class="features">
+          <li>原版完整 Harness 内置：连接成功（或已保存连接自动连上）后直接进入完整 Harness，不再经过本地预设聊天页或屏幕投射页；旧投射协议仅兼容 1.4.x 及更早客户端。</li>
+          <li>多装载器选择：列表显示名字、服务和设备号；点「扫描 DSH 转发端点」逐个查询 <code>/api/models</code>，只有确认转发 <code>s4:dsh-screen</code> 的端点可选；可固定指定设备号，也可恢复自动选择。</li>
+          <li>PC 端首次使用信令前由手机端授权（电脑屏幕上的 8 位授权码，最多 2 台）；授权后用 8 位房间号 + Key 进房，同房间已授权端点自动互联，不再做逐端配对/白名单/信任。</li>
+          <li>房间 Key / 直连密钥由 Android Keystore AES-GCM 加密落盘，日志不含 Key；界面上的 Key 明文可见可复制；不接入广告 SDK，冷启动读取官网开屏展示图。</li>
+        </ul>
+        <a class="download" href="https://sig.jiemoai.work/dl/DIY-GO-1.7.4-dev.apk" data-fallback="https://jiemoai.work/download/DIY-GO-1.7.4-dev.apk" download="DIY-GO-1.7.4-dev.apk" rel="noopener">下载 Android APK</a>
+        <div class="mirror-note"><b>百度网盘暂无当前版本镜像（旧版链接已下架）。</b>最新版请用上方官网直链；下载后请核对 SHA-256。</div>
+        <a class="download secondary" href="/diygo/">查看 DIY-GO 完整介绍</a>
+        <div class="meta">
+          <div class="row"><span class="k">文件名</span><span class="v mono">DIY-GO-1.7.4-dev.apk</span></div>
+          <div class="row"><span class="k">版本</span><span class="v plain">versionName 1.7.4 · versionCode 22 · 开发签名</span></div>
+          <div class="row"><span class="k">大小</span><span class="v plain">6,019,015 B（约 5.74 MiB）</span></div>
+          <div class="row"><span class="k">SHA256</span><span class="v mono">6F02801DBE683658AA61081546605902934DA930E67964D1F56B879347721713</span></div>
+          <div class="row"><span class="k">更新日期</span><span class="v plain">2026-12-27</span></div>
+        </div>
+        <div class="requirements" style="margin-top:12px"><b>系统要求：</b>Android 7.0（API 24）及以上；安装 APK 时需允许「安装未知应用」；需要电脑端 DSH 与 dsh-phone-cast 0.6.0 插件（经 P2P / 远程时还需模型装载器槽位4）。</div>
+      </section>
+      <section class="card pc" aria-labelledby="diygo-sync-title">
+        <div class="card-head">
+          <div>
+            <div class="platform">WINDOWS ZIP · 本地借用 / P2P</div>
+            <h2 id="diygo-sync-title">DIY-GO 同步端</h2>
+          </div>
+          <span class="badge pc">1.3.6</span>
+        </div>
+        <p class="sub">Windows x64 的 DSH 工作区同步端，直接显示原版完整 DeepSeek Harness 界面。连接本机时优先检测 dsh-phone-cast 插件（<code>127.0.0.1:18780</code>），其次模型装载器 API Hub（<code>127.0.0.1:1237</code>）；找不到本机时按 5.0 房间流程连接，PC 首次使用信令前需手机授权。</p>
+        <ul class="features">
+          <li>原版完整 Harness 界面（内置 83 个 DSH 客户端插件 bundle）；下载经 iframe 下载拦截写入系统「下载」目录。</li>
+          <li>本机检测顺序：dsh-phone-cast 插件 <code>127.0.0.1:18780</code> → 模型装载器 API Hub <code>127.0.0.1:1237</code>；同一台 PC 的插件可同时服务 Android 与 Windows。</li>
+          <li>P2P 5.0：PC 首次授权后创建/加入 8 位字母+数字房间，加入需 Key；同房间已授权端点自动互联，不再做逐端配对/白名单/信任。</li>
+          <li>房间 Key 由 Windows DPAPI 加密存为 keyEnc，仅接受 wss:// 与本站域名；日志不含 Key；界面 Key 明文可见可复制；关闭按钮为红底白 ×（仅本次运行关闭、重启恢复）；本包不弹开屏，完整 Harness 视图下广告带隐藏。</li>
+        </ul>
+        <a class="download pc" href="https://sig.jiemoai.work/dl/DIY-GO-同步端-1.3.6-win64.zip" data-fallback="https://jiemoai.work/files/DIY-GO-同步端-1.3.6-win64.zip" download="DIY-GO-同步端-1.3.6-win64.zip" rel="noopener">下载 Windows 同步端</a>
+        <div class="mirror-note"><b>百度网盘暂无当前版本镜像（旧版链接已下架）。</b>最新版请用上方官网直链；下载后请核对 SHA-256。</div>
+        <a class="download secondary" href="/diygo/#sync">查看同步端说明</a>
+        <div class="meta">
+          <div class="row"><span class="k">文件名</span><span class="v mono">DIY-GO-同步端-1.3.6-win64.zip</span></div>
+          <div class="row"><span class="k">版本</span><span class="v plain">v1.3.6 / Windows x64</span></div>
+          <div class="row"><span class="k">大小</span><span class="v plain">6,382,111 B（约 6.09 MiB）</span></div>
+          <div class="row"><span class="k">SHA256</span><span class="v mono">DCF7C25FDA56BB9CF7B340B007FA7BF27668B3DCC9FC12C72AB148A0EF09C355</span></div>
+          <div class="row"><span class="k">更新日期</span><span class="v plain">2026-12-28</span></div>
+        </div>
+        <div class="requirements" style="margin-top:12px"><b>系统要求：</b>Windows x64；解压后运行 <code>DIY-GO-同步端.exe</code>。需要 Microsoft Edge WebView2 Runtime；需要 dsh-phone-cast 0.6.0 插件（或模型装载器 API Hub 1237）。</div>
+      </section>
+    </div>
+    <section class="card pc" aria-labelledby="diygo-plugin-title" style="margin-top:18px">
+      <div class="card-head">
+        <div>
+          <div class="platform">DSH PLUGIN · 本地插件包</div>
+          <h2 id="diygo-plugin-title">dsh-phone-cast</h2>
+        </div>
+        <span class="badge pc">0.6.0</span>
+      </div>
+      <p class="sub">DSH 侧 <code>dsh-phone-cast</code> 插件：在 DSH HostTunnel 上为 DIY-GO 手机端与 Windows 同步端提供完整 Harness 通道（webRpc / webFetch / webBundle / stream*）与 <code>dsh-screen</code> 兼容投射接口；同一台 PC 的插件可同时服务 Android 与 Windows 多个客户端；插件本身不提供模型推理。</p>
+      <ul class="features">
+        <li>只监听 <code>127.0.0.1:18780</code>，提供 <code>/v1/models</code> 与 <code>/v1/chat/completions</code>（模型 id <code>dsh-screen</code>）以及完整 Harness info 通道；<code>/health</code> 公布 info.protocol=1。</li>
+        <li>ZIP 解压后得到 <code>dsh-phone-cast</code> 目录；在 DSH 的插件管理中把它添加为本地插件目录，安装后确认 <code>http://127.0.0.1:18780/health</code> 可访问。</li>
+        <li>0.6.0 补齐完整 Harness 白名单（officeKit、subagents、credentials、account 等动作）；使用本机 Chromium 内核浏览器（Edge / Chrome / Chromium 等）；支持 Windows / macOS / Linux；不暴露公网端口。</li>
+      </ul>
+      <a class="download pc" href="https://sig.jiemoai.work/dl/dsh-phone-cast-0.6.0.zip" data-fallback="https://jiemoai.work/files/dsh-phone-cast-0.6.0.zip" download="dsh-phone-cast-0.6.0.zip" rel="noopener">下载 DSH 插件包</a>
+      <div class="mirror-note"><b>百度网盘暂无当前版本镜像（旧版链接已下架）。</b>最新版请用上方官网直链；下载后请核对 SHA-256。</div>
+      <a class="download secondary" href="/diygo/#plugin">查看插件安装说明</a>
+      <div class="meta">
+        <div class="row"><span class="k">文件名</span><span class="v mono">dsh-phone-cast-0.6.0.zip</span></div>
+        <div class="row"><span class="k">版本</span><span class="v plain">0.6.0</span></div>
+        <div class="row"><span class="k">大小</span><span class="v plain">51,929 B（约 0.05 MiB）</span></div>
+        <div class="row"><span class="k">SHA256</span><span class="v mono">89672817AE14241840E668CD3EB04F2D99D8AD59B88362ADB76EDB261985DC80</span></div>
+        <div class="row"><span class="k">更新日期</span><span class="v plain">2026-12-27</span></div>
+      </div>
+      <div class="requirements" style="margin-top:12px"><b>使用条件：</b>已安装 DSH，并能找到可用的 Chromium 内核浏览器；本插件包不含模型权重。首次使用请在 DSH 插件管理中添加解压后的 <code>dsh-phone-cast</code> 本地目录。</div>
+    </section>
+
+    <h2 class="section-title">手机小工具 · 独立 Android 应用</h2>
+    <p class="tools-intro">除 DIY-AI 手机端、DIY-AI 模型装载器、DIY-AI 麦克风美声与 DIY-AI 录屏工作台外，还上架了两款本地优先的 Android 小工具；下方列出功能要点、正式版直链与百度网盘镜像。完整界面预览、隐私、广告与兼容说明请见各应用独立的完整功能介绍页：<a href="/tools/earn.html">DIY收益 完整功能介绍</a>、<a href="/tools/balance.html">DIY余额 完整功能介绍</a>；两款工具共同的<a href="/privacy.html">隐私政策</a>与<a href="/terms.html">用户协议</a>也已单独成页。</p>
+    <div class="tools-grid">
+      <section class="card tool earn" aria-labelledby="earn-title">
+        <div class="card-head">
+          <div>
+            <div class="platform">ANDROID APK · 收益账簿</div>
+            <h2 id="earn-title">DIY收益</h2>
+          </div>
+          <span class="badge tool-earn">v1.0.18 / 19</span>
+        </div>
+        <p class="sub">通用「网页标定」抓取任意网站自己账户的收益，也可以手动记录；字段名称与单位自定义，按单位分组汇总到一张收益账簿。</p>
+
+        <ul class="features">
+          <li>任意可登录网站点选元素生成抓取配方；也支持手动记录与自定义字段。</li>
+          <li>不同单位分别汇总、不折算不混算；支持隐藏金额与低余额阈值。</li>
+          <li>青竹账本等 7 套主题；账户、配方与收益快照本地 AES-256-GCM 加密。</li>
+          <li>分享 APK 附带激活码，好友每成功激活 1 台，分享人免开屏 7 天。</li>
+        </ul>
+
+        <a class="download tool-earn" href="https://sig.jiemoai.work/dl/DIY收益-v1.0.18.apk" data-fallback="https://jiemoai.work/download/DIY收益-v1.0.18.apk" download="DIY收益-v1.0.18.apk" rel="noopener">下载 DIY收益 正式版 APK</a>
+        <a class="download mirror tool-earn" href="https://pan.baidu.com/s/1ak7TJznt6v34g2LfiJ8QQg?pwd=sy18" target="_blank" rel="noopener noreferrer">百度网盘下载（较快）</a>
+        <div class="mirror-note"><b>百度网盘已同步最新版。</b>网盘文件名：<code>DIY收益-v1.0.18.apk</code>　提取码：<code>sy18</code>（链接已自动填充）· 永久有效；与上方直链内容、版本、SHA-256 相同。</div>
+        <a class="download secondary" href="/tools/earn.html">查看完整功能介绍</a>
+
+        <div class="meta">
+          <div class="row"><span class="k">版本</span><span class="v plain">v1.0.18 · versionCode 19 · Android 11+</span></div>
+          <div class="row"><span class="k">大小</span><span class="v plain">32,501,977 B（约 30.99 MiB）</span></div>
+          <div class="row"><span class="k">SHA256</span><span class="v mono">BA0B7227C13690B4293F65FF0E2164542D2E6DC8B62D14358CF63C8F02BBCE9C</span></div>
+          <div class="row"><span class="k">更新日期</span><span class="v plain">2026-12-26</span></div>
+        </div>
+
+        <div class="requirements">
+          <b>说明：</b>正式版；网页标定需自行登录目标网站，不提供 AI 余额查询或自动提现。含开屏广告，可通过分享激活码免开屏；与上一发布版同签名，可直接覆盖升级并保留本地数据，改名前旧版（旧包名不同）不能直接覆盖，替换前请先看兼容说明。
+        </div>
+      </section>
+
+      <section class="card tool balance" aria-labelledby="balance-title">
+        <div class="card-head">
+          <div>
+            <div class="platform">ANDROID APK · 余额监控</div>
+            <h2 id="balance-title">DIY余额</h2>
+          </div>
+          <span class="badge tool-bal">v1.0.23 / 24</span>
+        </div>
+        <p class="sub">把官方平台、New API / One API / Sub2API 与任意可网页登录站点的余额，统一汇总到一张打开即看的余额面板里。</p>
+
+        <ul class="features">
+          <li>支持 DeepSeek、Kimi、硅基流动、OpenRouter 等官方平台与 New API / One API / Sub2API 站点。</li>
+          <li>网页标定支持四槽位自定义名称、顺序与标题位置；也可手动记录。</li>
+          <li>常驻前台服务 + 看门狗 + 开机自启；低余额阈值与登录失效报警中心，可发送测试报警。</li>
+          <li>6 套星云主题与 TOKEN 图标；账户、API Key、访问令牌与余额快照本地加密；分享激活免开屏 7 天。</li>
+        </ul>
+
+        <a class="download tool-bal" href="https://sig.jiemoai.work/dl/DIY余额-v1.0.23.apk" data-fallback="https://jiemoai.work/download/DIY余额-v1.0.23.apk" download="DIY余额-v1.0.23.apk" rel="noopener">下载 DIY余额 正式版 APK</a>
+        <a class="download mirror tool-bal" href="https://pan.baidu.com/s/1TNl6RNkVu_DpGcXTLJPwbw?pwd=ye23" target="_blank" rel="noopener noreferrer">百度网盘下载（较快）</a>
+        <div class="mirror-note"><b>百度网盘已同步最新版。</b>网盘文件名：<code>DIY余额-v1.0.23.apk</code>　提取码：<code>ye23</code>（链接已自动填充）· 永久有效；与上方直链内容、版本、SHA-256 相同。</div>
+        <a class="download secondary" href="/tools/balance.html">查看完整功能介绍</a>
+
+        <div class="meta">
+          <div class="row"><span class="k">版本</span><span class="v plain">v1.0.23 · versionCode 24 · Android 11+</span></div>
+          <div class="row"><span class="k">大小</span><span class="v plain">31,643,725 B（约 30.18 MiB）</span></div>
+          <div class="row"><span class="k">SHA256</span><span class="v mono">66F92807081E2E03A7598DABBC63A6FA624806528F849CA3AC7B1FC9FD3C6CFD</span></div>
+          <div class="row"><span class="k">更新日期</span><span class="v plain">2026-12-26</span></div>
+        </div>
+
+        <div class="requirements">
+          <b>说明：</b>正式版；只做余额展示与提醒，不代管资金或执行充值 / 提现。后台守护需要通知权限，部分机型需在电池设置中允许自启动与后台运行。含开屏广告，可通过分享激活码免开屏；与上一发布版同签名，可直接覆盖升级并保留本地数据，改名前旧版（旧包名不同）不能直接覆盖，替换前请先看兼容说明。
+        </div>
+      </section>
+    </div>
+
+    <h2 class="section-title">安装步骤</h2>
+    <div class="grid steps five">
+      <article class="step">
+        <span class="num">1</span>
+        <h3>Android 安装</h3>
+        <p>在手机浏览器打开本页并下载 APK。下载完成后点击通知或文件管理中的安装包，按提示允许安装未知应用后完成安装。与上一发布版 v1.53（289）同包名、同签名，可直接覆盖升级并保留本地数据；v289 等同包名版本会被覆盖升级，更早且包名不同的旧版可共存安装，不会覆盖该旧版或迁移其旧数据。</p>
+      </article>
+      <article class="step">
+        <span class="num">2</span>
+        <h3>Windows 安装</h3>
+        <p>下载并完整解压 ZIP，运行 DIY-AI 模型装载器程序。首次启动需阅读并同意使用须知；模型和书库可按需选择所在目录。</p>
+      </article>
+      <article class="step">
+        <span class="num">3</span>
+        <h3>Windows 实时变声（麦克风美声）</h3>
+        <p>下载并解压精简集成包；解压精简集成包（已含精简运行环境）；MeanVC2 模型/代码与 VB-Cable 另行准备；运行 麦克风美声.exe，首次启动阅读并同意使用须知；用音色提取器从合法来源准备目标音色（或选择 wav），选音色 → 应用音色 → 开始变声；在微信/游戏里把麦克风选成「美声」。</p>
+      </article>
+      <article class="step">
+        <span class="num">4</span>
+        <h3>Windows 录屏（录屏工作台）</h3>
+        <p>下载并完整解压 ZIP，运行 录屏工作台.exe。程序默认收进系统托盘；左键托盘图标打开主界面，选择全屏 / 窗口 / 区域、画幅与声音后开始录制。需要 AI 字幕时，在模型装载器里装载“语音识别（ASR）”槽位并运行，再在“设置 → AI 字幕”点“重新检测”；录制结束后点“生成字幕（AI）”。模型与 ASR 模型需自行准备。</p>
+      </article>
+      <article class="step">
+        <span class="num">5</span>
+        <h3>设备互联</h3>
+        <p>需要把 DIY-AI 手机端与模型装载器连接时，PC 端首次使用信令前需由手机端在「管理电脑授权」输入电脑屏幕上的 8 位授权码；授权后在电脑端「远程互联」点「创建房间」得到 8 位字母+数字房间号和 Key，在手机「组网」里填写同一组并点「加入房间」，即可经 P2P 使用电脑上的模型与离线书库，并在电脑书库角色卡详情点「载入手机角色卡」把角色卡一键载入手机「角色卡专区」。</p>
+      </article>
+      <article class="step">
+        <span class="num">6</span>
+        <h3>DIY-GO（DSH 工作区投射）</h3>
+        <p>DSH 侧下载 dsh-phone-cast 插件 ZIP，解压后在 DSH 的插件管理中把 <code>dsh-phone-cast</code> 目录添加为本地插件；在模型装载器槽位4填 <code>http://127.0.0.1:18780/v1</code> 并启动 <code>dsh-screen</code>。再安装 DIY-GO 手机端 APK 或解压 Windows 同步端。PC 首次使用信令前由手机在「管理电脑授权」输入电脑屏幕上的 8 位授权码；授权后装载器创建 8 位字母+数字房间号和 Key，手机端/同步端用同一房间号 + Key 加入，同房间已授权端点自动互联。</p>
+      </article>
+    </div>
+
+    <section class="notice" aria-labelledby="verify-title">
+      <b id="verify-title">下载校验与旧版本回滚</b>
+      <p>Android 下载完成后，可在 PowerShell 中执行 <code>Get-FileHash .\DIY-AI-290.apk -Algorithm SHA256</code>，核对结果是否与本页一致；Windows 下载完成后，可执行 <code>Get-FileHash .\DIY-AI-Loader-1.00-20261225-all-p2p-adfix.zip -Algorithm SHA256</code> 核对。若安装后出现兼容问题，请保留原安装包并使用此前版本回退；不要使用来源不明的修改包。</p>
+      <p style="margin-top:8px">下载 DIY收益 或 DIY余额 后，可分别执行 <code>Get-FileHash .\DIY收益-v1.0.18.apk -Algorithm SHA256</code>、<code>Get-FileHash .\DIY余额-v1.0.23.apk -Algorithm SHA256</code> 核对；两款均要求 Android 11 及以上，含开屏广告并支持分享激活码免开屏 7 天。</p>
+      <p style="margin-top:8px">下载麦克风美声精简集成包后，可执行 <code>Get-FileHash .\DIY-AI-MicBeauty-4.0-20261225.zip -Algorithm SHA256</code> 核对。精简集成包含自研框架与 UVR/CAM++ 模型；精简运行环境另行提供；不含 MeanVC2、VB-Cable；使用前请阅读依赖说明与启动须知；仅可使用本人或已获得明确授权的目标声音。</p>
+      <p style="margin-top:8px">下载录屏工作台完整包后，可执行 <code>Get-FileHash .\DIY-AI-ScreenRec-2.5.3-20261225-full.zip -Algorithm SHA256</code> 核对；AI 字幕需要本机模型装载器中的 ASR 槽位与本地模型，发布包不含 ASR / LLM 模型权重；使用前请阅读包内《使用说明.txt》与《第三方与许可.txt》。</p>
+      <p style="margin-top:8px">下载 DIY-GO 手机端后，可执行 <code>Get-FileHash .\DIY-GO-1.7.4-dev.apk -Algorithm SHA256</code> 核对；Windows 同步端可执行 <code>Get-FileHash .\DIY-GO-同步端-1.3.6-win64.zip -Algorithm SHA256</code>；插件可执行 <code>Get-FileHash .\dsh-phone-cast-0.6.0.zip -Algorithm SHA256</code>。三个 SHA-256 分别为 <code>6F02801DBE683658AA61081546605902934DA930E67964D1F56B879347721713</code>、<code>DCF7C25FDA56BB9CF7B340B007FA7BF27668B3DCC9FC12C72AB148A0EF09C355</code>、<code>89672817AE14241840E668CD3EB04F2D99D8AD59B88362ADB76EDB261985DC80</code>。DIY-GO 手机端、Windows 同步端与 dsh-phone-cast 插件目前仅提供官网直链（暂无百度网盘镜像）。</p>
+      <p style="margin-top:8px">当前未提供原生鸿蒙 HAP 安装包；鸿蒙设备可先使用兼容的 Android APK，是否支持以实际系统兼容情况为准。</p>
+    </section>
+  </main>
+
+  <footer>
+    <a href="https://jiemoai.work/">返回首页</a>
+    <a href="/diyai-mobile.html">DIY-AI 手机端 完整介绍</a>
+    <a href="/diyai-loader.html">DIY-AI 模型装载器 完整介绍</a>
+    <a href="/diyai-voice.html">DIY-AI 麦克风美声 完整介绍</a>
+    <a href="/diyai-screenrec.html">DIY-AI 录屏工作台 完整介绍</a>
+    <a href="/diygo/">DIY-GO 完整介绍</a>
+    <a href="/tools/earn.html">DIY收益 完整介绍</a>
+    <a href="/tools/balance.html">DIY余额 完整介绍</a>
+    <a href="/privacy.html">隐私政策</a>
+    <a href="/terms.html">用户协议</a>
+    <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">吉ICP备2026013381号</a>
+    <p style="margin-top:10px">WASABI LAB（芥末实验室）· 开发者：芥末</p>
+  </footer>
+</div>
+<script>
+(function(){
+  function dlPrimaryOk(url){return new Promise(function(res){if(!url||/^#/.test(url)){res(true);return;}var d=false;var t=setTimeout(function(){if(!d){d=true;res(false);}},4000);fetch(url,{method:'HEAD',cache:'no-store'}).then(function(r){if(d)return;d=true;clearTimeout(t);res(r.ok);}).catch(function(){if(d)return;d=true;clearTimeout(t);res(false);});});}
+  document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[data-fallback]'):null;if(!a)return;var fb=a.getAttribute('data-fallback');if(!fb)return;var p=a.href;e.preventDefault();dlPrimaryOk(p).then(function(y){window.location.href=y?p:fb;});},true);
+})();
+</script>
+</body>
+</html>

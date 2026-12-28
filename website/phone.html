@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>手机画面预览 · DIY-AI</title>
+<meta name="theme-color" content="#f5f2e8">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@500;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<style>
+  :root{
+    --bg:#f5f2e8; --panel:#fffdf7; --ink:#1f2518; --ink2:#44503c; --muted:#5f6b55; --dim:#66725c;
+    --line:rgba(40,55,28,.13); --line2:rgba(40,55,28,.23);
+    --lime:#6b8a1a; --lime-b:#c9f25a; --lime-ink:#101a06; --amber:#a86f0b;
+    --serif:"Noto Serif SC","Source Han Serif SC","Songti SC",Georgia,serif;
+    --sans:"Segoe UI","Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,sans-serif;
+    --mono:"Cascadia Code","JetBrains Mono",Consolas,"Microsoft YaHei UI","Microsoft YaHei","Noto Sans SC",monospace;
+    --ease:cubic-bezier(.16,1,.3,1);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:auto;-moz-osx-font-smoothing:auto;text-rendering:optimizeLegibility;font-kerning:normal;
+    background-image:radial-gradient(900px 520px at 8% -10%,rgba(160,196,60,.26),transparent 62%),radial-gradient(760px 440px at 100% 0%,rgba(224,172,60,.16),transparent 62%),linear-gradient(rgba(40,55,28,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(40,55,28,.045) 1px,transparent 1px);
+    background-size:auto,auto,52px 52px,52px 52px;background-attachment:fixed}
+  a{color:inherit;text-decoration:none}
+  button,select{font:inherit;color:inherit}
+  button{cursor:pointer}
+
+  .topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 22px;background:rgba(245,242,232,.86);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:9px;flex:0 0 auto}
+  .brand img{width:38px;height:38px;border-radius:11px;border:1px solid var(--line2);padding:2px;background:#fff}
+  .brand strong{display:block;font-family:var(--serif);font-size:17px;line-height:1.2;letter-spacing:.02em}
+  .brand small{display:block;font-family:var(--mono);font-size:8px;letter-spacing:.16em;color:var(--muted);margin-top:2px}
+  .brand-tag{font-family:var(--mono);font-size:8.5px;letter-spacing:.09em;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:4px 9px;white-space:nowrap}
+  .tabs{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-left:6px}
+  .tab{border:1px solid var(--line);background:rgba(255,255,255,.55);border-radius:99px;padding:7px 12px;font-size:12px;color:var(--ink2);transition:all .2s var(--ease);white-space:nowrap}
+  .tab:hover{background:#fff;border-color:var(--line2);color:var(--ink)}
+  .tab.active{background:var(--lime-b);border-color:var(--lime-b);color:var(--lime-ink);font-weight:600;box-shadow:0 8px 20px -14px rgba(160,196,60,.8)}
+  .spacer{flex:1}
+  .ctl{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .select-wrap{position:relative}
+  select{appearance:none;-webkit-appearance:none;border:1px solid var(--line2);background:#fff;border-radius:10px;padding:8px 28px 8px 10px;font-size:11.5px;color:var(--ink2);outline:none;cursor:pointer}
+  .select-wrap::after{content:"▾";position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:10px;color:var(--muted);pointer-events:none}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line2);border-radius:10px;background:rgba(255,255,255,.6);padding:8px 12px;font-size:11.5px;font-weight:600;color:var(--ink2);transition:all .2s var(--ease);white-space:nowrap}
+  .btn:hover{background:#fff;border-color:rgba(40,55,28,.35);color:var(--ink);transform:translateY(-1px)}
+  .btn-lime{background:var(--lime-b);border-color:var(--lime-b);color:var(--lime-ink)}
+  .btn-lime:hover{background:#d6f97a;border-color:#d6f97a;color:var(--lime-ink)}
+  .btn svg{width:13px;height:13px;display:block}
+
+  .wrap{max-width:1120px;margin:0 auto;padding:6px 22px 34px}
+  .head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px 0 8px}
+  .head h1{font-family:var(--serif);font-size:19px;font-weight:800;line-height:1.35;margin:0}
+  .head p{margin:4px 0 0;font-size:11.5px;line-height:1.8;color:var(--muted);max-width:760px}
+  .head p code{font-family:var(--mono);font-size:10.5px;background:rgba(40,55,28,.06);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+  .hint-dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--lime);margin-right:5px;vertical-align:1px}
+  .legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-family:var(--mono);font-size:8.5px;letter-spacing:.05em;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:5px}
+  .legend i{width:5px;height:5px;border-radius:50%;background:var(--amber);display:block}
+  .legend i.g{background:var(--lime)}
+
+  .stage{display:flex;justify-content:center;align-items:flex-start;padding:18px 0 6px;overflow:hidden}
+  .phone{position:relative;flex:0 0 auto;background:#151b10;border-radius:52px;padding:11px;box-shadow:0 50px 110px -46px rgba(40,55,28,.55),0 0 0 1px rgba(255,255,255,.25) inset,0 0 0 2px rgba(20,28,14,.9);transform-origin:top center;transition:transform .35s var(--ease)}
+  .phone::before{content:"";position:absolute;left:50%;top:17px;transform:translateX(-50%);width:88px;height:24px;border-radius:99px;background:#0a0e07;z-index:3;box-shadow:0 0 0 1px rgba(255,255,255,.06)}
+  .phone::after{content:"";position:absolute;left:50%;top:26px;transform:translateX(-50%);width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#3a4a68,#0c1017);z-index:4}
+  .screen{position:relative;overflow:hidden;border-radius:42px;background:#f5f2e8;width:390px;height:844px;transition:width .3s var(--ease),height .3s var(--ease)}
+  .screen iframe{display:block;border:0;width:100%;height:100%;background:#f5f2e8}
+  .home-bar{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:112px;height:4px;border-radius:9px;background:rgba(20,28,14,.42);z-index:5;pointer-events:none}
+  .glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(520px 280px at 50% 20%,rgba(255,255,255,.06),transparent 70%);z-index:2}
+
+  .under{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:10px 0 0}
+  .tips{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11px;line-height:1.7;color:var(--muted)}
+  .tips b{color:var(--ink2);font-weight:600}
+  .tips span{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:4px 9px;background:rgba(255,255,255,.45)}
+  .tips i{width:5px;height:5px;border-radius:50%;background:var(--lime);display:block}
+  .meta{font-family:var(--mono);font-size:8.5px;letter-spacing:.04em;color:var(--dim);white-space:nowrap}
+
+  .note{display:none;margin:10px auto 0;max-width:760px;font-size:11px;line-height:1.8;color:var(--muted);text-align:center}
+  .note b{color:var(--ink2)}
+
+  @media(max-width:860px){
+    .topbar{padding:10px 12px;gap:10px}
+    .brand-tag{display:none}
+    .wrap{padding:2px 12px 22px}
+    .head{padding:8px 2px 4px}
+    .tabs{order:4;flex-basis:100%;margin-left:0;overflow:auto;flex-wrap:nowrap;padding-bottom:2px}
+    .tab{flex:0 0 auto}
+    .spacer{display:none}
+    .ctl{margin-left:auto}
+    .legend{display:none}
+    .meta{display:none}
+  }
+  @media(prefers-reduced-motion:reduce){*{transition-duration:.001ms!important;animation-duration:.001ms!important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <img src="/icon-192.png" alt="">
+    <div><strong>DIY-AI</strong><small>MOBILE SCREEN PREVIEW</small></div>
+    <span class="brand-tag">手机画面预览 · 电脑上看</span>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="选择手机页面">
+    <button class="tab active" type="button" data-page="home" data-href="/?embed=1#/">首页</button>
+    <button class="tab" type="button" data-page="features" data-href="/?embed=1#/features">功能介绍</button>
+    <button class="tab" type="button" data-page="cards" data-href="/?embed=1#/cards">素材</button>
+    <button class="tab" type="button" data-page="downloads" data-href="/?embed=1#/downloads">软件下载</button>
+    <button class="tab" type="button" data-page="nav" data-href="/?embed=1#/nav">导航</button>
+  </nav>
+  <span class="spacer"></span>
+  <div class="ctl">
+    <span class="select-wrap"><select id="device" aria-label="手机尺寸">
+      <option value="390x844">390 × 844 标准</option>
+      <option value="360x800">360 × 800 小屏</option>
+      <option value="430x932">430 × 932 大屏</option>
+    </select></span>
+    <button class="btn" type="button" id="replay" title="重新载入当前画面，重播入场动画">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 10a6.5 6.5 0 1 1-1.9-4.6"/><path d="M16.5 3v3.2h-3.2"/></svg>
+      重播
+    </button>
+    <a class="btn btn-lime" href="/" target="_blank" rel="noopener" title="在桌面浏览器打开真实页面">打开原页面 ↗</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="head">
+    <div>
+      <h1><span class="hint-dot"></span>手机里的 DIY-AI，直接在电脑上看</h1>
+      <p>下面是一个手机视口（默认 <b>390 × 844</b>，右上可换 360/430）：里面跑的是真实前台/后台页面，媒体查询、抽屉、弹窗、Canvas 粒子、标题入场、滚动渐显都与手机一致。切换上方标签换页面，点画面可交互；想重看入场动画点「重播」。<code>F12 → 设备模拟</code> 也能做同样的事。</p>
+    </div>
+    <div class="legend"><span><i></i>可交互</span><span><i class="g"></i>真实页面</span><span>本机预览</span></div>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="phone" id="phone">
+      <div class="screen" id="screen">
+        <iframe id="frame" src="/?embed=1#/" title="手机画面预览" allow="clipboard-write"></iframe>
+        <div class="glow" aria-hidden="true"></div>
+        <div class="home-bar" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="under">
+    <div class="tips">
+      <b>看这里：</b>
+      <span><i></i>首屏标题逐行入场 / 粒子连线</span>
+      <span><i></i>向下滚动逐段渐显</span>
+      <span><i></i>右上角菜单抽屉</span>
+      <span><i></i>点素材看弹层</span>
+      <span><i></i>后台左上角抽屉</span>
+    </div>
+    <span class="meta" id="meta">390 × 844 · 首页</span>
+  </div>
+  <p class="note" id="note">这是电脑上的手机画面预览，不是真机投屏；画面里是真实运行的移动端页面。后台标签需要先登录（预览模式口令同前）。</p>
+</main>
+
+<script>
+(function(){
+  var frame=document.getElementById('frame');
+  var phone=document.getElementById('phone');
+  var stage=document.getElementById('stage');
+  var device=document.getElementById('device');
+  var meta=document.getElementById('meta');
+  var tabs=Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  var current={page:'home',href:'/?embed=1#/',w:390,h:844,label:'首页'};
+  function fit(){
+    var vw=window.innerWidth||document.documentElement.clientWidth;
+    var top=document.querySelector('.topbar').offsetHeight;
+    var head=document.querySelector('.head').offsetHeight;
+    var availH=Math.max(220,(window.innerHeight||document.documentElement.clientHeight)-top-head-140);
+    var availW=Math.max(220,vw-32);
+    var fw=phone.offsetWidth||current.w+22, fh=phone.offsetHeight||current.h+22;
+    var s=Math.min(1, availW/fw, availH/fh);
+    if(!isFinite(s)||s<=0) s=1;
+    phone.style.transform='scale('+s.toFixed(4)+')';
+    stage.style.height=(fh*s+22)+'px';
+  }
+  function applySize(){
+    var p=(device.value||'390x844').split('x');
+    current.w=parseInt(p[0],10)||390; current.h=parseInt(p[1],10)||844;
+    var screen=document.getElementById('screen');
+    screen.style.width=current.w+'px'; screen.style.height=current.h+'px';
+    frame.style.width='100%'; frame.style.height='100%';
+    requestAnimationFrame(function(){ fit(); setTimeout(fit,120); });
+  }
+  function withNoise(href){
+    var i=href.indexOf('#'); var base=i>=0?href.slice(0,i):href; var hash=i>=0?href.slice(i):'';
+    return base+(base.indexOf('?')>=0?'&':'?')+'from=phone&t='+Date.now()+hash;
+  }
+  function applyTab(tab){
+    current.page=tab.getAttribute('data-page');
+    current.href=tab.getAttribute('data-href');
+    current.label=tab.textContent.trim();
+    tabs.forEach(function(t){ t.classList.toggle('active',t===tab); });
+    frame.src=withNoise(current.href);
+    meta.textContent=current.w+' × '+current.h+' · '+current.label;
+    try{ history.replaceState(null,'','?page='+encodeURIComponent(current.page)+(device.value?'&device='+encodeURIComponent(device.value):'')); }catch(e){}
+    fit();
+  }
+  tabs.forEach(function(t){ t.addEventListener('click',function(){ applyTab(t); }); });
+  device.addEventListener('change',function(){ applySize(); meta.textContent=current.w+' × '+current.h+' · '+current.label; });
+  document.getElementById('replay').addEventListener('click',function(){
+    try{ frame.contentWindow.location.reload(); }catch(e){
+      try{ frame.src=frame.src; }catch(e2){ frame.src=current.href+'?t='+Date.now(); }
+    }
+  });
+  window.addEventListener('resize',fit);
+  window.addEventListener('orientationchange',fit);
+  // deep link: ?page=cards&device=390x844
+  try{
+    var q=new URLSearchParams(location.search);
+    var pg=q.get('page'); var dv=q.get('device');
+    if(dv){ var ok=Array.prototype.some.call(device.options,function(o){return o.value===dv;}); if(ok){ device.value=dv; } }
+    if(pg){ var tb=tabs.filter(function(t){return t.getAttribute('data-page')===pg;})[0]; if(tb){ current.page=pg; current.href=tb.getAttribute('data-href'); current.label=tb.textContent.trim(); tabs.forEach(function(t){t.classList.toggle('active',t===tb);}); frame.src=withNoise(current.href); } }
+  }catch(e){}
+  applySize();
+  meta.textContent=current.w+' × '+current.h+' · '+current.label;
+  setTimeout(fit,300);
+  window.addEventListener('load',function(){ setTimeout(fit,160); });
+})();
+</script>
+</body>
+</html>

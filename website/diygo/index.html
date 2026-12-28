@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#f5f2e8">
+<title>DIY-GO 手机端、Windows 同步端与 dsh-phone-cast 插件 · DSH 完整 Harness 手机端 | 芥末实验室</title>
+<meta name="description" content="DIY-GO 是配套 dsh-phone-cast 插件与模型装载器的 DSH 工作区客户端三件套：Android 手机端 1.7.4（versionCode 22）、Windows 同步端 1.3.6 与 dsh-phone-cast 0.6.0 插件。手机端内置原版完整 DeepSeek Harness 界面，经本机插件 18780 / 模型装载器 1237 / 局域网 / IPv6 / 5.0 P2P 房间（8 位房间号 + Key）连接电脑端 DSH；PC 首次使用信令前需手机端授权 8 位授权码，授权后同房间已授权端点自动互联，不再逐端配对/白名单/信任。">
+<link rel="canonical" href="https://jiemoai.work/diygo/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="DIY-GO · DSH 完整 Harness 手机端 / Windows 同步端 / 插件">
+<meta property="og:description" content="内置原版完整 DSH Harness 的 Android 手机端与 Windows 同步端：真实会话、工作区、插件、自动化任务与模型；支持本机插件 18780、局域网 / IPv6 与 5.0 房间号 + Key。">
+<meta property="og:image" content="https://jiemoai.work/diyai-assets/diygo-harness.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico">
+<style>
+  :root{
+    --bg:#f5f2e8; --bg-2:#efece0; --panel:#fffdf7; --panel-2:#f8f5ea;
+    --ink:#1c2418; --ink-2:#44503c; --muted:#5f6b55; --dim:#6b7662;
+    --line:rgba(40,55,28,.13); --line-2:rgba(40,55,28,.24);
+    --lime:#6b8a1a; --lime-2:#55700f; --lime-bright:#c9f25a;
+    --go:#0f766e; --go-2:#0b5c56; --go-soft:rgba(15,118,110,.10); --go-bright:#7de3d4;
+    --blue:#1d4ed8; --blue-soft:rgba(29,78,216,.10);
+    --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong",Georgia,"Times New Roman",serif;
+    --sans:"Segoe UI","Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,sans-serif;
+    --mono:"Cascadia Code","JetBrains Mono","SFMono-Regular",Consolas,"Microsoft YaHei UI","Microsoft YaHei",monospace;
+    --maxw:1120px; --pad:24px; --ease:cubic-bezier(.16,1,.3,1);
+    --shadow:0 24px 60px -36px rgba(50,64,30,.28);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:86px;-webkit-text-size-adjust:100%;overflow-x:clip}
+  body{
+    margin:0;color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.78;
+    -webkit-font-smoothing:antialiased;overflow-x:hidden;
+    background-color:var(--bg);
+    background-image:
+      radial-gradient(1000px 600px at 8% -12%, rgba(201,242,90,.18), transparent 62%),
+      radial-gradient(880px 580px at 102% 4%, rgba(125,227,212,.17), transparent 60%),
+      radial-gradient(900px 700px at 50% 108%, rgba(255,209,102,.08), transparent 62%);
+  }
+  ::selection{background:var(--go);color:#fff}
+  a{color:inherit;text-decoration:none}
+  img{max-width:100%;display:block}
+  h1,h2,h3,h4,p{margin:0}
+  button{font:inherit;cursor:pointer}
+  :focus-visible{outline:2px solid var(--lime);outline-offset:3px;border-radius:6px}
+  .wrap{width:100%;max-width:var(--maxw);margin:0 auto;padding:0 var(--pad)}
+  .mono{font-family:var(--mono)}
+  .skip{position:fixed;left:16px;top:-80px;z-index:999;background:var(--lime);color:#fff;padding:10px 16px;border-radius:99px;font-size:13px;font-weight:700}
+  .skip:focus{top:14px}
+  .topbar{position:sticky;top:0;z-index:80;background:rgba(245,242,232,.9);backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);border-bottom:1px solid var(--line)}
+  .topbar-in{max-width:var(--maxw);margin:0 auto;padding:0 var(--pad);min-height:68px;display:flex;align-items:center;gap:20px}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .brand img{width:36px;height:36px;border-radius:11px;box-shadow:0 8px 20px -12px rgba(40,52,25,.35)}
+  .brand strong{display:block;font-family:var(--serif);font-size:16px;letter-spacing:.02em;line-height:1.15}
+  .brand small{display:block;font-family:var(--mono);font-size:8.5px;letter-spacing:.15em;color:var(--muted);margin-top:3px}
+  .top-links{display:flex;align-items:center;gap:4px;margin-left:auto}
+  .top-links a{padding:8px 12px;border-radius:99px;font-size:13px;color:var(--ink-2);transition:background .2s,color .2s;white-space:nowrap}
+  .top-links a:hover{background:rgba(40,52,25,.06);color:var(--ink)}
+  .top-links .top-cta{background:var(--go);color:#fff;font-weight:700;margin-left:4px}
+  .top-links .top-cta:hover{background:var(--go-2);color:#fff}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--go-2);font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.13em;text-transform:uppercase}
+  .eyebrow::before{content:"";display:block;width:18px;height:1px;background:var(--go);opacity:.65}
+  .hero{display:grid;grid-template-columns:minmax(0,1.16fr) minmax(300px,.84fr);gap:42px;align-items:center;padding:58px 0 42px}
+  .hero h1{font-family:var(--serif);font-size:clamp(38px,5.2vw,62px);line-height:1.12;letter-spacing:-.025em;margin:16px 0 18px;font-weight:800}
+  .hl{color:var(--go);background:linear-gradient(100deg,var(--go),#0d9488 55%,#1d4ed8);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{max-width:720px;color:var(--ink-2);font-size:16px;line-height:1.9}
+  .lead b{color:var(--ink);font-weight:700}
+  .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border:1px solid transparent;border-radius:99px;font-size:13.5px;font-weight:700;transition:transform .2s,background .2s,color .2s,border-color .2s;text-align:center}
+  .btn:hover{transform:translateY(-1px)}
+  .btn svg{width:17px;height:17px;flex:none}
+  .btn-go{background:var(--go);color:#fff;box-shadow:0 12px 26px -18px rgba(15,118,110,.8)}
+  .btn-go:hover{background:var(--go-2)}
+  .btn-ghost{background:rgba(255,253,247,.68);border-color:var(--line-2);color:var(--ink-2)}
+  .btn-ghost:hover{background:var(--panel);color:var(--ink)}
+  .facts{display:flex;flex-wrap:wrap;gap:8px 10px;margin-top:22px}
+  .fact{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border:1px solid var(--line);border-radius:99px;background:rgba(255,253,247,.55);font-family:var(--mono);font-size:11px;color:var(--muted)}
+  .fact i{display:block;width:7px;height:7px;border-radius:50%;background:var(--go);box-shadow:0 0 0 4px var(--go-soft)}
+  .spec{padding:23px;border:1px solid var(--line);border-radius:24px;background:rgba(255,253,247,.82);box-shadow:var(--shadow)}
+  .spec-top{display:flex;align-items:center;gap:14px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+  .spec-top img{width:76px;height:76px;border-radius:20px;flex:none;box-shadow:0 14px 28px -18px rgba(23,37,84,.45)}
+  .spec-top small{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--go-2);font-weight:700}
+  .spec-top strong{display:block;font-family:var(--serif);font-size:25px;line-height:1.25;margin:3px 0}
+  .spec-top span{display:block;color:var(--muted);font-size:12px}
+  .spec-list{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:11px}
+  .spec-list li{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;font-size:13px;line-height:1.6}
+  .spec-list b{color:var(--dim);font-weight:500}
+  .spec-list span{color:var(--ink-2)}
+  .spec-note{margin-top:16px;padding:11px 13px;border-radius:12px;background:var(--go-soft);color:var(--go-2);font-size:12px;line-height:1.75}
+  .section{padding:62px 0;border-top:1px solid var(--line)}
+  .section.alt{background:linear-gradient(180deg,rgba(255,253,247,.55),rgba(255,253,247,.18));border-top-color:transparent}
+  .app-head{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:26px}
+  .app-id{display:flex;align-items:flex-start;gap:16px}
+  .app-id img{width:62px;height:62px;border-radius:17px;flex:none;box-shadow:0 12px 26px -18px rgba(23,37,84,.45)}
+  .kicker{display:block;font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.12em;color:var(--go-2);margin-bottom:6px}
+  .app-head h2,.section-head h2{font-family:var(--serif);font-size:clamp(26px,3.2vw,38px);line-height:1.25;letter-spacing:-.015em;font-weight:800}
+  .app-head h2 em{font-style:normal;color:var(--go)}
+  .app-lead{max-width:760px;color:var(--ink-2);font-size:15px;line-height:1.9;margin:10px 0 0}
+  .tags{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;max-width:320px;justify-content:flex-end}
+  .tag{display:inline-flex;align-items:center;padding:6px 11px;border:1px solid var(--line);border-radius:99px;background:rgba(255,253,247,.55);color:var(--muted);font-family:var(--mono);font-size:10.5px;white-space:nowrap}
+  .tag.lime{border-color:rgba(107,138,26,.25);background:rgba(201,242,90,.20);color:#46610b}
+  .fgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .fcard{padding:20px;border:1px solid var(--line);border-radius:18px;background:rgba(255,253,247,.78);box-shadow:0 18px 36px -34px rgba(40,54,25,.4)}
+  .fcard .no{display:block;font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.1em;color:var(--go-2);margin-bottom:14px}
+  .fcard h3{font-family:var(--serif);font-size:20px;line-height:1.4;margin-bottom:8px}
+  .fcard p{color:var(--muted);font-size:13px;line-height:1.8}
+  .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:26px}
+  .section-head p{max-width:680px;color:var(--muted);font-size:14px;line-height:1.85;margin-top:9px}
+  .shots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+  .shot{margin:0;padding:9px;border:1px solid var(--line);border-radius:26px;background:rgba(255,253,247,.72);box-shadow:0 24px 44px -38px rgba(40,54,25,.5)}
+  .shot img{width:100%;height:auto;border-radius:19px;display:block}
+  .shot figcaption{padding:11px 4px 3px;color:var(--muted);font-size:11.5px;line-height:1.65;text-align:center}
+  .note{display:flex;gap:12px;align-items:flex-start;margin-top:22px;padding:15px 17px;border:1px solid var(--line);border-radius:16px;background:rgba(255,253,247,.58);color:var(--muted);font-size:12.5px;line-height:1.85}
+  .note strong{color:var(--ink-2);white-space:nowrap}
+  .steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .step{padding:20px;border:1px solid var(--line);border-radius:18px;background:rgba(255,253,247,.72)}
+  .step .n{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:10px;background:var(--go-soft);color:var(--go-2);font-family:var(--mono);font-size:12px;font-weight:700;margin-bottom:12px}
+  .step h3{font-family:var(--serif);font-size:20px;margin-bottom:6px}
+  .step p{color:var(--muted);font-size:13px;line-height:1.85}
+  .step code,.meta code,.notice code,.fine code{font-family:var(--mono);font-size:.92em;background:rgba(40,55,28,.06);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+  .split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(320px,.9fr);gap:18px;align-items:start}
+  .download-box,.meta-box{padding:24px;border:1px solid var(--line);border-radius:22px;background:rgba(255,253,247,.84);box-shadow:var(--shadow)}
+  .download-box h2,.meta-box h2{font-family:var(--serif);font-size:30px;line-height:1.3;margin-bottom:8px}
+  .download-box p,.meta-box p{color:var(--muted);font-size:13px;line-height:1.85}
+  .dl-actions{display:flex;flex-wrap:wrap;gap:9px;margin:18px 0 13px}
+  .dl-actions .btn{text-decoration:none}
+  .mirror-note{color:var(--muted);font-size:12px;line-height:1.8}
+  .mirror-note b{color:var(--ink-2)}
+  .dl-foot{margin-top:14px;padding-top:13px;border-top:1px dashed var(--line);color:var(--dim);font-size:11.5px;line-height:1.8}
+  .meta-list{display:grid;gap:9px;margin-top:13px}
+  .meta-row{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;font-size:12px;line-height:1.65}
+  .meta-row .k{color:var(--dim)}
+  .meta-row .v{color:var(--ink-2);overflow-wrap:anywhere}
+  .meta-row .v.mono{font-size:11px}
+  .copy-sha{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;color:var(--go-2);font-family:var(--mono);font-size:10.5px;padding:2px 0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  .fine{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:22px}
+  .fine-box{padding:22px;border:1px solid var(--line);border-radius:20px;background:rgba(255,253,247,.58)}
+  .fine-box h3{font-family:var(--serif);font-size:22px;margin-bottom:8px}
+  .fine-box p,.fine-box li{color:var(--muted);font-size:13px;line-height:1.85}
+  .fine-box ul{margin:9px 0 0;padding-left:20px}
+  .fine-box li{margin:5px 0}
+  .closing{margin-top:24px;padding:17px 19px;border:1px solid var(--line);border-radius:16px;background:rgba(255,253,247,.52);color:var(--muted);font-size:12.5px;line-height:1.85}
+  .closing b{color:var(--ink-2)}
+  .closing a{color:var(--go-2);border-bottom:1px solid rgba(15,118,110,.3)}
+  footer.site-foot{margin-top:26px;border-top:1px solid var(--line);padding:24px 0 34px;color:var(--muted);font-size:12px}
+  .foot-in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+  .foot-links{display:flex;flex-wrap:wrap;gap:6px 16px}
+  .foot-links a:hover{color:var(--ink)}
+  .foot-note{font-size:11.5px;color:var(--dim)}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);z-index:200;background:var(--ink);color:#fff;border-radius:99px;padding:9px 16px;font-size:12.5px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  @media (max-width:920px){
+    .hero{grid-template-columns:1fr;gap:28px;padding-top:40px}
+    .spec{max-width:640px}
+    .fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .shots{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .split{grid-template-columns:1fr}
+    .tags{max-width:none;justify-content:flex-start}
+  }
+  @media (max-width:720px){
+    :root{--pad:17px}
+    .topbar-in{min-height:60px;gap:12px}
+    .top-links a:not(.top-cta){display:none}
+    .hero p.lead{font-size:15px}
+    .steps,.fine{grid-template-columns:1fr}
+    .app-head{align-items:center}
+    .app-head h2{font-size:30px}
+    .fgrid{grid-template-columns:1fr}
+    .download-box,.meta-box,.fine-box,.spec{padding:19px;border-radius:18px}
+    .shot{border-radius:20px;padding:7px}
+    .shot img{border-radius:14px}
+    .section{padding:44px 0}
+  }
+  @media (max-width:420px){
+    .top-links .top-cta{padding:8px 11px;font-size:12px}
+    .facts{gap:6px}
+    .fact{font-size:10px;padding:5px 9px}
+    .hero h1{font-size:38px}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="/" aria-label="返回官网首页">
+      <img src="/diyai-assets/diygo-icon.png" width="36" height="36" alt="">
+      <span><strong>WASABI LAB</strong><small>DIY-GO · ANDROID APP</small></span>
+    </a>
+    <nav class="top-links" aria-label="页面导航">
+      <a href="#features">功能</a>
+      <a href="#shots">界面预览</a>
+      <a href="#setup">使用前准备</a>
+      <a href="#download">下载</a>
+      <a href="/download/">下载中心</a>
+      <a class="top-cta" href="#download">下载 DIY-GO</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <span class="eyebrow">DIY-GO · DSH 完整 HARNESS（手机端 / 同步端 / 插件）</span>
+        <h1 id="page-title">电脑的 DSH，<br>装进<span class="hl">口袋</span>。</h1>
+        <p class="lead">DIY-GO 是配套 <b>dsh-phone-cast</b> 插件与模型装载器的 DSH 工作区客户端，提供 <b>Android 手机端、Windows 同步端与 dsh-phone-cast 插件</b>三件套。手机端内置<b>原版完整 DeepSeek Harness</b> 界面与 83 个 DSH 客户端插件 bundle，连接后直接进入完整 Harness：<b>会话列表、工作区、聊天、插件、自动化任务、使用统计</b>都是 DSH 自己。连接走 <b>本机插件 18780 / 模型装载器 1237 / 局域网 / IPv6 / 5.0 P2P 房间</b>。</p>
+        <div class="actions">
+          <a class="btn btn-go" href="#download">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+            下载 Android APK
+          </a>
+          <a class="btn btn-ghost" href="#sync">Windows 同步端</a>
+          <a class="btn btn-ghost" href="#shots">看界面预览</a>
+          <a class="btn btn-ghost" href="/download/">主站下载中心</a>
+        </div>
+        <div class="facts" aria-label="DIY-GO 核心信息">
+          <span class="fact"><i></i>Android 7.0+</span>
+          <span class="fact"><i></i>v1.7.4 / 22 · 开发签名</span>
+          <span class="fact"><i></i>原版完整 Harness 内置</span>
+          <span class="fact"><i></i>dsh-phone-cast 0.6.0</span>
+          <span class="fact"><i></i>Windows 同步端 1.3.6</span>
+        </div>
+      </div>
+      <div class="spec" aria-label="DIY-GO 速览">
+        <div class="spec-top">
+          <img src="/diyai-assets/diygo-icon.png" width="152" height="152" alt="DIY-GO 手机端图标：深蓝 G 与青色立方体">
+          <div>
+            <small>ANDROID APP · 独立软件</small>
+            <strong>DIY-GO 手机端</strong>
+            <span>v1.7.4（22）· 5.74 MiB · 完整 DSH Harness</span>
+          </div>
+        </div>
+        <ul class="spec-list">
+          <li><b>运行平台</b><span>Android 7.0（API 24）及以上</span></li>
+          <li><b>界面</b><span>原版完整 DeepSeek Harness（内置 83 个 DSH 客户端插件 bundle）</span></li>
+          <li><b>连接方式</b><span>本机插件 18780 · 模型装载器 1237 · 局域网 · IPv6 · 5.0 P2P 房间</span></li>
+          <li><b>配套组件</b><span>dsh-phone-cast 0.6.0 · Windows 同步端 1.3.6 · 模型装载器槽位4 dsh-screen</span></li>
+          <li><b>多装载器</b><span>扫描 DSH 转发端点，按服务端验签设备号固定指定 s4:dsh-screen 端点</span></li>
+          <li><b>Key 与信令</b><span>仅 wss://；房间 Key / 直连密钥 Keystore AES-GCM 加密落盘，日志不含 Key；界面 Key 明文可见可复制</span></li>
+        </ul>
+        <div class="spec-note">本页下载的是 DIY-GO 手机端 APK、Windows 同步端 ZIP 与 dsh-phone-cast 插件包。PC 首次使用信令前由手机端在「管理电脑授权」输入电脑屏幕上的 8 位授权码；授权后用 8 位字母+数字房间号 + Key 入房，同房间已授权端点自动互联，不再做逐端配对/白名单/信任。</div>
+      </div>
+    </section>
+  </div>
+
+  <section class="section" id="features" aria-labelledby="features-title">
+    <div class="wrap">
+      <div class="app-head">
+        <div class="app-id">
+          <img src="/diyai-assets/diygo-icon.png" width="124" height="124" alt="">
+          <div>
+            <span class="kicker">01 / ANDROID APP · 功能总览</span>
+            <h2 id="features-title">不是另一套聊天界面，<br>是真正的 <em>DSH 工作区</em>。</h2>
+            <p class="app-lead">连接成功后直接进入原版完整 DeepSeek Harness 界面：会话列表、工作区、聊天、思考与工具折叠、输入与停止、模型选择、附件、插件页与自动化任务都是 DSH 自己的；旧本地预设页与旧屏幕投射页已在 1.7.1 删除（旧投射协议仅兼容 1.4.x 及更早客户端）。</p>
+          </div>
+        </div>
+        <div class="tags" aria-label="DIY-GO 手机端功能标签">
+          <span class="tag lime">完整 Harness 内置</span>
+          <span class="tag">真实会话与工作区</span>
+          <span class="tag">图片 / 文件附件</span>
+          <span class="tag">下载落盘</span>
+          <span class="tag">管理电脑授权</span>
+          <span class="tag">设备号固定</span>
+          <span class="tag">扫描 DSH 端点</span>
+          <span class="tag">5.0 房间号 + Key</span>
+        </div>
+      </div>
+      <div class="fgrid">
+        <article class="fcard">
+          <span class="no">01 / HARNESS</span>
+          <h3>原版完整 Harness 内置</h3>
+          <p>APK 内置原版完整 DeepSeek Harness 与 83 个 DSH 客户端插件 bundle；连接完成（或已保存连接自动连上）后直接进入完整 Harness，不再经过本地预设聊天页或屏幕投射页。</p>
+        </article>
+        <article class="fcard">
+          <span class="no">02 / WORKSPACE</span>
+          <h3>真实会话、工作区与插件</h3>
+          <p>会话列表、工作区分组、聊天消息、思考 / 工具折叠、输入与停止、模型选择、图片 / 文件附件上传，以及插件页、设置页（账号 / 通用 / 模型 / 内置插件）和自动化任务页都在手机端可用。</p>
+        </article>
+        <article class="fcard">
+          <span class="no">03 / CONNECT</span>
+          <h3>四种连接方式</h3>
+          <p>本机优先连接 dsh-phone-cast 插件（127.0.0.1:18780），其次模型装载器 API Hub（127.0.0.1:1237）；也可局域网 / IPv6 直连或 5.0 P2P 房间（8 位字母+数字房间号 + Key）。同一台 PC 的插件可同时服务 Android 与 Windows，不会把另一方顶下线。</p>
+        </article>
+        <article class="fcard">
+          <span class="no">04 / AUTH</span>
+          <h3>手机授权 PC 使用信令</h3>
+          <p>设置页「管理电脑授权」：输入电脑端显示的 8 位授权码，批准 PC 使用信令；可查看与移除已授权电脑，最多 2 台。授权后 PC 可创建 / 加入 8 位房间，手机用房间号 + Key 入房，同房间已授权端点自动互联，不再做逐端配对、设备白名单或信任。</p>
+        </article>
+        <article class="fcard">
+          <span class="no">05 / DOWNLOAD</span>
+          <h3>附件上传与下载落盘</h3>
+          <p>完整 Harness 里的导出与下载（含 blob 与大文件）经信息通道取回后写入系统「下载」目录，大小与 SHA-256 与源一致；聊天中的图片 / 文件附件可从手机选择上传。</p>
+        </article>
+        <article class="fcard">
+          <span class="no">06 / PRIVACY</span>
+          <h3>不接广告 SDK，Key 保护在传输与落盘</h3>
+          <p>不接入广告 SDK，冷启动读取官网开屏展示图（读不到时显示本机品牌占位）。信令仅接受 wss:// 与本站域名；房间 Key / 直连密钥由 Android Keystore AES-GCM 加密落盘，日志与报错不含 Key。界面上的 Key 明文可见、可复制（不做界面打码）。</p>
+        </article>
+      </div>
+      <div class="note"><strong>范围</strong><span>DIY-GO 当前做 DSH 工作区客户端：手机端 / 同步端内置原版完整 Harness，并兼容模型装载器槽位4的 dsh-screen 转发端点；不提供其他 AI 平台的本地 UI，也不是通用聊天客户端。模型与工作区数据来自你的 DSH 与模型装载器。</span></div>
+    </div>
+  </section>
+
+  <section class="section alt" id="shots" aria-labelledby="shots-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <span class="kicker">02 / SCREENS · 界面预览</span>
+          <h2 id="shots-title">手机里，<em>还是 DSH。</em></h2>
+        </div>
+      </div>
+      <div class="shots">
+        <figure class="shot">
+          <img src="/diyai-assets/diygo-harness.png" width="540" height="1179" alt="DIY-GO 手机端 1.7 原版完整 DeepSeek Harness 界面：会话与工作区在手机端">
+          <figcaption>完整 Harness · 会话、工作区与输入都在手机端</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="/diyai-assets/diygo-pair.webp" width="540" height="1179" alt="DIY-GO 管理电脑授权面板，输入电脑端 8 位授权码">
+          <figcaption>设置 → P2P 信令 → 管理电脑授权</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="/diyai-assets/diygo-first-run.webp" width="540" height="1179" alt="DIY-GO 首次启动的连接设置页">
+          <figcaption>首次启动 · 连接设置（未连接时从右侧齿轮圆点再进入）</figcaption>
+        </figure>
+      </div>
+      <div class="note"><strong>说明</strong><span>截图为 DIY-GO 1.7 完整 Harness 界面；侧栏里的工作区、会话、用量统计和账号信息来自你的 DSH，不同用户的界面内容会不同。</span></div>
+    </div>
+  </section>
+
+  <section class="section" id="setup" aria-labelledby="setup-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <span class="kicker">03 / SETUP · 使用前准备</span>
+          <h2 id="setup-title">先把这条链条接好。</h2>
+          <p>DIY-GO 手机端不包含模型，也不包含电脑端插件。需要先在电脑上把 DSH 侧的 <code>dsh-phone-cast</code> 插件准备好；想经装载器 / P2P 远程访问时，再配置模型装载器槽位4。</p>
+        </div>
+      </div>
+      <div class="steps">
+        <article class="step">
+          <span class="n">01</span>
+          <h3>DSH 侧安装插件</h3>
+          <p>下载本页的 <a href="#plugin">dsh-phone-cast 0.6.0 插件包</a>，解压后得到 <code>dsh-phone-cast</code> 目录；在 DSH 的插件管理中把它添加为本地插件目录。确认本机接口 <code>http://127.0.0.1:18780/health</code> 能返回响应。插件端口为 18780，负责在 DSH 与手机端 / 同步端之间转发完整 Harness 会话信息与事件流。</p>
+        </article>
+        <article class="step">
+          <span class="n">02</span>
+          <h3>模型装载器槽位4（可选）</h3>
+          <p>本机直连插件 <code>18780</code> 不需要装载器；想经装载器或 P2P 房间远程访问时，在模型装载器 1.00 的槽位4「API转发（书库、P2P 同用）」添加上游 <code>http://127.0.0.1:18780/v1</code>，拉取并选择 <code>dsh-screen</code>，然后启动槽位4。远程互联第一次由手机授权后，P2P 房间才可入房。</p>
+        </article>
+        <article class="step">
+          <span class="n">03</span>
+          <h3>安装手机端</h3>
+          <p>安装本页的 Android APK（Android 7.0 及以上）。首次启动进入连接设置页；连接成功（或已保存连接自动连上）后直接进入原版完整 DeepSeek Harness 界面，之后从右侧可拖动的齿轮圆点或系统返回键进入连接设置。</p>
+        </article>
+        <article class="step">
+          <span class="n">04</span>
+          <h3>连接与授权</h3>
+          <p>P2P：PC 首次使用信令前，手机在「设置 → P2P 信令 → 管理电脑授权」输入电脑端显示的 8 位授权码；授权后电脑端用 8 位字母+数字房间号 + Key 创建/加入房间，手机填同一房间号和 Key 加入，同房间已授权端点自动互联，不再做逐端配对/白名单/信任。局域网 / IPv6：填插件或装载器槽位4的地址与直连密钥。</p>
+        </article>
+      </div>
+      <div class="note"><strong>信令授权</strong><span>PC 端首次使用信令前需手机端在「管理电脑授权」输入电脑屏幕上的 8 位授权码；手机本身不需要授权。授权只决定 PC 能否使用信令；进入房间后不再做逐端配对、设备白名单或信任。每台手机最多授权 2 台电脑；要授权第三台，先在手机「管理电脑授权」移除一台。局域网 / IPv6 直连请按装载器槽位4的地址与直连密钥连接。</span></div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="section" id="download" aria-labelledby="download-title">
+      <div class="split">
+        <div class="download-box">
+          <h2 id="download-title">下载 DIY-GO</h2>
+          <p>Android 7.0（API 24）及以上。手机端内置原版完整 DeepSeek Harness 界面，在手机上使用电脑端 DSH 工作区；DSH 侧插件、Windows 同步端与模型装载器可分别下载，详见下方。</p>
+          <div class="dl-actions">
+            <a class="btn btn-go" href="https://sig.jiemoai.work/dl/DIY-GO-1.7.4-dev.apk" data-fallback="https://jiemoai.work/download/DIY-GO-1.7.4-dev.apk" download="DIY-GO-1.7.4-dev.apk" rel="noopener">下载 Android APK</a>
+          </div>
+          <p class="mirror-note"><b>百度网盘暂无当前版本镜像（旧版链接已下架）。</b>最新版请用上方官网直链；下载后请核对 SHA-256。</p>
+          <div class="dl-foot">主站备用直链：<a href="https://jiemoai.work/download/DIY-GO-1.7.4-dev.apk" target="_blank" rel="noopener">https://jiemoai.work/download/DIY-GO-1.7.4-dev.apk</a><br>当前 APK 为开发签名；正式签名版发布前建议保留原安装包。安装时需允许「安装未知应用」。</div>
+        </div>
+        <div class="meta-box">
+          <h2>文件信息</h2>
+          <div class="meta-list">
+            <div class="meta-row"><span class="k">文件名</span><span class="v mono">DIY-GO-1.7.4-dev.apk</span></div>
+            <div class="meta-row"><span class="k">包名</span><span class="v mono">work.jiemoai.diygo</span></div>
+            <div class="meta-row"><span class="k">版本</span><span class="v">versionName 1.7.4 · versionCode 22</span></div>
+            <div class="meta-row"><span class="k">大小</span><span class="v">6,019,015 B（约 5.74 MiB）</span></div>
+            <div class="meta-row"><span class="k">签名</span><span class="v">开发签名（当前包）</span></div>
+            <div class="meta-row"><span class="k">更新日期</span><span class="v">2026-12-27</span></div>
+            <div class="meta-row"><span class="k">SHA256</span><span class="v mono">6F02801DBE683658AA61081546605902934DA930E67964D1F56B879347721713 <button class="copy-sha" type="button" data-copy-sha="6F02801DBE683658AA61081546605902934DA930E67964D1F56B879347721713">复制</button></span></div>
+          </div>
+        </div>
+      </div>
+
+
+      <div class="split" style="margin-top:18px">
+        <div class="download-box" id="sync">
+          <h2>下载 Windows 同步端</h2>
+          <p>Windows x64 的 DSH 工作区同步端，版本 1.3.6。直接显示原版完整 DeepSeek Harness 界面；本机优先检测 dsh-phone-cast 插件（<code>127.0.0.1:18780</code>），其次模型装载器 API Hub（<code>127.0.0.1:1237</code>）；找不到本机时按 5.0 房间流程连接，PC 首次使用信令前需手机授权。1.3.6 实现 P2P 5.0 秒连（3.5s 超时切线路、60s 端点缓存、入房 / 通道打开立即探测模型）与同房 mesh 全互联。</p>
+          <div class="dl-actions">
+            <a class="btn btn-go" href="https://sig.jiemoai.work/dl/DIY-GO-同步端-1.3.6-win64.zip" data-fallback="https://jiemoai.work/files/DIY-GO-同步端-1.3.6-win64.zip" download="DIY-GO-同步端-1.3.6-win64.zip" rel="noopener">下载 Windows 同步端</a>
+          </div>
+          <p class="mirror-note"><b>百度网盘暂无当前版本镜像（旧版链接已下架）。</b>最新版请用上方官网直链；下载后请核对 SHA-256。</p>
+          <div class="dl-foot">主站备用直链：<a href="https://jiemoai.work/files/DIY-GO-同步端-1.3.6-win64.zip" target="_blank" rel="noopener">https://jiemoai.work/files/DIY-GO-同步端-1.3.6-win64.zip</a><br>解压后运行 <code>DIY-GO-同步端.exe</code>；需要 Microsoft Edge WebView2 Runtime。广告关闭按钮为红底白 ×（仅本次运行关闭、重启恢复）；本包不弹开屏，完整 Harness 视图下广告带隐藏。</div>
+        </div>
+        <div class="meta-box">
+          <h2>同步端文件信息</h2>
+          <div class="meta-list">
+            <div class="meta-row"><span class="k">文件名</span><span class="v mono">DIY-GO-同步端-1.3.6-win64.zip</span></div>
+            <div class="meta-row"><span class="k">版本</span><span class="v">v1.3.6 / Windows x64</span></div>
+            <div class="meta-row"><span class="k">大小</span><span class="v">6,382,111 B（约 6.09 MiB）</span></div>
+            <div class="meta-row"><span class="k">SHA256</span><span class="v mono">DCF7C25FDA56BB9CF7B340B007FA7BF27668B3DCC9FC12C72AB148A0EF09C355 <button class="copy-sha" type="button" data-copy-sha="DCF7C25FDA56BB9CF7B340B007FA7BF27668B3DCC9FC12C72AB148A0EF09C355">复制</button></span></div>
+            <div class="meta-row"><span class="k">更新日期</span><span class="v">2026-12-28</span></div>
+            <div class="meta-row"><span class="k">系统要求</span><span class="v">Windows x64；WebView2 Runtime；dsh-phone-cast 0.6.0（或装载器 1237）</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="split" style="margin-top:18px">
+        <div class="download-box" id="plugin">
+          <h2>下载 DSH 插件 · dsh-phone-cast</h2>
+          <p>DSH 侧插件 0.6.0。它只监听回环地址 <code>127.0.0.1:18780</code>：在 DSH HostTunnel 上为手机端与 Windows 同步端提供完整 Harness 通道（webRpc / webFetch / webBundle / stream*）以及 <code>dsh-screen</code> 兼容投射接口；同一台 PC 可同时服务 Android 与 Windows 多个客户端；不提供模型推理。</p>
+          <div class="dl-actions">
+            <a class="btn btn-go" href="https://sig.jiemoai.work/dl/dsh-phone-cast-0.6.0.zip" data-fallback="https://jiemoai.work/files/dsh-phone-cast-0.6.0.zip" download="dsh-phone-cast-0.6.0.zip" rel="noopener">下载 DSH 插件包</a>
+          </div>
+          <p class="mirror-note"><b>百度网盘暂无当前版本镜像（旧版链接已下架）。</b>最新版请用上方官网直链；下载后请核对 SHA-256。</p>
+          <div class="dl-foot">主站备用直链：<a href="https://jiemoai.work/files/dsh-phone-cast-0.6.0.zip" target="_blank" rel="noopener">https://jiemoai.work/files/dsh-phone-cast-0.6.0.zip</a><br>下载 ZIP 并解压，得到 <code>dsh-phone-cast</code> 文件夹；在 DSH 的插件管理中把它添加为本地插件目录。安装后确认 <code>http://127.0.0.1:18780/health</code> 可访问。插件需要本机有 Chromium 内核浏览器（Edge / Chrome / Chromium）。</div>
+        </div>
+        <div class="meta-box">
+          <h2>插件文件信息</h2>
+          <div class="meta-list">
+            <div class="meta-row"><span class="k">文件名</span><span class="v mono">dsh-phone-cast-0.6.0.zip</span></div>
+            <div class="meta-row"><span class="k">版本</span><span class="v">0.6.0</span></div>
+            <div class="meta-row"><span class="k">大小</span><span class="v">51,929 B（约 0.05 MiB）</span></div>
+            <div class="meta-row"><span class="k">SHA256</span><span class="v mono">89672817AE14241840E668CD3EB04F2D99D8AD59B88362ADB76EDB261985DC80 <button class="copy-sha" type="button" data-copy-sha="89672817AE14241840E668CD3EB04F2D99D8AD59B88362ADB76EDB261985DC80">复制</button></span></div>
+            <div class="meta-row"><span class="k">更新日期</span><span class="v">2026-12-27</span></div>
+            <div class="meta-row"><span class="k">安装方式</span><span class="v">解压后在 DSH 插件管理中添加本地目录</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fine">
+        <div class="fine-box">
+          <h3>隐私与权限</h3>
+          <ul>
+            <li>不需要注册账号；手机端只申请网络与网络状态权限（上传附件时由系统文件选择器授权所选文件）。</li>
+            <li>完整 Harness 页面资源与 83 个 DSH 客户端插件 bundle 内置在 APK 中；会话、工作区与模型数据来自你连接的 DSH，手机端不额外保存账号数据。</li>
+            <li>不接入广告 SDK；首次启动不显示开屏，之后冷启动会读取官网开屏展示图，读不到时显示本机品牌占位。</li>
+            <li>需要联网访问官网与 P2P 信令（仅接受 wss:// 与本站域名）；房间 Key / 直连密钥由 Android Keystore AES-GCM 加密落盘，日志与报错不含 Key；界面上的 Key 明文可见、可复制。</li>
+          </ul>
+        </div>
+        <div class="fine-box">
+          <h3>使用边界</h3>
+          <ul>
+            <li>做 DSH 工作区客户端（原版完整 Harness + dsh-screen 兼容端点），不提供其他 AI 平台本地 UI；不是通用 AI 聊天客户端。</li>
+            <li>需要电脑端 DSH 与 <code>dsh-phone-cast</code> 0.6.0 插件（经 P2P / 远程时还需模型装载器槽位4的 <code>dsh-screen</code>）；打不开时先检查 <code>127.0.0.1:18780</code> 是否在运行。</li>
+            <li>PC 首次使用信令由手机端授权 8 位码；局域网 / IPv6 直连需要插件或装载器槽位4的地址与直连密钥。</li>
+            <li>当前未提供 iOS 版本；APK 为开发签名，正式签名版发布前不建议跨签名版本覆盖安装。</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="closing"><b>更多入口：</b><a href="/download/">软件下载页</a>汇总 DIY-AI 手机端、模型装载器、麦克风美声、DIY-GO、DIY收益与 DIY余额；配套电脑端见 <a href="/diyai-loader.html">DIY-AI 模型装载器完整介绍</a>；Windows 同步端与插件下载见本页 <a href="#sync">同步端</a>、<a href="#plugin">插件</a>。连接前请确认模型装载器槽位4已经拉取并启动 <code>dsh-screen</code>。</div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-in">
+    <div class="foot-links">
+      <a href="/">官网首页</a>
+      <a href="/download/">软件下载</a>
+      <a href="/diyai-mobile.html">DIY-AI 手机端</a>
+      <a href="/diyai-loader.html">DIY-AI 模型装载器</a>
+      <a href="/diyai-voice.html">DIY-AI 麦克风美声</a>
+      <a href="/tools/earn.html">DIY收益</a>
+      <a href="/tools/balance.html">DIY余额</a>
+      <a href="/privacy.html">隐私政策</a>
+      <a href="/terms.html">用户协议</a>
+      <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">吉ICP备2026013381号</a>
+    </div>
+    <div class="foot-note">WASABI LAB（芥末实验室）· 开发者：芥末</div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  function toast(msg){
+    var el=document.getElementById('toast'); if(!el) return;
+    el.textContent=msg; el.classList.add('show');
+    clearTimeout(toast._t); toast._t=setTimeout(function(){ el.classList.remove('show'); },1800);
+  }
+  document.addEventListener('click',function(e){
+    var btn=e.target&&e.target.closest?e.target.closest('[data-copy-sha]'):null;
+    if(!btn) return;
+    var sha=btn.getAttribute('data-copy-sha')||'';
+    function fallback(){
+      var range=document.createRange(); range.selectNodeContents(btn.parentNode);
+      var sel=window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+      toast('SHA-256 已选中，请手动复制');
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(sha).then(function(){ toast('SHA-256 已复制'); }).catch(fallback);
+    } else { fallback(); }
+  });
+})();
+</script>
+<script>
+(function(){
+  function dlPrimaryOk(url){return new Promise(function(res){if(!url||/^#/.test(url)){res(true);return;}var d=false;var t=setTimeout(function(){if(!d){d=true;res(false);}},4000);fetch(url,{method:'HEAD',cache:'no-store'}).then(function(r){if(d)return;d=true;clearTimeout(t);res(r.ok);}).catch(function(){if(d)return;d=true;clearTimeout(t);res(false);});});}
+  document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[data-fallback]'):null;if(!a)return;var fb=a.getAttribute('data-fallback');if(!fb)return;var p=a.href;e.preventDefault();dlPrimaryOk(p).then(function(y){window.location.href=y?p:fb;});},true);
+})();
+</script>
+</body>
+</html>

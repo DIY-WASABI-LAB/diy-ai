@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>隐私政策 · DIY收益 / DIY余额</title>
+<meta name="description" content="DIY收益与 DIY余额 隐私政策：账户数据本地加密，仅匿名安装号用于日活统计，加盐设备哈希用于防刷，广告 SDK 数据处理与权限说明。">
+<meta property="og:title" content="隐私政策 · DIY收益 / DIY余额">
+<meta property="og:description" content="账户数据不出本机；仅匿名安装号用于日活统计，加盐设备哈希用于防刷。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jiemoai.work/privacy.html">
+<style>
+  :root{--p:#55700f;--bg:#FFFFFF;--card:#FFFFFF;--soft:#F5F7FC;--t:#15171A;--s:#8A8F99;--line:#EDEFF3}
+  html[data-theme=dark]{--bg:#0E1116;--card:#171C24;--soft:#1D232D;--t:#F2F4F8;--s:#8E97A6;--line:#232A34}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--t);font:15px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;padding:26px 18px 48px;padding-top:calc(26px + env(safe-area-inset-top))}
+  main{max-width:760px;margin:0 auto}
+  h1{margin:0 0 4px;font-size:22px}
+  .meta{color:var(--s);font-size:12px;margin-bottom:18px}
+  h2{font-size:15px;margin:24px 0 8px}
+  p,li{font-size:14px}
+  ul{padding-left:20px;margin:8px 0}
+  .box{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:14px 0}
+  .box p{margin:6px 0;color:var(--s);font-size:13px}
+  a{color:var(--p);text-decoration:none}
+  .nav{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:16px;font-size:13px}
+  .foot{margin-top:26px;color:var(--s);font-size:11px;text-align:center}
+</style></head>
+<body>
+<main>
+<div class="nav"><a href="/">返回首页</a><a href="/tools/earn.html">DIY收益介绍</a><a href="/tools/balance.html">DIY余额介绍</a><a href="/terms.html">用户协议</a></div>
+<h1>隐私政策</h1>
+<div class="meta">适用应用：DIY收益、DIY余额　更新日期：2026-12-22</div>
+
+<p>本政策说明「DIY收益」与「DIY余额」在运行过程中如何处理与你的信息有关的内容。两款应用均遵循最小必要原则：账户信息、收益数值、余额、API Key、令牌、Cookie 与网页登录态只保存在你的手机本地，不会上传到我们的服务器。</p>
+
+<h2>一、我们收集哪些信息</h2>
+<p><b>我们不要求注册账号，也不收集你的姓名、手机号、通讯录、短信、通话记录、位置、相册、麦克风或摄像头内容。</b></p>
+<p>应用运行时会处理以下与提供服务所必需的数据：</p>
+<ul>
+  <li><b>本地账户与快照数据</b>：你添加的账户名称、分类、API Key 或访问令牌、网页标定配方、收益或余额快照、设置与主题等，仅保存在本机应用私有目录，使用 Android Keystore 托管的 AES-256-GCM 密钥整体加密，并关闭了系统备份。</li>
+  <li><b>匿名安装号</b>：首次同意隐私说明后，应用会在本机随机生成一个匿名安装号。每次启动会向 jiemoai.work 上报该匿名安装号、应用标识、平台与版本号，用于签到与日活统计（同设备同天去重）。卸载或清除应用数据后，该匿名安装号会重新生成。</li>
+  <li><b>分享激活与防刷标识</b>：当你使用分享激活码时，应用会向 jiemoai.work 提交同一匿名安装号、应用标识与激活码，用于生成和绑定分享激活码、同步免开屏到期时间与邀请统计；同时附带由系统设备标识加盐哈希得到的设备指纹（仅哈希、不保存原始值），用于防止同一台设备反复领取激活奖励。</li>
+  <li><b>网络与服务器日志</b>：访问官网、拉取公开配置、检查更新或上报上述匿名标识时，服务器会像普通网站一样收到 IP 地址、请求时间与 User-Agent，用于返回内容、保障服务安全与排查故障，不与你的真实身份关联。</li>
+  <li><b>应用内更新</b>：检查更新时会上报应用标识、当前版本号与平台，用于判断是否有新版本；下载安装包后会校验大小与 SHA-256，校验通过后再交由系统安装器安装。</li>
+</ul>
+
+<h2>二、开屏广告与第三方组件</h2>
+<div class="box">
+  <p>两款应用均由开屏广告支持，可在应用内通过分享激活获得免开屏时长。开屏由第三方聚合广告 SDK（灰鲸聚合广告 SDK）提供，SDK 仅在你同意隐私说明并开始加载开屏后初始化。</p>
+  <p>广告 SDK 为完成广告加载、投放、频控、归因与反作弊，可能收集设备型号与系统版本、OAID / Android ID 等设备标识、网络状态与 IP、应用安装列表等信息；具体处理规则以广告 SDK 提供方的隐私政策为准。</p>
+  <p>除开屏广告 SDK 外，应用不内嵌第三方统计 SDK、推送 SDK 或热更新框架；应用内网页标定与后台抓取使用 Android 系统自带的 WebView 组件，目标网站由你自行填写和登录。</p>
+</div>
+
+<h2>三、权限说明</h2>
+<ul>
+  <li><b>INTERNET / ACCESS_NETWORK_STATE</b>：刷新账户数据、加载网页、检查更新与加载广告。</li>
+  <li><b>POST_NOTIFICATIONS</b>：发送低余额提醒、收益或余额刷新提醒与登录失效通知，通知栏不显示具体金额。</li>
+  <li><b>FOREGROUND_SERVICE / RECEIVE_BOOT_COMPLETED / 忽略电池优化</b>：用于常驻后台刷新与开机后恢复看门狗；你可以随时在系统设置或应用设置中关闭。</li>
+  <li><b>广告 SDK 所需权限</b>：网络与 Wi-Fi 状态、设备标识（含读取电话状态以获取设备标识）、振动、读取应用安装列表（用于广告归因与反作弊；Android 11 及以上使用应用查询权限）、安装未知来源应用（仅广告素材下载转化与版本更新安装）。应用不申请读取或写入外部存储权限；未同意隐私说明前广告相关能力不会启用。</li>
+  <li><b>QUERY_ALL_PACKAGES / READ_PHONE_STATE</b>：仅用于广告 SDK 的已安装应用判定与设备标识；应用自身不读取你的通话内容、通讯录或短信，也不会上传应用列表原文。</li>
+</ul>
+<p>我们不会在你未同意隐私说明前启用广告 SDK 或上报匿名安装号。部分第三方网站可能要求网页登录；对应的账号、密码与 Cookie 由目标网站处理，我们不会读取或上传其内容。</p>
+
+<h2>四、信息如何被使用与共享</h2>
+<ul>
+  <li>在本机完成账户记录、汇总、刷新、报警与主题显示；</li>
+  <li>实现匿名日活统计、分享激活与防刷、版本更新检查；</li>
+  <li>加载开屏广告（由第三方广告 SDK 按其隐私政策处理）；</li>
+  <li>除非你主动分享或法律另有规定，我们不向其他第三方出售、出租或提供你的个人信息。</li>
+</ul>
+
+<h2>五、你的权利</h2>
+<ul>
+  <li><b>查看与更正</b>：可在应用内查看、编辑或删除你添加的账户、配方与快照。</li>
+  <li><b>撤回同意</b>：可在系统设置中清除应用数据或卸载应用；清除后本地账户、匿名安装号与缓存一并删除，应用会重新征求同意。</li>
+  <li><b>咨询与投诉</b>：可通过下方邮箱联系我们，我们会在 15 个工作日内答复。</li>
+</ul>
+
+<h2>六、未成年人保护</h2>
+<p>本应用面向一般用户，不专门面向未满 14 周岁的儿童，也不会有意收集儿童的个人信息。若监护人发现相关情况，可联系我们删除。</p>
+
+<h2>七、政策更新</h2>
+<p>本政策可能随功能调整而更新，更新后会在本页面标注日期。若涉及重大变化（例如新增 SDK 或新增信息收集），会在应用内以显著方式提示。</p>
+
+<h2>八、联系我们</h2>
+<p>开发者：芥末（WASABI LAB / 芥末实验室）<br>联系邮箱：1057787214@qq.com<br>应用官网：<a href="https://jiemoai.work">jiemoai.work</a></p>
+
+<div class="foot">本页由 jiemoai.work 后台维护 · 更新于 2026-12-22</div>
+</main>
+</body></html>

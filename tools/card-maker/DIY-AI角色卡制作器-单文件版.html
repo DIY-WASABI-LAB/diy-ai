@@ -1,0 +1,3115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; object-src 'none'; base-uri 'self'; frame-src 'self' data: blob:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' data: blob:">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>角色卡制作器 · 本地书架</title>
+
+<style>
+/* 角色卡开局器 / 详情标识共享样式（角色卡优化-20261217） */
+
+/* 类型 / 兼容状态徽标 */
+.fmt-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  line-height: 1.5;
+  background: rgba(120, 130, 160, .14);
+  color: #5b6478;
+  border: 1px solid rgba(120, 130, 160, .25);
+}
+.fmt-badge.fmt-catai { background: rgba(64, 120, 220, .12); color: #2f63c8; border-color: rgba(64,120,220,.3); }
+.fmt-badge.fmt-diyai { background: rgba(46, 160, 110, .12); color: #1f8a5c; border-color: rgba(46,160,110,.3); }
+.fmt-badge.fmt-tavern_v2, .fmt-badge.fmt-tavern_v3 { background: rgba(150, 90, 220, .12); color: #8a4fc8; border-color: rgba(150,90,220,.3); }
+.fmt-badge.fmt-tavern_v1 { background: rgba(150, 90, 220, .10); color: #9a63d8; border-color: rgba(150,90,220,.25); }
+.fmt-badge.fmt-html_card { background: rgba(210, 120, 60, .12); color: #c86a28; border-color: rgba(210,120,60,.3); }
+.fmt-badge.fmt-character_png, .fmt-badge.fmt-character_webp { background: rgba(60, 160, 170, .12); color: #2a8a98; border-color: rgba(60,160,170,.3); }
+
+.cap-banner {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  margin: 10px 0;
+  border: 1px solid transparent;
+}
+.cap-banner.cap-ok { background: rgba(46, 160, 110, .10); color: #1f7a52; border-color: rgba(46,160,110,.28); }
+.cap-banner.cap-warn { background: rgba(220, 150, 50, .12); color: #a86a18; border-color: rgba(220,150,50,.32); }
+.cap-banner.cap-err { background: rgba(210, 80, 80, .10); color: #b03a3a; border-color: rgba(210,80,80,.3); }
+.cap-banner .cap-title { font-weight: 600; }
+
+/* 开局工具条 */
+.starter-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid var(--line, rgba(120,130,160,.25));
+  border-radius: 12px;
+  background: rgba(140, 150, 180, .06);
+  margin: 10px 0;
+}
+.starter-toolbar .starter-spacer { flex: 1; }
+.starter-toolbar .hint { font-size: 11.5px; color: var(--muted, #8a91a3); }
+
+/* 详情内联开局 iframe */
+.starter-frame-wrap {
+  position: relative;
+  width: 100%;
+  border: 1px solid var(--line, rgba(120,130,160,.25));
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+}
+.starter-frame-wrap .starter-frame {
+  display: block;
+  width: 100%;
+  height: 520px;
+  border: 0;
+  background: #fff;
+}
+/* 聊天页内联开局器：桌面取 72vh 上限 860px，移动端接近全屏 */
+.chat-starter-host .starter-frame-wrap { background: var(--bg2, #fff); }
+.chat-starter-host .starter-frame-wrap .starter-frame {
+  height: min(72vh, 860px);
+  min-height: 420px;
+}
+@media (max-width: 760px){
+  .chat-starter-host .starter-frame-wrap .starter-frame {
+    height: 78vh;
+    min-height: 360px;
+  }
+}
+.starter-status {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 12px;
+  font-size: 12px;
+  color: var(--muted, #8a91a3);
+}
+.starter-status .spinner {
+  width: 14px; height: 14px; border-radius: 50%;
+  border: 2px solid rgba(120,130,160,.3); border-top-color: #5b6478;
+  animation: starter-spin .8s linear infinite;
+}
+@keyframes starter-spin { to { transform: rotate(360deg); } }
+
+/* 沉浸式全屏开局弹层 */
+.starter-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  display: flex;
+  flex-direction: column;
+  background: rgba(18, 22, 32, .86);
+  backdrop-filter: blur(6px);
+}
+.starter-overlay[hidden] { display: none; }
+.starter-overlay-bar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 14px;
+  color: #eef1f8;
+  background: rgba(10, 14, 22, .85);
+  border-bottom: 1px solid rgba(255,255,255,.12);
+}
+.starter-overlay-bar .title { font-weight: 600; font-size: 14px; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.starter-overlay-bar .btn, .starter-toolbar .btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px; border-radius: 10px; font-size: 12.5px;
+  border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.08); color: #eef1f8;
+  cursor: pointer; text-decoration: none;
+}
+.starter-overlay-bar .btn:hover, .starter-toolbar .btn:hover { background: rgba(255,255,255,.16); }
+.starter-overlay-bar .btn.btn-primary { background: #2f63c8; border-color: #2f63c8; }
+.starter-toolbar .btn {
+  border-color: var(--line, rgba(120,130,160,.35));
+  background: rgba(120,130,160,.08);
+  color: var(--ink, #2b3040);
+}
+.starter-toolbar .btn:hover { background: rgba(120,130,160,.16); }
+.starter-overlay-body { flex: 1; min-height: 0; padding: 12px; }
+.starter-overlay-body .starter-frame {
+  width: 100%; height: 100%; border: 0; border-radius: 12px; background: #fff;
+}
+.starter-overlay .starter-status { color: #c8cfdd; }
+
+/* 原始 JSON 弹层 */
+.rawjson-modal {
+  position: fixed; inset: 0; z-index: 9100;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(18,22,32,.7); padding: 24px;
+}
+.rawjson-modal[hidden] { display: none; }
+.rawjson-box {
+  width: min(960px, 100%); max-height: 82vh;
+  display: flex; flex-direction: column;
+  background: #fff; border-radius: 16px; overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0,0,0,.35);
+}
+.rawjson-head {
+  display: flex; gap: 10px; align-items: center;
+  padding: 12px 16px; border-bottom: 1px solid var(--line, rgba(120,130,160,.25));
+}
+.rawjson-head .title { font-weight: 600; flex: 1; }
+.rawjson-body { padding: 12px 16px; overflow: auto; }
+.rawjson-body pre {
+  margin: 0; font-size: 12px; line-height: 1.6; white-space: pre-wrap;
+  word-break: break-word; font-family: ui-monospace, Consolas, "Courier New", monospace;
+}
+
+/* 离线/兜底弹层背景滚动锁：兜底链路只加 body.modal-open 类，此规则随样式表内联进单文件。 */
+body.modal-open { overflow: hidden; }
+body.drawer-open { overflow: hidden; }
+
+</style>
+<style>
+/* 角色卡制作器（creator.html）外壳样式；开局器内部主题由用户 starter design/customCss 控制，不在此覆盖。 */
+:root {
+  --cr-bg: #f3efe6;
+  --cr-paper: #fffdf7;
+  --cr-paper2: #fffaf2;
+  --cr-ink: #211e1a;
+  --cr-muted: #7b7265;
+  --cr-line: rgba(33, 30, 26, .12);
+  --cr-gold: #b28a45;
+  --cr-red: #a34d43;
+  --cr-green: #5d765e;
+  --cr-shadow: 0 18px 50px rgba(54, 43, 27, .10);
+  --cr-shadow-sm: 0 8px 22px rgba(54, 43, 27, .07);
+  --cr-serif: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  --cr-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { min-height: 100%; }
+
+body {
+  margin: 0;
+  background: var(--cr-bg);
+  color: var(--cr-ink);
+  font-family: var(--cr-sans);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.cr-hidden { display: none !important; }
+
+/* ---------------- 顶栏 ---------------- */
+.cr-topbar {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--cr-line);
+  background: var(--cr-paper);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+.cr-brand { display: flex; gap: 12px; align-items: center; }
+.cr-logo {
+  width: 38px; height: 38px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--cr-gold); color: #fffaf0; font-weight: 700; font-size: 18px;
+}
+.cr-brand h1 { font-size: 16px; margin: 0; font-family: var(--cr-serif); }
+.cr-brand small { color: var(--cr-muted); font-size: 12px; }
+.cr-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* ---------------- 布局 ---------------- */
+.cr-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 460px;
+  gap: 16px;
+  padding: 16px 20px;
+  align-items: start;
+}
+@media (max-width: 1080px) {
+  .cr-layout { grid-template-columns: 1fr; }
+  .cr-preview { position: static !important; }
+}
+
+.cr-form { display: flex; flex-direction: column; gap: 14px; }
+.cr-card {
+  background: var(--cr-paper);
+  border: 1px solid var(--cr-line);
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: var(--cr-shadow-sm);
+}
+.cr-card h2 {
+  font-size: 15px; margin: 0 0 12px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  font-family: var(--cr-serif);
+}
+.cr-subhead { font-size: 13px; color: var(--cr-muted); margin: 14px 0 8px; }
+.cr-hint { color: var(--cr-muted); font-size: 12px; margin: 0 0 10px; }
+
+.cr-row { display: flex; flex-direction: column; gap: 5px; margin: 10px 0; }
+.cr-row > span { color: var(--cr-muted); font-size: 12.5px; }
+.cr-row-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 720px) { .cr-row-grid { grid-template-columns: 1fr; } }
+
+/* ---------------- 输入控件 ---------------- */
+input, textarea, select {
+  background: rgba(255, 253, 247, .8);
+  border: 1px solid var(--cr-line);
+  color: var(--cr-ink);
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 13.5px;
+  font-family: inherit;
+}
+textarea { resize: vertical; }
+input[type="color"] { padding: 3px; height: 34px; }
+input:focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: var(--cr-gold);
+  box-shadow: 0 0 0 3px rgba(178, 138, 69, .16);
+}
+input[readonly] { background: rgba(243, 239, 230, .7); color: var(--cr-muted); }
+
+.cr-check-row, .cr-group-switch { display: flex; gap: 18px; flex-wrap: wrap; margin: 10px 0; align-items: center; }
+.cr-check-row label, .cr-group-switch span { display: inline-flex; gap: 6px; align-items: center; color: var(--cr-ink); font-size: 13px; }
+.cr-group-switch small { color: var(--cr-muted); font-size: 12px; flex-basis: 100%; }
+
+.mini-add {
+  border: 1px solid var(--cr-line);
+  background: var(--cr-paper2);
+  color: var(--cr-gold);
+  border-radius: 10px;
+  padding: 4px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.mini-add:hover { border-color: var(--cr-gold); }
+
+/* ---------------- 动态列表 ---------------- */
+.cr-list { display: flex; flex-direction: column; gap: 10px; }
+.cr-row-card {
+  border: 1px solid var(--cr-line);
+  border-radius: 12px;
+  background: var(--cr-paper2);
+  padding: 10px 12px;
+}
+.cr-row-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-bottom: 8px;
+}
+.cr-row-title { color: var(--cr-muted); font-size: 12.5px; }
+.cr-row-acts { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.mini-btn {
+  border: 1px solid var(--cr-line);
+  background: var(--cr-paper); color: var(--cr-muted);
+  border-radius: 8px; padding: 3px 9px; font-size: 12px; cursor: pointer;
+}
+.mini-btn:hover { color: var(--cr-ink); border-color: var(--cr-gold); }
+.mini-btn.on { background: var(--cr-gold); border-color: var(--cr-gold); color: #fffaf0; }
+.cr-row-toggle { display: inline-flex; gap: 5px; align-items: center; color: var(--cr-muted); font-size: 12px; }
+.cr-row-body { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+.cr-row-body .cr-field { display: flex; flex-direction: column; gap: 4px; margin: 0; }
+.cr-row-body .cr-field span { color: var(--cr-muted); font-size: 12px; }
+.cr-row-body textarea { grid-column: 1 / -1; }
+@media (max-width: 720px) { .cr-row-body { grid-template-columns: 1fr; } }
+
+.cr-tpl-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.tpl-btn { font-size: 12px; }
+
+/* ---------------- 预览区 ---------------- */
+.cr-preview {
+  position: sticky;
+  top: 86px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--cr-paper);
+  border: 1px solid var(--cr-line);
+  border-radius: 16px;
+  padding: 14px;
+  box-shadow: var(--cr-shadow-sm);
+}
+.cr-preview-head { display: flex; align-items: center; justify-content: space-between; }
+.cr-preview-head h2 { font-size: 15px; margin: 0; font-family: var(--cr-serif); }
+.cr-state { color: var(--cr-muted); font-size: 12px; }
+.cr-state.ok { color: var(--cr-green); }
+
+.cr-toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.cr-toolbar-sep { width: 1px; height: 18px; background: var(--cr-line); }
+
+.cr-starter-host {
+  border: 1px solid var(--cr-line);
+  border-radius: 12px;
+  background: var(--cr-bg);
+  overflow: hidden;
+  min-height: 320px;
+}
+.cr-starter-host.cr-host-mobile {
+  max-width: 390px;
+  margin: 0 auto;
+  border-color: rgba(178, 138, 69, .4);
+}
+.cr-starter-host iframe { width: 100%; height: 100%; min-height: 320px; border: 0; display: block; }
+
+.cr-opening-box { display: flex; flex-direction: column; gap: 6px; }
+.cr-opening-box label { color: var(--cr-muted); font-size: 12px; }
+
+/* ---------------- 代码 / 源码面板 ---------------- */
+.cr-code-panel {
+  border: 1px dashed var(--cr-line);
+  border-radius: 12px;
+  background: var(--cr-paper2);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.cr-code-tabs { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+.cr-save-result { margin-top: 4px; font-size: 13px; border-radius: 10px; padding: 10px 12px; }
+.cr-save-result.ok { background: rgba(93, 118, 94, .12); color: var(--cr-green); border: 1px solid rgba(93, 118, 94, .3); }
+.cr-save-result.err { background: rgba(163, 77, 67, .12); color: var(--cr-red); border: 1px solid rgba(163, 77, 67, .3); }
+.cr-save-result a { color: var(--cr-gold); }
+
+/* ---------------- 顶栏按钮 ---------------- */
+.btn {
+  border: 1px solid var(--cr-line);
+  background: var(--cr-paper);
+  color: var(--cr-ink);
+  border-radius: 10px;
+  padding: 7px 13px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.btn:hover { border-color: var(--cr-gold); }
+.btn.primary { background: var(--cr-ink); border-color: var(--cr-ink); color: #fbf5ea; font-weight: 600; }
+.btn.primary:hover { filter: brightness(1.08); }
+
+/* ---------------- 滚动条 ---------------- */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(33, 30, 26, .18); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(33, 30, 26, .28); }
+
+@media (max-width: 520px) {
+  .cr-topbar, .cr-layout { padding-left: 12px; padding-right: 12px; }
+  .cr-brand small { display: none; }
+}
+
+/* ---------------- 外壳控件状态（仅作用于制作器外壳，iframe 成品主题由其自身文档控制） ---------------- */
+
+[hidden] { display: none !important; }
+
+body { overflow-x: hidden; padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+/* 复选框 / 单选 / 滑杆统一书库金体系，且不套用文本输入框的内边距 */
+body input[type="checkbox"], body input[type="radio"], body input[type="range"] {
+  accent-color: var(--cr-gold);
+  width: auto; height: auto; padding: 0; border: 0; background: transparent;
+}
+body input[type="checkbox"], body input[type="radio"] { width: 16px; height: 16px; }
+
+/* 禁用态：外壳按钮与输入控件 */
+.btn:disabled, .mini-btn:disabled, .mini-add:disabled,
+body input:disabled, body select:disabled, body textarea:disabled {
+  opacity: .45; cursor: not-allowed; filter: grayscale(.25);
+}
+.btn:disabled:active, .mini-btn:disabled:active, .mini-add:disabled:active { transform: none; }
+
+/* 键盘可见焦点：外壳按钮 / 可点控件 */
+.btn:focus-visible, .mini-btn:focus-visible, .mini-add:focus-visible {
+  outline: none; border-color: var(--cr-gold);
+  box-shadow: 0 0 0 3px rgba(178, 138, 69, .18);
+}
+
+/* 按压态 */
+.btn:active, .mini-btn:active, .mini-add:active { transform: translateY(1px); }
+
+/* 代码编辑区：等宽字体 / 行高 / 细滚动条 */
+.cr-code-panel textarea, .cr-opening-box textarea[readonly] {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace;
+  line-height: 1.6;
+}
+.cr-code-panel textarea { scrollbar-width: thin; }
+
+/* 长串换行 / 溢出兜底 */
+.cr-row input, .cr-row textarea, .cr-row select,
+.cr-row-card input, .cr-row-card textarea {
+  overflow-wrap: anywhere; word-break: break-word;
+}
+
+/* 完整源码模式状态条 */
+.cr-source-banner {
+  display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+  background: rgba(178, 138, 69, .12);
+  border: 1px solid rgba(178, 138, 69, .42);
+  color: var(--cr-ink); border-radius: 10px; padding: 8px 10px; font-size: 12.5px;
+}
+.cr-source-banner-tag {
+  background: var(--cr-gold); color: #fffaf0; border-radius: 8px;
+  padding: 2px 8px; font-weight: 600; white-space: nowrap;
+}
+.cr-source-banner-acts { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+
+.cr-preview-note { color: var(--cr-muted); font-size: 12px; margin: 0; }
+
+/* 移动端热区与安全区 */
+@media (max-width: 720px) {
+  .mini-btn, .mini-add { min-height: 36px; }
+  .cr-topbar { padding-top: calc(14px + env(safe-area-inset-top, 0px)); }
+}
+
+/* Firefox 细滚动条 */
+html { scrollbar-width: thin; scrollbar-color: rgba(33, 30, 26, .22) transparent; }
+
+/* 封面本地图片选择与预览 */
+.cr-pick-row { display: inline-flex; align-items: center; gap: 10px; }
+.cr-cover-preview { width: 56px; height: 76px; border-radius: 6px; object-fit: cover; border: 1px solid var(--cr-line, #d9cfc0); background: #eee5d6; }
+
+</style>
+<script>
+/* 写/删接口要求会话 cookie + X-CSRF-Token 双提交；进页先取会话，后续写请求统一挂头。 */
+(function () {
+  var csrf = "";
+  var offline = location.protocol === "file:" || location.protocol === "about:";
+  var ready = offline
+    ? Promise.resolve(null)
+    : fetch("/api/admin/session", { cache: "no-store", credentials: "same-origin" })
+    .then(function (r) { return r.json(); })
+    .then(function (j) { if (j && j.ok) { csrf = j.csrf || ""; } return j; })
+    .catch(function (e) { console.warn("[creator] admin session failed", e); return null; });
+  var raw = window.fetch.bind(window);
+  window.fetch = function (u, o) {
+    o = o || {};
+    var m = String(o.method || "GET").toUpperCase();
+    if (m === "GET" || m === "HEAD") {
+      if (!o.credentials) { o.credentials = "same-origin"; }
+      return raw(u, o);
+    }
+    return ready.then(function () {
+      var h = new Headers(o.headers || {});
+      if (csrf) { h.set("X-CSRF-Token", csrf); }
+      o.headers = h;
+      o.credentials = "same-origin";
+      return raw(u, o);
+    });
+  };
+})();
+</script>
+</head>
+<body>
+<header class="cr-topbar">
+  <div class="cr-brand">
+    <span class="cr-logo">D</span>
+    <div>
+      <h1>角色卡制作器</h1>
+      <small>本地离线 · 数据驱动生成交互开局器 · schemaVersion 2</small>
+    </div>
+  </div>
+  <div class="cr-actions">
+    <button type="button" id="btnLoad" class="btn">载入 JSON</button>
+    <button type="button" id="btnExport" class="btn">导出 JSON</button>
+    <button type="button" id="btnExportHtml" class="btn">导出开局器 HTML</button>
+    <button type="button" id="btnExportPng" class="btn">导出图片 PNG</button>
+    <button type="button" id="btnReset" class="btn">重置预设</button>
+    <button type="button" id="btnSave" class="btn primary">保存到书库</button>
+    <input type="file" id="fileLoad" accept=".json,application/json,.png,.webp,.jpg,.jpeg,image/*" hidden>
+  </div>
+</header>
+
+<main class="cr-layout">
+  <section class="cr-form">
+
+    <div class="cr-card">
+      <h2>基本信息</h2>
+      <label class="cr-row"><span>名称 *</span><input id="fName" type="text" placeholder="例如：港湾灯塔守夜人"></label>
+      <label class="cr-row"><span>作者</span><input id="fAuthor" type="text" placeholder="本地制作"></label>
+      <label class="cr-row"><span>简介（列表展示）</span><textarea id="fSummary" rows="2" placeholder="一句话介绍这张卡"></textarea></label>
+      <label class="cr-row"><span>标签（逗号分隔）</span><input id="fTags" type="text" placeholder="长线RP, 现代奇幻, 群像"></label>
+    </div>
+
+    <div class="cr-card">
+      <h2>角色设定与开场白</h2>
+      <label class="cr-row"><span>角色提示词（persona / 设定主文）</span><textarea id="fPrompt" rows="5" placeholder="人物性格、立场、叙述口径；可含世界背景与叙述要求"></textarea></label>
+      <div class="cr-row-grid">
+        <label class="cr-row"><span>性格 personality</span><textarea id="fPersonality" rows="2" placeholder="性格、口癖、立场倾向"></textarea></label>
+        <label class="cr-row"><span>场景 scenario</span><textarea id="fScenario" rows="2" placeholder="当前处境 / 主线情境"></textarea></label>
+      </div>
+      <label class="cr-row"><span>系统提示 systemPrompt</span><textarea id="fSystemPrompt" rows="2" placeholder="附加给模型的系统层要求（可选）"></textarea></label>
+      <label class="cr-row"><span>示例对话 exampleDialogues</span><textarea id="fExampleDialogues" rows="3" placeholder="示例：玩家：… / 角色：…（可选）"></textarea></label>
+      <label class="cr-row"><span>发言后附加要求 postHistoryInstructions</span><textarea id="fPostHistory" rows="2" placeholder="每轮回复后追加的叙述约束（可选）"></textarea></label>
+      <label class="cr-row"><span>开场白 opening（留空由开局器生成）</span><textarea id="fOpening" rows="3" placeholder="进入会话时的首条消息"></textarea></label>
+    </div>
+
+    <div class="cr-card">
+      <h2>世界书条目 <button type="button" class="mini-add" data-list="worldbook">＋ 条目</button></h2>
+      <p class="cr-hint">每条包含标题、关键词（空格分隔）、注入位置与正文；匹配优先级与启用开关随条目保存。</p>
+      <div id="wbList" class="cr-list"></div>
+    </div>
+
+    <div class="cr-card">
+      <h2>RP 群像与角色口径</h2>
+      <label class="cr-group-switch">
+        <span><input type="checkbox" id="rpGroupAiEnabled"> 启用 AI 多槽位 / 群像槽位</span>
+        <small>关闭后仅保留主 AI；已填槽位内容保留在草稿，重新开启可继续编辑。</small>
+      </label>
+      <p id="aisNote" class="cr-hint cr-hidden">槽位内容已保留，重新开启「启用 AI 多槽位」可继续编辑。</p>
+      <div class="cr-row-grid">
+        <label class="cr-row"><span>RP 名称</span><input id="rpName" type="text" placeholder="例如：航标局同事"></label>
+        <label class="cr-row"><span>玩家称呼 userName</span><input id="rpUserName" type="text" placeholder="例如：见习信号员"></label>
+      </div>
+      <label class="cr-row"><span>玩家头像 userAvatar（URL / data，可留空）</span><input id="rpUserAvatar" type="text" placeholder="https://… 或 data:image/…"></label>
+
+      <div id="aisPanel" class="cr-hidden">
+        <label class="cr-row"><span>AI 槽位数量 aiCount（自动 = 1 + 有效槽位数）</span><input id="rpAiCount" type="number" min="1" max="9" step="1" readonly></label>
+        <h3 class="cr-subhead">AI 槽位 <button type="button" class="mini-add" data-list="ais">＋ 槽位</button></h3>
+        <div id="aisList" class="cr-list"></div>
+      </div>
+
+      <label class="cr-row"><span>人物画像 persona</span><textarea id="rpPersona" rows="3" placeholder="角色身份、性格、待人方式"></textarea></label>
+      <label class="cr-row"><span>世界背景 world</span><textarea id="rpWorld" rows="3" placeholder="地点、势力、规矩、传闻"></textarea></label>
+      <label class="cr-row"><span>叙述要求 rp.prompt</span><textarea id="rpPrompt" rows="3" placeholder="每段叙述的结构、口吻与走向要求"></textarea></label>
+      <label class="cr-row"><span>RP 开场白 rp.opening</span><textarea id="rpOpening" rows="2" placeholder="群像开场画面（可选）"></textarea></label>
+      <div class="cr-row-grid">
+        <label class="cr-row"><span>封面 cover（URL / data）</span><input id="rpCover" type="text" placeholder="https://… 或 data:image/…"></label>
+        <label class="cr-row"><span>聊天标题 chatTitle</span><input id="rpChatTitle" type="text" placeholder="会话标题"></label>
+      </div>
+      <div class="cr-row">
+        <span>封面本地图片（可选，转 PNG 内嵌）</span>
+        <span class="cr-pick-row">
+          <button type="button" id="btnCoverFile" class="mini-btn">选择封面图片</button>
+          <img id="coverPreview" class="cr-cover-preview" alt="" hidden>
+        </span>
+        <input type="file" id="coverFile" accept="image/png,image/jpeg,image/webp" hidden>
+      </div>
+      <div class="cr-row-grid">
+        <label class="cr-row"><span>称号标签 rankLabel</span><input id="rpRankLabel" type="text" placeholder="例如：见习进度"></label>
+        <label class="cr-row"><span>称号提示 rankHint</span><input id="rpRankHint" type="text" placeholder="成长刻度说明"></label>
+      </div>
+      <label class="cr-row"><span>称号占位 rankPlaceholder</span><input id="rpRankPlaceholder" type="text" placeholder="未达成时显示"></label>
+      <div class="cr-check-row">
+        <label><input type="checkbox" id="rpNarratorOn"> 启用旁白 narratorOn</label>
+        <label><input type="checkbox" id="rpStatusOn" checked> 启用状态块 statusOn</label>
+      </div>
+    </div>
+
+    <div class="cr-card">
+      <h2>关系与口径（q）</h2>
+      <label class="cr-row"><span>关系 relation</span><textarea id="qRelation" rows="2" placeholder="玩家与角色/群像的关系"></textarea></label>
+      <label class="cr-row"><span>特质 traits</span><textarea id="qTraits" rows="2" placeholder="性格倾向与相处分寸"></textarea></label>
+      <label class="cr-row"><span>口吻 voice</span><textarea id="qVoice" rows="2" placeholder="叙述与对话的声线"></textarea></label>
+      <label class="cr-row"><span>场景 scene</span><textarea id="qScene" rows="2" placeholder="开场画面 / 典型场景"></textarea></label>
+    </div>
+
+    <div class="cr-card">
+      <h2>硬规则 directives <button type="button" class="mini-add" data-list="directives">＋ 规则</button></h2>
+      <div id="dirList" class="cr-list"></div>
+    </div>
+
+    <div class="cr-card">
+      <h2>状态数值 · 钱包 · 任务 · 场景</h2>
+      <h3 class="cr-subhead">属性 stats <button type="button" class="mini-add" data-list="stats">＋ 属性</button></h3>
+      <div id="statsList" class="cr-list"></div>
+      <div class="cr-row-grid">
+        <label class="cr-row"><span>钱包货币 wallet.currency</span><input id="wCurrency" type="text" placeholder="例如：港务零钱"></label>
+        <label class="cr-row"><span>余额 wallet.balance</span><input id="wBalance" type="number" min="0" step="1"></label>
+      </div>
+      <label class="cr-row"><span>钱包物品 wallet.items（每行一项）</span><textarea id="wItems" rows="2" placeholder="值班钥匙&#10;信号册"></textarea></label>
+      <h3 class="cr-subhead">任务 quests <button type="button" class="mini-add" data-list="quests">＋ 任务</button></h3>
+      <div id="questList" class="cr-list"></div>
+      <h3 class="cr-subhead">场景 scenarios <button type="button" class="mini-add" data-list="scenarios">＋ 场景</button></h3>
+      <div id="scenarioList" class="cr-list"></div>
+    </div>
+
+    <div class="cr-card">
+      <h2>开局表单 · 资料 · 外部链接</h2>
+      <h3 class="cr-subhead">开局填写字段 setup.fields <button type="button" class="mini-add" data-list="setupFields">＋ 字段</button></h3>
+      <div id="setupFieldsList" class="cr-list"></div>
+      <div class="cr-row-grid">
+        <label class="cr-row"><span>外部资料标题 web.title</span><input id="webTitle" type="text" placeholder="说明文档标题"></label>
+        <label class="cr-row"><span>外部链接 web.url</span><input id="webUrl" type="text" placeholder="https://…（可留空）"></label>
+      </div>
+      <label class="cr-row"><span>元信息标签 meta.tags（逗号分隔）</span><input id="metaTags" type="text" placeholder="模板卡, 长线RP"></label>
+      <label class="cr-row"><span>元信息作者 meta.author</span><input id="metaAuthor" type="text" placeholder="本地制作"></label>
+      <label class="cr-row"><span>元信息摘要 meta.summary</span><textarea id="metaSummary" rows="2" placeholder="卡片一句话归档说明"></textarea></label>
+      <label class="cr-row"><span>详情归档 HTML meta.detailHtml</span><textarea id="metaDetailHtml" rows="3" placeholder="离线档案 HTML（可选，不参与聊天渲染）"></textarea></label>
+    </div>
+
+    <div class="cr-card">
+      <h2>动态阶段（dynamic）</h2>
+      <div class="cr-check-row">
+        <label><input type="checkbox" id="dynEnabled" checked> 启用动态 enabled</label>
+        <label><input type="checkbox" id="dynAuto"> 自动推进 auto</label>
+      </div>
+      <div class="cr-row-grid">
+        <label class="cr-row"><span>匹配模式 mode</span>
+          <select id="dynMode">
+            <option value="relevance">relevance（相关性）</option>
+            <option value="turns">turns（回合）</option>
+            <option value="manual">manual（手动）</option>
+          </select>
+        </label>
+        <label class="cr-row"><span>计量指标 metric</span>
+          <select id="dynMetric">
+            <option value="turns">turns（回合数）</option>
+            <option value="mood">mood（情绪）</option>
+            <option value="relevance">relevance（相关性）</option>
+          </select>
+        </label>
+      </div>
+      <h3 class="cr-subhead">阶段 stages <button type="button" class="mini-add" data-list="stages">＋ 阶段</button></h3>
+      <div id="stageList" class="cr-list"></div>
+    </div>
+
+    <div class="cr-card">
+      <h2>正则替换（regex_replaces） <button type="button" class="mini-add" data-list="regex">＋ 规则</button></h2>
+      <p class="cr-hint">把标签片段替换为卡片/折叠/分组样式；不会写正则可点下方「常用模板」填入后改文案。</p>
+      <div class="cr-tpl-row" id="regexTplRow"></div>
+      <div id="regexList" class="cr-list"></div>
+    </div>
+
+    <div class="cr-card">
+      <h2>开局器外观 DIY</h2>
+      <label class="cr-row"><span>开局器标题</span><input id="sTitle" type="text"></label>
+      <label class="cr-row"><span>情境副标题</span><input id="sSubtitle" type="text" placeholder="进入开局器首屏显示的情境描述"></label>
+      <div class="cr-row-grid">
+        <label class="cr-row"><span>背景类型</span>
+          <select id="dBgType">
+            <option value="gradient">渐变</option>
+            <option value="solid">纯色</option>
+            <option value="image">图片</option>
+          </select>
+        </label>
+        <label class="cr-row"><span>主题色 accent</span><input id="dAccent" type="color"></label>
+      </div>
+      <div class="cr-row-grid">
+        <label class="cr-row"><span>纯色/底色 bgColor</span><input id="dBgColor" type="color"></label>
+        <label class="cr-row"><span>渐变 bgGradient</span><input id="dBgGradient" type="text" placeholder="linear-gradient(160deg,#223344,#0e161d)"></label>
+      </div>
+      <label class="cr-row"><span>背景图片 URL / data（背景类型选「图片」时生效）</span><input id="dBgImage" type="text" placeholder="https://… 或 data:image/…"></label>
+      <div class="cr-row-grid">
+        <label class="cr-row"><span>字体 fontFamily</span><input id="dFontFamily" type="text" placeholder="PingFang SC, Microsoft YaHei, sans-serif"></label>
+        <label class="cr-row"><span>字号 fontSize</span><input id="dFontSize" type="number" min="11" max="22" step="1"></label>
+      </div>
+      <div class="cr-row-grid">
+        <label class="cr-row"><span>圆角 radius</span><input id="dRadius" type="number" min="4" max="28" step="1"></label>
+        <label class="cr-row"><span>间距 spacing</span><input id="dSpacing" type="number" min="8" max="32" step="1"></label>
+      </div>
+      <div class="cr-row-grid">
+        <label class="cr-row"><span>内容宽度 contentWidth</span><input id="dContentWidth" type="number" min="320" max="1200" step="10"></label>
+        <label class="cr-row"><span>分栏 columns</span>
+          <select id="dColumns"><option value="1">单栏</option><option value="2">双栏</option></select>
+        </label>
+      </div>
+      <div class="cr-row-grid">
+        <label class="cr-row"><span>对齐 align</span>
+          <select id="dAlign"><option value="left">左对齐</option><option value="center">居中</option></select>
+        </label>
+        <label class="cr-row"><span>按钮样式 btnStyle</span>
+          <select id="dBtnStyle"><option value="solid">实心</option><option value="outline">描边</option></select>
+        </label>
+      </div>
+      <label class="cr-row"><span>立绘 / 封面头像 URL（可选）</span><input id="dPortraitUrl" type="text" placeholder="https://… 或 data:image/…"></label>
+      <label class="cr-row"><span>卡片底色 cardBg</span><input id="dCardBg" type="text" placeholder="rgba(30,47,61,.72)"></label>
+
+      <label class="cr-row"><span>角色选项（每行一项）</span><textarea id="sRoles" rows="3" placeholder="每行一个角色身份"></textarea></label>
+      <label class="cr-row"><span>同伴选项（每行一项，可留空）</span><textarea id="sCompanions" rows="2" placeholder="每行一个同伴身份"></textarea></label>
+      <label class="cr-row"><span>特质池（每行一项）</span><textarea id="sTraits" rows="3" placeholder="每行一个随身特质"></textarea></label>
+      <div class="cr-row-grid">
+        <label class="cr-row"><span>抽取特质数 traitCount</span><input id="sTraitCount" type="number" min="1" max="8" step="1"></label>
+      </div>
+      <label class="cr-row"><span>结果收尾要求 resultNote</span><textarea id="sResultNote" rows="2" placeholder="送出开局结果后附加的叙述要求"></textarea></label>
+
+      <h3 class="cr-subhead">开局填写字段（向导第 1 步）</h3>
+      <div id="starterFieldsList" class="cr-list"></div>
+
+      <p class="cr-hint">技术覆盖层（结构 HTML / CSS / JS / head / 完整源码）在右侧预览区「代码 / 源码」面板编辑；手写完整源码优先原样输出，切回表单生成前会二次确认。</p>
+    </div>
+  </section>
+
+  <aside class="cr-preview">
+    <div class="cr-preview-head">
+      <h2>实时预览</h2>
+      <span id="previewState" class="cr-state">待生成</span>
+    </div>
+    <div class="cr-toolbar">
+      <button type="button" id="vpPc" class="mini-btn on">PC</button>
+      <button type="button" id="vpMobile" class="mini-btn">手机</button>
+      <span class="cr-toolbar-sep"></span>
+      <button type="button" id="btnRefresh" class="mini-btn">刷新预览</button>
+      <button type="button" id="btnOpen" class="mini-btn">独立打开</button>
+      <button type="button" id="btnCopyHtml" class="mini-btn">复制 HTML</button>
+      <button type="button" id="btnCodeToggle" class="mini-btn">代码 / 源码</button>
+    </div>
+    <div id="sourceModeBanner" class="cr-source-banner cr-hidden">
+      <span class="cr-source-banner-tag">完整源码模式</span>
+      <span>表单与分层覆盖层的修改不会进入当前输出；当前完整源码优先原样输出。</span>
+      <span class="cr-source-banner-acts">
+        <button type="button" id="btnKeepSource" class="mini-btn">保留完整源码</button>
+        <button type="button" id="btnBackToLayer" class="mini-btn">切回表单/分层（归档源码）</button>
+      </span>
+    </div>
+    <div class="cr-preview-note">表单输入约 350ms 防抖刷新预览；文件选择、导入、保存、复制等按钮需手动触发。</div>
+
+    <div id="crCodePanel" class="cr-code-panel cr-hidden">
+      <div class="cr-code-tabs">
+        <button type="button" id="codeTabLayer" class="mini-btn on">分层覆盖层</button>
+        <button type="button" id="codeTabFull" class="mini-btn">完整源码</button>
+        <button type="button" id="btnLoadHtml" class="mini-btn">导入 HTML 模板</button>
+        <button type="button" id="btnResetSource" class="mini-btn">恢复内置模板</button>
+      </div>
+      <div id="codeLayerPanel">
+        <label class="cr-row"><span>结构 HTML 片段 bodyHtml（插入首屏区块后）</span><textarea id="cBodyHtml" rows="4" placeholder="&lt;div class='custom-block'&gt;…静态结构片段…&lt;/div&gt;"></textarea></label>
+        <label class="cr-row"><span>自定义 HTML 区块 customHtml（首屏附加块）</span><textarea id="cCustomHtml" rows="3" placeholder="&lt;div class='notice'&gt;…&lt;/div&gt;"></textarea></label>
+        <label class="cr-row"><span>自定义 CSS customCss</span><textarea id="cCustomCss" rows="4" placeholder=".cr-card{…}"></textarea></label>
+        <label class="cr-row"><span>自定义 JS customJs</span><textarea id="cCustomJs" rows="3" placeholder="/* 可选，页面加载后执行 */"></textarea></label>
+        <label class="cr-row"><span>自定义 head 内容 customHead</span><textarea id="cCustomHead" rows="3" placeholder="&lt;meta name='x' content='…'&gt;"></textarea></label>
+      </div>
+      <div id="codeFullPanel" class="cr-hidden">
+        <label class="cr-row"><span>完整 HTML 源码 sourceHtml（非空时优先原样输出）</span><textarea id="cSourceHtml" rows="8" placeholder="留空由分层覆盖层 + 表单生成；粘贴完整 HTML 后预览与导出原样使用。"></textarea></label>
+      </div>
+      <input type="file" id="fileHtml" accept=".html,.htm,.txt,text/html,text/plain" hidden>
+    </div>
+
+    <div id="starterHost" class="cr-starter-host"></div>
+    <div class="cr-opening-box">
+      <label>当前开局文本（回传父页口径）</label>
+      <textarea id="fOpeningLive" readonly rows="5" placeholder="在预览开局器中完成步骤后，这里会显示生成的开局文本"></textarea>
+    </div>
+    <div id="saveResult" class="cr-save-result" hidden></div>
+  </aside>
+</main>
+
+<script>
+/*
+ * 数据驱动生成完整单文件交互开局器 HTML（schemaVersion 2 配套）。
+ * 不内置任何具体角色/地名文案；步骤、选项、特质、开场白模板、外观与自定义代码均来自配置。
+ * 对外暴露：
+ *   DIYAIStarterGenerator.defaultConfig()
+ *   DIYAIStarterGenerator.buildStarterHtml(cfg)
+ *   DIYAIStarterGenerator.buildCard(cfg, base)
+ *   DIYAIStarterGenerator.extractConfig(html)  从生成页 HTML 内嵌配置岛回填
+ *
+ * 生成页内嵌配置 JSON 岛（#diyai-starter-config），保证 表单→源码→表单 尽量可回填；
+ * 手写整页源码（cfg.sourceHtml）无法解析时原样保留，不被静默覆盖。
+ */
+(function (global) {
+  "use strict";
+
+  function str(v) { return String(v == null ? "" : v); }
+
+  function cleanList(v) {
+    if (Array.isArray(v)) return v.map(function (x) { return str(x).trim(); }).filter(Boolean);
+    return str(v).split(/[,，、;；\n]+/).map(function (x) { return x.trim(); }).filter(Boolean);
+  }
+
+  function num(v, dft, min, max) {
+    var n = Number(v);
+    if (!isFinite(n)) n = dft;
+    if (typeof min === "number") n = Math.max(min, n);
+    if (typeof max === "number") n = Math.min(max, n);
+    return n;
+  }
+
+  function defaultDesign() {
+    return {
+      bgType: "gradient",            // solid | gradient | image
+      bgColor: "#101820",
+      bgGradient: "linear-gradient(160deg,#223344,#0e161d)",
+      bgImage: "",
+      accent: "#5fd0c8",
+      fontFamily: '"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,-apple-system,sans-serif',
+      fontSize: 14,
+      radius: 16,
+      spacing: 16,
+      contentWidth: 980,
+      columns: 1,                    // 1 | 2
+      align: "left",                 // left | center
+      portraitUrl: "",
+      cardBg: "rgba(30,47,61,.72)",
+      btnStyle: "solid"              // solid | outline
+    };
+  }
+
+  function defaultConfig() {
+    return {
+      cardId: "creator-card-" + Date.now().toString(36),
+      title: "交互式开局器",
+      accent: "#5fd0c8",
+      subtitle: "填写身份与特质，生成个性化开局文本。",
+      fields: [
+        { key: "name", label: "称呼", hint: "同伴怎么称呼你" },
+        { key: "motive", label: "入局缘由", hint: "你为什么来到这里" }
+      ],
+      roles: ["见习员", "同行者", "访客", "本地人"],
+      companions: ["同行同伴", "引荐人", "旧识"],
+      traits: ["细心", "沉稳", "机敏", "耐劳", "善察", "健谈"],
+      traitCount: 3,
+      resultNote: "请从上述情境切入，先给可感知的细节，再交代局面，结尾给出 4 个编号的可选下一步走向，不替我做决定。",
+      steps: ["身份填写", "角色选择", "天赋特质", "入世确认"],
+      design: defaultDesign(),
+      customCss: "",
+      customHtml: "",
+      customJs: "",
+      customHead: "",                // 自定义 <head> 内容（分层覆盖层）
+      bodyHtml: "",                  // 结构 HTML 片段（分层覆盖层，插入首屏区块后）
+      sourceHtml: ""                 // 手写整页源码；非空时优先原样输出
+    };
+  }
+
+  function normalizeConfig(cfg) {
+    cfg = Object.assign(defaultConfig(), cfg || {});
+    cfg.design = Object.assign(defaultDesign(), cfg.design || {});
+    cfg.roles = cleanList(cfg.roles);
+    cfg.companions = cleanList(cfg.companions);
+    cfg.traits = cleanList(cfg.traits);
+    cfg.fields = (Array.isArray(cfg.fields) && cfg.fields.length ? cfg.fields : defaultConfig().fields)
+      .map(function (f, i) {
+        return {
+          key: str(f.key) || ("f" + i),
+          label: str(f.label) || ("字段 " + (i + 1)),
+          hint: str(f.hint) || ""
+        };
+      });
+    cfg.traitCount = Math.max(1, Math.min(num(cfg.traitCount, 3, 1, 8), cfg.traits.length || 1));
+    cfg.steps = (Array.isArray(cfg.steps) && cfg.steps.length ? cfg.steps : defaultConfig().steps)
+      .map(function (s) { return str(s); });
+    cfg.design.fontSize = num(cfg.design.fontSize, 14, 11, 22);
+    cfg.design.radius = num(cfg.design.radius, 16, 4, 28);
+    cfg.design.spacing = num(cfg.design.spacing, 16, 8, 32);
+    cfg.design.contentWidth = num(cfg.design.contentWidth, 980, 320, 1200);
+    cfg.design.columns = cfg.design.columns === 2 ? 2 : 1;
+    cfg.design.align = cfg.design.align === "center" ? "center" : "left";
+    cfg.customCss = str(cfg.customCss);
+    cfg.customHtml = str(cfg.customHtml);
+    cfg.customJs = str(cfg.customJs);
+    cfg.customHead = str(cfg.customHead);
+    cfg.bodyHtml = str(cfg.bodyHtml);
+    return cfg;
+  }
+
+  function buildDesignCss(d) {
+    var bg;
+    if (d.bgType === "image" && d.bgImage) {
+      bg = "url(\"" + String(d.bgImage).replace(/"/g, "%22") + "\") center/cover no-repeat, " + d.bgColor;
+    } else if (d.bgType === "gradient") {
+      bg = d.bgGradient;
+    } else {
+      bg = d.bgColor;
+    }
+    var align = d.align === "center" ? "center" : "left";
+    var grid = d.columns === 2 ? "grid-template-columns:1fr 1fr;gap:" + d.spacing + "px" : "block";
+    var btn = d.btnStyle === "outline"
+      ? "border:1px solid var(--accent);color:var(--accent);background:transparent"
+      : "border:1px solid var(--accent);color:#07201e;background:var(--accent);font-weight:600";
+    return [
+      ":root{",
+      "  --accent:" + d.accent + "; --radius:" + d.radius + "px; --spacing:" + d.spacing + "px;",
+      "  --card:" + d.cardBg + "; --line:rgba(120,150,170,.28); --text:#eaf2f7; --muted:#9db4c4;",
+      "}",
+      "*{box-sizing:border-box;margin:0;padding:0}",
+      "html,body{min-height:100%}",
+      "body{",
+      "  background:" + bg + ";color:var(--text);",
+      "  font-family:" + d.fontFamily + ";font-size:" + d.fontSize + "px;line-height:1.65;",
+      "  -webkit-text-size-adjust:100%;min-height:100%;",
+      "}",
+      "#app{max-width:" + d.contentWidth + "px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:var(--spacing);text-align:" + align + "}",
+      ".cr-head{padding:6px 2px 10px}",
+      ".cr-head h1{font-size:" + Math.round(d.fontSize * 1.35) + "px;letter-spacing:.5px}",
+      ".cr-head p{color:var(--muted);font-size:12.5px;margin-top:4px}",
+      ".cr-portrait{width:" + Math.round(d.radius * 3.2) + "px;height:" + Math.round(d.radius * 3.2) +
+        "px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);background:var(--card);flex:none}",
+      ".cr-portrait img{width:100%;height:100%;object-fit:cover;display:block}",
+      ".cr-top-row{display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:" + align + "}",
+      ".custom-block{margin:10px 0}",
+      "nav.cr-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}",
+      ".tab{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:5px 12px;font-size:12px;cursor:pointer}",
+      ".tab.on{border-color:var(--accent);color:var(--accent);background:rgba(95,208,200,.12)}",
+      ".cr-step{display:" + grid + "}",
+      ".cr-sub{margin:10px 0 6px;color:#c3d4df;font-size:13px}",
+      ".cr-field{display:block;margin:10px 0}",
+      ".cr-field span{display:block;margin-bottom:4px;color:var(--muted);font-size:12px}",
+      ".cr-field input{width:100%;background:rgba(13,21,27,.7);border:1px solid var(--line);color:var(--text);border-radius:var(--radius);padding:9px 11px;font-size:14px;font-family:inherit}",
+      ".cr-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:" + align + "}",
+      ".chip-opt{border:1px solid var(--line);background:var(--card);color:#c3d4df;border-radius:12px;padding:7px 12px;font-size:13px;cursor:pointer}",
+      ".chip-opt.sel{border-color:var(--accent);color:var(--accent);background:rgba(95,208,200,.12)}",
+      ".cr-traits{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;justify-content:" + align + "}",
+      ".trait{border:1px dashed var(--accent);color:var(--accent);border-radius:10px;padding:5px 10px;font-size:12px}",
+      ".cr-summary{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;color:#c3d4df;font-size:13px}",
+      ".cr-review{margin-top:14px}",
+      "#crOpening{width:100%;min-height:120px;background:rgba(13,21,27,.7);border:1px solid var(--line);color:var(--text);border-radius:var(--radius);padding:10px 12px;font-size:13px;resize:vertical;font-family:inherit}",
+      ".cr-foot{display:flex;gap:10px;margin-top:14px;justify-content:" + align + "}",
+      ".btn{border:1px solid var(--line);background:var(--card);color:#c3d4df;border-radius:var(--radius);padding:8px 14px;font-size:13px;cursor:pointer}",
+      ".btn.primary{" + btn + "}"
+    ].join("\n");
+  }
+
+  function starterScript() {
+    return [
+      "function str(v){ return String(v==null?'':v); }",
+      "function $(id){ return document.getElementById(id); }",
+      "function safeText(v){ var d=document.createElement('div'); d.textContent=String(v==null?'':v); return d.innerHTML; }",
+      "var STORE_KEY='diyai.card.starter.'+CFG.cardId+'.v1';",
+      "function load(){ try{ var s=localStorage.getItem(STORE_KEY); return s?JSON.parse(s):null; }catch(e){ return null; } }",
+      "function persist(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){} }",
+      "var saved=load();",
+      "var state=Object.assign({ step:0, name:'', motive:'', role:'', companion:'', traits:[] }, saved||{});",
+      "state.traits=Array.isArray(state.traits)?state.traits:[];",
+      "function postSafe(msg){ try{ window.parent.postMessage(Object.assign({ source:'diyai-card-starter', cardId:CFG.cardId }, msg), '*'); }catch(e){} }",
+      "function collectSummary(){ return { role:state.role, companion:state.companion, traits:state.traits.slice(), fields:state.name||state.motive?{ name:state.name, motive:state.motive }:{} }; }",
+      "function buildOpeningText(){",
+      "  var lines=[];",
+      "  var roleLine=[state.role, state.name].filter(Boolean).join('，');",
+      "  if(roleLine) lines.push('【人物】'+roleLine+(state.companion?'；同伴：'+state.companion:''));",
+      "  if(state.traits.length) lines.push('【随身特质】'+state.traits.join('、'));",
+      "  var text=(CFG.subtitle?'【开局情境】'+CFG.subtitle+'\\n':'')+lines.join('\\n');",
+      "  if(CFG.resultNote) text+='\\n\\n'+CFG.resultNote;",
+      "  return text;",
+      "}",
+      "function renderTabs(){",
+      "  var el=$('crTabs'); el.innerHTML='';",
+      "  CFG.steps.forEach(function(label,i){",
+      "    var b=document.createElement('button'); b.type='button'; b.className='tab'+(i===state.step?' on':''); b.textContent=(i+1)+'. '+label;",
+      "    b.onclick=function(){ if(i<=state.step){ state.step=i; render(); } };",
+      "    el.appendChild(b);",
+      "  });",
+      "}",
+      "function fieldInput(f){",
+      "  var row=document.createElement('label'); row.className='cr-field';",
+      "  var lab=document.createElement('span'); lab.textContent=f.label+(f.hint?'（'+f.hint+'）':'');",
+      "  var inp=document.createElement('input'); inp.type='text'; inp.value=str(state[f.key]||''); inp.placeholder=f.hint||'';",
+      "  inp.oninput=function(){ state[f.key]=inp.value; persist(); refreshOpening(); };",
+      "  row.appendChild(lab); row.appendChild(inp); return row;",
+      "}",
+      "function chipRow(options, current, onPick){",
+      "  var box=document.createElement('div'); box.className='cr-chips';",
+      "  options.forEach(function(opt){",
+      "    var c=document.createElement('button'); c.type='button'; c.className='chip-opt'+(current===opt?' sel':''); c.textContent=opt;",
+      "    c.onclick=onPick; box.appendChild(c);",
+      "  });",
+      "  return box;",
+      "}",
+      "function renderStep0(){",
+      "  var box=document.createElement('div'); box.className='cr-step';",
+      "  CFG.fields.forEach(function(f){ box.appendChild(fieldInput(f)); });",
+      "  return box;",
+      "}",
+      "function renderStep1(){",
+      "  var box=document.createElement('div'); box.className='cr-step';",
+      "  var t1=document.createElement('p'); t1.className='cr-sub'; t1.textContent='选择你的角色'; box.appendChild(t1);",
+      "  box.appendChild(chipRow(CFG.roles, state.role, function(){ state.role=this.textContent; persist(); render(); refreshOpening(); }));",
+      "  if(CFG.companions.length){ var t2=document.createElement('p'); t2.className='cr-sub'; t2.textContent='选择同伴'; box.appendChild(t2);",
+      "    box.appendChild(chipRow(CFG.companions, state.companion, function(){ state.companion=this.textContent; persist(); render(); refreshOpening(); })); }",
+      "  return box;",
+      "}",
+      "function renderStep2(){",
+      "  var box=document.createElement('div'); box.className='cr-step';",
+      "  var tip=document.createElement('p'); tip.className='cr-sub'; tip.textContent='抽取 '+CFG.traitCount+' 项随身特质（可重抽）'; box.appendChild(tip);",
+      "  var draw=document.createElement('button'); draw.type='button'; draw.className='btn primary'; draw.textContent='抽取特质';",
+      "  draw.onclick=function(){ var pool=CFG.traits.slice(); var picked=[];",
+      "    while(pool.length && picked.length<CFG.traitCount){ picked.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]); }",
+      "    state.traits=picked; persist(); render(); refreshOpening(); };",
+      "  box.appendChild(draw);",
+      "  var list=document.createElement('div'); list.className='cr-traits';",
+      "  state.traits.forEach(function(t){ var c=document.createElement('span'); c.className='trait'; c.textContent=t; list.appendChild(c); });",
+      "  box.appendChild(list); return box;",
+      "}",
+      "function renderStep3(){",
+      "  var box=document.createElement('div'); box.className='cr-step';",
+      "  var sum=document.createElement('div'); sum.className='cr-summary';",
+      "  var s=collectSummary();",
+      "  sum.textContent='角色：'+(s.role||'未选')+'　同伴：'+(s.companion||'无')+'　特质：'+(s.traits.join('、')||'无');",
+      "  box.appendChild(sum); return box;",
+      "}",
+      "function render(){",
+      "  $('crTitle').textContent=CFG.title;",
+      "  $('crSub').textContent=CFG.subtitle;",
+      "  renderTabs();",
+      "  var body=$('crBody'); body.innerHTML='';",
+      "  var steps=[renderStep0(), renderStep1(), renderStep2(), renderStep3()];",
+      "  body.appendChild(steps[state.step] || steps[0]);",
+      "  $('crPrev').disabled=state.step===0;",
+      "  $('crNext').style.display=state.step===3?'none':'';",
+      "  $('crSend').style.display=state.step===3?'':'none';",
+      "  refreshOpening();",
+      "}",
+      "function refreshOpening(){ var t=buildOpeningText(); $('crOpening').value=t; postSafe({ type:'opening', text:t }); }",
+      "$('crPrev').onclick=function(){ if(state.step>0){ state.step--; persist(); render(); } };",
+      "$('crNext').onclick=function(){",
+      "  if(state.step===1 && !state.role){ alert('请先选择角色'); return; }",
+      "  if(state.step===2 && !state.traits.length){ alert('请先抽取特质'); return; }",
+      "  if(state.step<3){ state.step++; persist(); render(); }",
+      "};",
+      "$('crSend').onclick=function(){",
+      "  var text=buildOpeningText();",
+      "  postSafe({ type:'result', text:text, summary:collectSummary() });",
+      "};",
+      "window.addEventListener('resize', function(){ postSafe({ type:'height', height:document.body.scrollHeight }); });",
+      "render();",
+      "postSafe({ type:'ready', cardId:CFG.cardId });",
+      "/* ---- 自定义 JS（高级模式，可选） ---- */",
+      "try{ if(CFG.customJs){ (new Function(CFG.customJs))(); } }catch(e){ postSafe({ type:'error', text:String(e&&e.message||e) }); }"
+    ].join("\n");
+  }
+
+  function buildStarterHtml(cfg) {
+    cfg = normalizeConfig(cfg);
+
+    // 手写整页源码优先：原样保留，避免被表单重新生成静默覆盖。
+    if (str(cfg.sourceHtml)) return str(cfg.sourceHtml);
+
+    var island = JSON.stringify({
+      cardId: str(cfg.cardId),
+      title: str(cfg.title),
+      subtitle: str(cfg.subtitle),
+      accent: str(cfg.accent) || "#5fd0c8",
+      fields: cfg.fields,
+      roles: cfg.roles,
+      companions: cfg.companions,
+      traits: cfg.traits,
+      traitCount: cfg.traitCount,
+      resultNote: str(cfg.resultNote),
+      steps: cfg.steps,
+      design: cfg.design,
+      customCss: str(cfg.customCss),
+      customHtml: str(cfg.customHtml),
+      customJs: str(cfg.customJs),
+      customHead: str(cfg.customHead),
+      bodyHtml: str(cfg.bodyHtml)
+    }).replace(/<\/script>/gi, "<\\/script>");
+
+    var css = buildDesignCss(cfg.design) + "\n" + str(cfg.customCss);
+    var portrait = cfg.design.portraitUrl
+      ? '<div class="cr-portrait"><img src="' + str(cfg.design.portraitUrl).replace(/"/g, "&quot;") + '" alt=""></div>'
+      : "";
+    // 分层覆盖层：自定义 HTML 区块 + 结构 HTML 片段，依次插入首屏 header 之后。
+    var overlayBlocks = [str(cfg.customHtml), str(cfg.bodyHtml)]
+      .filter(Boolean)
+      .map(function (x) { return '<div class="custom-block">' + x + "</div>"; })
+      .join("\n");
+
+    return [
+      "<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\">",
+      "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">",
+      "<style>" + css + "</style>",
+      str(cfg.customHead),
+      "</head><body>",
+      "<div id=\"app\">",
+      "<header class=\"cr-head\"><div class=\"cr-top-row\">" + portrait +
+        "<div><h1 id=\"crTitle\"></h1><p id=\"crSub\"></p></div></div></header>",
+      overlayBlocks,
+      "<nav class=\"cr-tabs\" id=\"crTabs\"></nav>",
+      "<main id=\"crBody\"></main>",
+      "<section class=\"cr-review\"><textarea id=\"crOpening\" readonly></textarea></section>",
+      "<footer class=\"cr-foot\">",
+      "<button type=\"button\" id=\"crPrev\" class=\"btn\">上一步</button>",
+      "<button type=\"button\" id=\"crNext\" class=\"btn\">下一步</button>",
+      "<button type=\"button\" id=\"crSend\" class=\"btn primary\">送出开局结果</button>",
+      "</footer>",
+      "</div>",
+      '<script id="diyai-starter-config" type="application/json">' + island + "<\/script>",
+      "<script>var CFG = JSON.parse(document.getElementById('diyai-starter-config').textContent);\n" + starterScript() + "\n<\/script>",
+      "</body></html>"
+    ].join("\n");
+  }
+
+  /* 从生成页 HTML 内嵌配置岛回填；解析失败返回 null（调用方保留源码不覆盖）。 */
+  function extractConfig(html) {
+    if (!str(html)) return null;
+    var m = str(html).match(/<script id="diyai-starter-config"[^>]*>([\s\S]*?)<\/script>/i);
+    if (!m) return null;
+    try {
+      var parsed = JSON.parse(m[1].replace(/<\\\/script>/gi, "<\/script>"));
+      return normalizeConfig(parsed);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /* 供制作器预览：组装 mountStarter 需要的卡片视图。 */
+  function buildCard(cfg, base) {
+    cfg = normalizeConfig(cfg);
+    base = base || {};
+    var html = buildStarterHtml(cfg);
+    return {
+      id: str(cfg.cardId),
+      name: str(base.name) || str(cfg.title),
+      summary: str(base.summary) || "",
+      tags: Array.isArray(base.tags) ? base.tags : [],
+      character: {
+        prompt: str(base.prompt) || "",
+        worldbook: str(base.worldbook) || "",
+        opening: str(base.opening) || "",
+        greeting: "",
+        systemPrompt: "",
+        scenario: "",
+        personality: "",
+        exampleDialogues: "",
+        postHistoryInstructions: ""
+      },
+      interactiveStarter: { enabled: true, title: str(cfg.title), html: html, url: "", mode: "html", config: cfg },
+      capabilities: { hasInteractiveStarter: true }
+    };
+  }
+
+  global.DIYAIStarterGenerator = {
+    defaultConfig: defaultConfig,
+    buildDesignCss: buildDesignCss,
+    buildStarterHtml: buildStarterHtml,
+    extractConfig: extractConfig,
+    buildCard: buildCard
+  };
+})(window);
+
+</script>
+<script>
+/* 角色卡交互式开局器共享逻辑（角色卡优化-20261217）
+ * 策略：宽松 sandbox（脚本/同源/表单/弹窗/下载均放开），用 iframe 隔离样式与脚本；
+ * iframe 继承父级同源，localStorage / sessionStorage 原生可用；postMessage 桥仅接受已登记 iframe 来源。
+ */
+(function () {
+  "use strict";
+
+  var SANDBOX = "allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-downloads";
+  var registered = new Map(); // ev.source -> {cardId, host, onOpening, onError, ready, timer}
+
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function storageKey(cardId) { return "diyai.card.starter." + cardId + ".v1"; }
+
+  function legacyCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    ta.remove(); return ok;
+  }
+
+  function copyText(text) {
+    text = String(text || "");
+    if (!text) return Promise.resolve(false);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; })
+        .catch(function () { return legacyCopy(text); });
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+
+  function normalizeType(type) {
+    if (!type) return "";
+    var prefix = "diyai:starter:";
+    return type.indexOf(prefix) === 0 ? type.slice(prefix.length) : type;
+  }
+
+  function onMessage(ev) {
+    var rec = registered.get(ev.source);
+    if (!rec) return;
+    var data = ev.data;
+    if (!data || typeof data !== "object") return;
+    var type = normalizeType(data.type);
+    if (type === "ready") rec.ready = true;
+    else if ((type === "opening" || type === "result") && rec.onOpening) rec.onOpening(String(data.text || ""));
+    else if (type === "error" && rec.onError) rec.onError(String(data.text || data.error || ""));
+    else if (type === "copy") copyText(String(data.text || ""));
+    else if (type === "save") {
+      try { localStorage.setItem(storageKey(rec.cardId), JSON.stringify({ key: data.key, state: data.state })); } catch (e) {}
+    }
+  }
+  window.addEventListener("message", onMessage);
+
+  var FORMAT_LABELS = {
+    diyai: "DIY-AI mods",
+    catai: "参考卡 · catai",
+    tavern_v2: "Tavern V2",
+    tavern_v3: "Tavern V3",
+    tavern_v1: "Tavern V1",
+    generic_json: "通用 JSON",
+    character_png: "PNG 内嵌卡",
+    character_webp: "WebP 内嵌卡",
+    html_card: "HTML 动态卡",
+    legacy: "本库旧卡"
+  };
+
+  function formatLabel(fmt) { return FORMAT_LABELS[fmt] || fmt || "未知格式"; }
+
+  function capabilityBanner(card) {
+    var caps = (card && card.capabilities) || {};
+    var ch = (card && card.character) || {};
+    if (caps.needsPrompt) {
+      return '<div class="cap-banner cap-warn"><span>⚠️</span><div>' +
+        '<div class="cap-title">仅开局展示 / 需补提示词</div>' +
+        '<div>这张卡未下发设定提示词或世界书，不能直接本地对话；可先体验交互式开局器，' +
+        '在后台补填「设定提示词 / 世界书」后再开始聊天。</div></div></div>';
+    }
+    return '<div class="cap-banner cap-ok"><span>✓</span><div>' +
+      '<div class="cap-title">可本地运行</div>' +
+      '<div>设定提示词 ' + (ch.prompt ? String(ch.prompt).length + " 字" : "无") +
+      " · 世界书 " + (ch.worldbook ? String(ch.worldbook).length + " 字" : "无") + "。</div></div></div>";
+  }
+
+  function frameDoc(html) {
+    // 宽松策略：不注入 CSP 白名单，保留内联脚本/样式/动画/画布/外链图片与字体能力。
+    return "<!doctype html><html><head><meta charset=\"utf-8\"></head><body style=\"margin:0\">" +
+      String(html || "") + "</body></html>";
+  }
+
+  function registerFrame(win, cardId, onOpening, onError, host) {
+    registered.set(win, { cardId: cardId, host: host || null, onOpening: onOpening, onError: onError, ready: false });
+  }
+
+  // 重建预览前，清掉同一宿主上已失效的旧 iframe 登记，避免 Map 累积与孤儿消息路由。
+  function unregisterHost(host) {
+    if (!host) return;
+    registered.forEach(function (rec, win) { if (rec.host === host) registered.delete(win); });
+  }
+
+  // 弹层可达性适配：优先复用站点统一 UIOverlay（背景锁 / Esc / 焦点陷阱 / 焦点归还）；
+  // UIOverlay 缺失（如离线单文件未内联本工具）时走本地最小兜底，保证不破坏成品内部输入。
+  var OVL = window.UIOverlay || null;
+
+  function overlayFocusables(container) {
+    if (!container) return [];
+    var sel = 'a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])';
+    return Array.prototype.slice.call(container.querySelectorAll(sel)).filter(function (el) {
+      return el.offsetParent !== null || el === document.activeElement;
+    });
+  }
+
+  function overlayLock() { if (OVL) OVL.lock(); else document.body.classList.add("modal-open"); }
+  function overlayUnlock() { if (OVL) OVL.unlock(); else document.body.classList.remove("modal-open"); }
+  function restoreTargetOk(t) { return !!(t && t.focus && t.isConnected && document.body.contains(t)); }
+
+  function overlayFocusFirst(container) {
+    var items = overlayFocusables(container);
+    var target = items[0] || container;
+    if (target && target.focus) { try { target.focus({ preventScroll: true }); } catch (e) { target.focus(); } }
+  }
+
+  // Tab 陷阱：焦点在 iframe 内（activeElement 为 iframe）时不拦截，交给浏览器在文档边界间移动。
+  function overlayTrap(container, e) {
+    if (e.key !== "Tab") return;
+    var af = document.activeElement;
+    if (!af || af.tagName === "IFRAME") return;
+    var items = overlayFocusables(container);
+    if (!items.length) { e.preventDefault(); return; }
+    var first = items[0], last = items[items.length - 1];
+    var inside = af && container.contains(af);
+    if (e.shiftKey && (!inside || af === first)) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && (!inside || af === last)) { e.preventDefault(); first.focus(); }
+  }
+
+  function setStatus(wrap, state, message, retryFn) {
+    var old = wrap.querySelector(".starter-status");
+    if (old) old.remove();
+    if (!state) return;
+    var el = document.createElement("div");
+    el.className = "starter-status";
+    if (state === "loading") el.innerHTML = '<span class="spinner"></span><span>' + esc(message || "开局器加载中…") + "</span>";
+    else if (state === "warn") el.innerHTML = "<span>⚠️</span><span>" + esc(message || "") + "</span>";
+    else if (state === "fallback") el.innerHTML = "<span>📄</span><span>" + esc(message || "") + "</span>";
+    if (retryFn) {
+      var btn = document.createElement("button");
+      btn.className = "btn"; btn.style.marginLeft = "8px"; btn.textContent = "重试";
+      btn.onclick = retryFn; el.appendChild(btn);
+    }
+    wrap.appendChild(el);
+  }
+
+  function mountStarter(host, card, opts) {
+    opts = opts || {};
+    var cardId = card.id || "";
+    var starter = card.interactiveStarter;
+    var html = starter && starter.html ? starter.html : "";
+    unregisterHost(host);
+    host.innerHTML = "";
+
+    var wrap = document.createElement("div");
+    wrap.className = "starter-frame-wrap";
+    var frame = document.createElement("iframe");
+    frame.className = "starter-frame";
+    frame.sandbox = SANDBOX;
+    frame.referrerPolicy = "no-referrer";
+    frame.setAttribute("allow", "fullscreen; autoplay; clipboard-read; clipboard-write");
+    wrap.appendChild(frame);
+    host.appendChild(wrap);
+
+    var timer = null, settled = false;
+    function finishOk() {
+      if (settled) return; settled = true;
+      if (timer) { clearTimeout(timer); timer = null; }
+      setStatus(wrap, "");
+    }
+    function fail() {
+      if (settled) return; settled = true;
+      if (timer) { clearTimeout(timer); timer = null; }
+      var fallbackText = (card.character && card.character.opening) || card.summary || "";
+      setStatus(wrap, "fallback", "开局器未能完整加载，已降级为纯文本。" + (fallbackText ? "开场白见下方文本。" : ""), mount);
+    }
+    function mount() {
+      settled = false;
+      var old = wrap.querySelector(".starter-status"); if (old) old.remove();
+      frame.srcdoc = frameDoc(html);
+      registerFrame(frame.contentWindow, cardId, opts.onOpening, opts.onError, host);
+      setStatus(wrap, "loading", "开局器加载中…");
+      timer = setTimeout(function () { if (!settled) fail(); }, 12000);
+    }
+    frame.addEventListener("load", finishOk);
+    if (!html) {
+      setStatus(wrap, "fallback", "这张卡没有交互式开局页。");
+      return { frame: frame, reload: function () {} };
+    }
+    mount();
+    return { frame: frame, reload: mount };
+  }
+
+  function openOverlay(card, opts) {
+    opts = opts || {};
+    var cardId = card.id || "";
+    var starter = card.interactiveStarter;
+    var html = starter && starter.html ? starter.html : "";
+    var overlay = document.createElement("div");
+    overlay.className = "starter-overlay";
+    overlay.innerHTML =
+      '<div class="starter-overlay-bar">' +
+      '  <span class="title">' + esc(card.name || "交互式开局") + "</span>" +
+      '  <button class="btn" data-act="copy-opening">复制开局文本</button>' +
+      '  <button class="btn" data-act="inject">注入聊天</button>' +
+      '  <button class="btn" data-act="reset">清除开局状态</button>' +
+      '  <button class="btn btn-primary" data-act="close">关闭</button>' +
+      "</div>" +
+      '<div class="starter-overlay-body"><iframe class="starter-frame" sandbox="' + SANDBOX +
+      '" referrerpolicy="no-referrer" allow="fullscreen; autoplay; clipboard-read; clipboard-write"></iframe></div>';
+    var lastFocus = document.activeElement;
+    document.body.appendChild(overlay);
+    var frame = overlay.querySelector("iframe");
+    var openingText = (card.character && card.character.opening) || "";
+
+    function cleanup() { registered.delete(frame.contentWindow); overlay.remove(); }
+    function restore() { if (restoreTargetOk(lastFocus)) { try { lastFocus.focus({ preventScroll: true }); } catch (e) { try { lastFocus.focus(); } catch (_) {} } } }
+    function close() {
+      if (onKey) document.removeEventListener("keydown", onKey);
+      if (OVL) { OVL.close(overlay); } else { cleanup(); overlayUnlock(); restore(); }
+    }
+    function onKey(e) {
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); return; }
+      overlayTrap(overlay, e);
+    }
+    if (OVL) { OVL.open({ el: overlay, onClose: cleanup }); }
+    else { overlayLock(); overlayFocusFirst(overlay); document.addEventListener("keydown", onKey); }
+
+    overlay.querySelector('[data-act="close"]').onclick = close;
+    overlay.querySelector('[data-act="copy-opening"]').onclick = function () {
+      copyText(openingText).then(function (ok) {
+        toast(ok ? "开局文本已复制" : "复制失败");
+      });
+    };
+    overlay.querySelector('[data-act="inject"]').onclick = function () {
+      if (opts.onInject) opts.onInject(openingText);
+      close();
+    };
+    overlay.querySelector('[data-act="reset"]').onclick = function () {
+      try { localStorage.removeItem(storageKey(cardId)); } catch (e) {}
+      toast("开局状态已清除");
+      frame.srcdoc = frameDoc(html);
+    };
+
+    // 弹层内生成的开局文本：更新局部 openingText，并回传父页 onOpening；注入优先使用最新文本。
+    function onOpening(text) {
+      openingText = text || openingText;
+      if (opts.onOpening) opts.onOpening(openingText);
+    }
+    registerFrame(frame.contentWindow, cardId, onOpening, opts.onError, null);
+    if (html) frame.srcdoc = frameDoc(html);
+    else setStatus(overlay, "fallback", "这张卡没有交互式开局页。");
+
+    overlay.addEventListener("click", function (ev) {
+      if (ev.target === overlay) close();
+    });
+    return { overlay: overlay, frame: frame, close: close };
+  }
+
+  function openRawJson(cardId) {
+    fetch("../api/app/" + encodeURIComponent(cardId) + "/raw-json")
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.ok) throw new Error("原始 JSON 不可用");
+        var lastFocus = document.activeElement;
+        var modal = document.createElement("div");
+        modal.className = "rawjson-modal";
+        modal.innerHTML =
+          '<div class="rawjson-box">' +
+          '  <div class="rawjson-head"><span class="title">原始 JSON</span>' +
+          '  <button class="btn" data-act="copy">复制</button>' +
+          '  <button class="btn" data-act="close">关闭</button></div>' +
+          '  <div class="rawjson-body"><pre></pre></div></div>';
+        modal.querySelector("pre").textContent = JSON.stringify(j.rawJson, null, 2);
+        document.body.appendChild(modal);
+
+        function cleanup() { modal.remove(); }
+        function restore() { if (restoreTargetOk(lastFocus)) { try { lastFocus.focus({ preventScroll: true }); } catch (e) { try { lastFocus.focus(); } catch (_) {} } } }
+        function close() {
+          if (onKey) document.removeEventListener("keydown", onKey);
+          if (OVL) { OVL.close(modal); } else { cleanup(); overlayUnlock(); restore(); }
+        }
+        function onKey(e) {
+          if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); return; }
+          overlayTrap(modal, e);
+        }
+        if (OVL) { OVL.open({ el: modal, onClose: cleanup }); }
+        else { overlayLock(); overlayFocusFirst(modal); document.addEventListener("keydown", onKey); }
+
+        modal.querySelector('[data-act="close"]').onclick = close;
+        modal.querySelector('[data-act="copy"]').onclick = function () {
+          copyText(modal.querySelector("pre").textContent).then(function (ok) { toast(ok ? "已复制" : "复制失败"); });
+        };
+        modal.addEventListener("click", function (ev) { if (ev.target === modal) close(); });
+      })
+      .catch(function (e) { toast(e.message || "原始 JSON 读取失败"); });
+  }
+
+  // 旧卡兼容：从详情 descriptionRaw 提取完整 HTML 作为开局器
+  function legacyStarterFromDetail(detail) {
+    if (!detail) return null;
+    var apps = (detail.data && detail.data.apps) || detail.apps || detail.app || {};
+    var raw = apps.descriptionRaw || apps.description_raw || apps.description || "";
+    if (raw && /^\s*(<!doctype\s+html|<html[\s>])/i.test(raw) || /<body[\s>]/i.test(raw)) {
+      return { enabled: true, title: apps.name || "", html: raw, url: "", mode: "html" };
+    }
+    return null;
+  }
+
+  window.DIYAIStarter = {
+    SANDBOX: SANDBOX,
+    copyText: copyText,
+    formatLabel: formatLabel,
+    capabilityBanner: capabilityBanner,
+    mountStarter: mountStarter,
+    openOverlay: openOverlay,
+    openRawJson: openRawJson,
+    legacyStarterFromDetail: legacyStarterFromDetail,
+    storageKey: storageKey
+  };
+})();
+
+</script>
+<script>
+/*
+ * 纯浏览器端 PNG 角色卡元数据编解码工具（无外部依赖，可离线 file:// 内联）。
+ *
+ * 契约（image-card-contract.md §1）：
+ *  - PNG 内写 tEXt chunk：`chara`（Tavern V2 壳）、`ccv3`（Tavern V3 壳）、`diyai`（完整 DIY-AI schemaVersion:2 envelope）。
+ *  - chara/ccv3 的 data.extensions.diyai 放置同一份完整 DIY envelope；diyai chunk 为第二份冗余保真通道。
+ *  - value 一律为 UTF-8 JSON 的标准 Base64；关键词 ASCII，中文不进关键词。
+ *  - 解析优先级：diyai chunk → extensions.diyai → chara/ccv3 Tavern 归一化。
+ *
+ * 对外暴露 window.DIYCardImage：
+ *   encodePngCard({envelope, coverSrc, coverBlob, name}) -> Promise<Blob>
+ *   parseCardBuffer(buffer) -> {envelope, source, tavern, rawJson}
+ *   tavernV2(envelope) / tavernV3(envelope)（测试/复用）
+ *   b64.encodeText / b64.decodeText
+ */
+(function (global) {
+  "use strict";
+
+  var DIY = {};
+
+  /* ---------------- Base64（UTF-8 安全） ---------------- */
+
+  function bytesToBinaryString(bytes) {
+    var bin = "";
+    var chunk = 0x8000;
+    for (var i = 0; i < bytes.length; i += chunk) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return bin;
+  }
+
+  function b64ToBytes(b64) {
+    var bin = atob(String(b64 || ""));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+
+  function b64EncodeText(text) {
+    return btoa(bytesToBinaryString(new TextEncoder().encode(String(text == null ? "" : text))));
+  }
+  function b64DecodeText(b64) {
+    return new TextDecoder().decode(b64ToBytes(b64));
+  }
+  DIY.b64 = { encodeText: b64EncodeText, decodeText: b64DecodeText };
+
+  /* ---------------- CRC32 ---------------- */
+
+  var CRC_TABLE = (function () {
+    var t = new Uint32Array(256);
+    for (var n = 0; n < 256; n++) {
+      var c = n;
+      for (var k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+
+  function crc32(bytes) {
+    var crc = 0xffffffff;
+    for (var i = 0; i < bytes.length; i++) {
+      crc = CRC_TABLE[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+    }
+    return (crc ^ 0xffffffff) >>> 0;
+  }
+
+  /* ---------------- PNG chunk 读写 ---------------- */
+
+  var PNG_SIG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+
+  function u32be(bytes, off) {
+    return ((bytes[off] << 24) | (bytes[off + 1] << 16) | (bytes[off + 2] << 8) | bytes[off + 3]) >>> 0;
+  }
+
+  function parsePng(bytes) {
+    for (var s = 0; s < 8; s++) {
+      if (bytes[s] !== PNG_SIG[s]) throw new Error("不是合法 PNG 文件");
+    }
+    var chunks = [];
+    var off = 8;
+    while (off + 8 <= bytes.length) {
+      var len = u32be(bytes, off);
+      var type = String.fromCharCode(bytes[off + 4], bytes[off + 5], bytes[off + 6], bytes[off + 7]);
+      var data = bytes.subarray(off + 8, off + 8 + len);
+      chunks.push({ type: type, data: data });
+      off += 12 + len;
+    }
+    return chunks;
+  }
+
+  function makeChunk(type, data) {
+    var len = data.length;
+    var out = new Uint8Array(12 + len);
+    var dv = new DataView(out.buffer);
+    dv.setUint32(0, len);
+    for (var i = 0; i < 4; i++) out[4 + i] = type.charCodeAt(i);
+    out.set(data, 8);
+    var crc = crc32(out.subarray(4, 8 + len));
+    dv.setUint32(8 + len, crc);
+    return out;
+  }
+
+  function textChunk(keyword, value) {
+    // tEXt: keyword \0 value（Latin-1/ASCII 关键词；value 为 base64 ASCII，安全）
+    var kw = String(keyword || "");
+    var bytes = new Uint8Array(kw.length + 1 + value.length);
+    for (var i = 0; i < kw.length; i++) bytes[i] = kw.charCodeAt(i) & 0xff;
+    bytes[kw.length] = 0;
+    for (var j = 0; j < value.length; j++) bytes[kw.length + 1 + j] = value.charCodeAt(j) & 0xff;
+    return makeChunk("tEXt", bytes);
+  }
+
+  function buildPngWithChunks(originalBytes, metaEntries) {
+    var chunks = parsePng(originalBytes);
+    var head = chunks[0] && chunks[0].type === "IHDR" ? [chunks.shift()] : [];
+    var metaChunks = metaEntries.map(function (e) { return textChunk(e.keyword, e.value); });
+    var out = [];
+    var sig = new Uint8Array(PNG_SIG);
+    out.push(sig);
+    head.forEach(function (c) { out.push(makeChunk(c.type, c.data)); });
+    metaChunks.forEach(function (c) { out.push(c); });
+    chunks.forEach(function (c) { out.push(makeChunk(c.type, c.data)); });
+    var total = out.reduce(function (n, x) { return n + x.length; }, 0);
+    var merged = new Uint8Array(total);
+    var p = 0;
+    out.forEach(function (x) { merged.set(x, p); p += x.length; });
+    return merged;
+  }
+
+  /* ---------------- 封面 / 默认图 ---------------- */
+
+  var MAX_COVER = { w: 1024, h: 1536 };
+
+  function loadImage(src) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      img.onload = function () { resolve(img); };
+      img.onerror = function () { reject(new Error("封面图片加载失败")); };
+      img.src = src;
+    });
+  }
+
+  function firstChar(name) {
+    var s = String(name || "").trim();
+    return s ? s.charAt(0).toUpperCase() : "卡";
+  }
+
+  function defaultCoverCanvas(name) {
+    var canvas = document.createElement("canvas");
+    canvas.width = 768;
+    canvas.height = 1024;
+    var ctx = canvas.getContext("2d");
+    var g = ctx.createLinearGradient(0, 0, 768, 1024);
+    g.addColorStop(0, "#223344");
+    g.addColorStop(1, "#0e161d");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 768, 1024);
+    // 几何装饰：不绘制任何 JSON / 提示词正文 / starter HTML 明文。
+    ctx.globalAlpha = 0.12;
+    ctx.fillStyle = "#5fd0c8";
+    ctx.beginPath();
+    ctx.arc(620, 180, 180, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(120, 860, 220, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = "#f3eee6";
+    ctx.font = "bold 300px Georgia, 'Songti SC', serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(firstChar(name), 384, 512);
+    return canvas;
+  }
+
+  function drawCoverToCanvas(img) {
+    var canvas = document.createElement("canvas");
+    var iw = img.naturalWidth || img.width || 1;
+    var ih = img.naturalHeight || img.height || 1;
+    var scale = Math.min(MAX_COVER.w / iw, MAX_COVER.h / ih, 1);
+    canvas.width = Math.max(1, Math.round(iw * scale));
+    canvas.height = Math.max(1, Math.round(ih * scale));
+    var ctx = canvas.getContext("2d");
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    return canvas;
+  }
+
+  // 返回 {blob, usedDefault, tainted}
+  async function renderCoverPng(mod, opts) {
+    var coverSrc = opts && opts.coverSrc ? opts.coverSrc : (mod && (mod.image || mod.cover || ""));
+    var usedDefault = false;
+    var tainted = false;
+    var canvas = null;
+    if (coverSrc) {
+      try {
+        var img = await loadImage(coverSrc);
+        canvas = drawCoverToCanvas(img);
+      } catch (e) {
+        canvas = null;
+      }
+    }
+    if (!canvas) {
+      usedDefault = true;
+      canvas = defaultCoverCanvas(mod && mod.name);
+    }
+    var blob = await new Promise(function (resolve, reject) {
+      try {
+        canvas.toBlob(function (b) { b ? resolve(b) : reject(new Error("封面 PNG 编码失败")); }, "image/png");
+      } catch (e) {
+        // 跨域污染：toBlob 抛 SecurityError → 降级默认封面。
+        tainted = true;
+        canvas = defaultCoverCanvas(mod && mod.name);
+        usedDefault = true;
+        canvas.toBlob(function (b) { b ? resolve(b) : reject(new Error("默认封面 PNG 编码失败")); }, "image/png");
+      }
+    });
+    return { blob: blob, usedDefault: usedDefault, tainted: tainted };
+  }
+
+  /* ---------------- Tavern V2 / V3 兼容壳 ---------------- */
+
+  function tavernWorldbookEntries(mod) {
+    var wb = mod.worldbook;
+    if (!Array.isArray(wb)) return [];
+    return wb.filter(function (w) { return w && w.enabled !== false; }).map(function (w, i) {
+      var keys = Array.isArray(w.keys) ? w.keys.join(" ") : (w.keys || "");
+      return {
+        keys: keys,
+        content: w.content || "",
+        extensions: {},
+        enabled: w.enabled !== false,
+        insertion_order: Number(w.priority) || 5,
+        position: w.position === "after" ? 1 : w.position === "append" ? 2 : 0,
+        case_sensitive: false,
+        name: w.title || ("条目 " + (i + 1))
+      };
+    });
+  }
+
+  function tavernBase(envelope) {
+    var mod = (envelope.mods && envelope.mods[0]) || {};
+    var ch = mod.character || {};
+    return {
+      name: String(mod.name || ""),
+      description: String(mod.content || ch.personality || mod.prompt || ""),
+      personality: String(ch.personality || ""),
+      scenario: String(ch.scenario || ""),
+      first_mes: String(mod.opening || ch.opening || ""),
+      mes_example: String(ch.exampleDialogues || ""),
+      system_prompt: String(ch.systemPrompt || ""),
+      post_history_instructions: String(ch.postHistoryInstructions || ""),
+      tags: Array.isArray(mod.tags) ? mod.tags : [],
+      creator: String(mod.author || "本地制作"),
+      character_version: "1.0",
+      character_book: { entries: tavernWorldbookEntries(mod) },
+      extensions: { diyai: envelope }
+    };
+  }
+
+  function tavernV2(envelope) {
+    var base = tavernBase(envelope);
+    return Object.assign({ spec: "chara_card_v2", spec_version: "2.0", data: base }, base);
+  }
+
+  function tavernV3(envelope) {
+    var base = tavernBase(envelope);
+    return {
+      spec: "chara_card_v3",
+      spec_version: "3.0",
+      name: base.name,
+      description: base.description,
+      personality: base.personality,
+      scenario: base.scenario,
+      first_mes: base.first_mes,
+      mes_example: base.mes_example,
+      system_prompt: base.system_prompt,
+      post_history_instructions: base.post_history_instructions,
+      tags: base.tags,
+      creator: base.creator,
+      character_version: base.character_version,
+      data: { character_book: base.character_book, extensions: { diyai: envelope } },
+      extensions: { diyai: envelope }
+    };
+  }
+
+  /* ---------------- 导出：envelope → PNG ---------------- */
+
+  DIY.encodePngCard = async function (opts) {
+    opts = opts || {};
+    var envelope = opts.envelope;
+    if (!envelope || !Array.isArray(envelope.mods) || !envelope.mods[0]) {
+      throw new Error("缺少完整 DIY-AI envelope（mods[0]）");
+    }
+    var v2 = tavernV2(envelope);
+    var v3 = tavernV3(envelope);
+    var cover = await renderCoverPng(envelope.mods[0], opts);
+    var originalBytes = new Uint8Array(await cover.blob.arrayBuffer());
+    var entries = [
+      { keyword: "chara", value: b64EncodeText(JSON.stringify(v2)) },
+      { keyword: "ccv3", value: b64EncodeText(JSON.stringify(v3)) },
+      { keyword: "diyai", value: b64EncodeText(JSON.stringify(envelope)) }
+    ];
+    var png = buildPngWithChunks(originalBytes, entries);
+    return {
+      blob: new Blob([png], { type: "image/png" }),
+      usedDefaultCover: cover.usedDefault,
+      coverTainted: cover.tainted
+    };
+  };
+
+  /* ---------------- 导入：PNG/JSON 字节 → DIY envelope ---------------- */
+
+  // 标准 Tavern 卡（无 DIY envelope）投影为兼容 DIY 结构，原始 Tavern 对象挂 rawJson/sourceTavern。
+  function envelopeFromTavern(tavern) {
+    var data = tavern.data || tavern;
+    var mod = {
+      id: "",
+      name: String(data.name || ""),
+      author: String(data.creator || "本地制作"),
+      layer: "prompt",
+      mode: "roleplay",
+      image: "",
+      prompt: String(data.description || ""),
+      opening: String(data.first_mes || ""),
+      character: {
+        personality: String(data.personality || ""),
+        scenario: String(data.scenario || ""),
+        systemPrompt: String(data.system_prompt || ""),
+        exampleDialogues: String(data.mes_example || ""),
+        postHistoryInstructions: String(data.post_history_instructions || ""),
+        opening: String(data.first_mes || "")
+      },
+      worldbook: [],
+      content: String(data.description || ""),
+      rp: {},
+      dynamic: { enabled: false, stages: [] },
+      regex_replaces: [],
+      interactiveStarter: null,
+      summary: "",
+      tags: Array.isArray(data.tags) ? data.tags : [],
+      sourceTavern: tavern
+    };
+    var book = data.character_book || (data.data && data.data.character_book);
+    if (book && Array.isArray(book.entries)) {
+      mod.worldbook = book.entries.map(function (e) {
+        return {
+          title: e.name || "",
+          keys: Array.isArray(e.keys) ? e.keys.join(" ") : (e.keys || ""),
+          content: e.content || "",
+          enabled: e.enabled !== false,
+          priority: e.insertion_order || 5,
+          position: e.position === 1 ? "after" : e.position === 2 ? "append" : "before"
+        };
+      });
+    }
+    return { app: "DIY-AI", type: "mods", schemaVersion: 2, exportedAt: Date.now(), mods: [mod] };
+  }
+
+  DIY.parseCardBuffer = function (buffer) {
+    var bytes = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
+    var map = {};
+    var isPng = bytes.length >= 8 && bytes[0] === PNG_SIG[0] && bytes[1] === PNG_SIG[1];
+    var isWebp = bytes.length >= 12 &&
+      String.fromCharCode(bytes[0], bytes[1], bytes[2], bytes[3]) === "RIFF" &&
+      String.fromCharCode(bytes[8], bytes[9], bytes[10], bytes[11]) === "WEBP";
+
+    if (isPng) {
+      var chunks = parsePng(bytes);
+      chunks.forEach(function (c) {
+        if (c.type !== "tEXt") return;
+        var sep = -1;
+        for (var i = 0; i < c.data.length; i++) { if (c.data[i] === 0) { sep = i; break; } }
+        if (sep < 0) return;
+        var key = String.fromCharCode.apply(null, Array.prototype.slice.call(c.data.subarray(0, sep))).trim().toLowerCase();
+        var val = String.fromCharCode.apply(null, Array.prototype.slice.call(c.data.subarray(sep + 1)));
+        map[key] = val;
+      });
+    } else if (isWebp) {
+      // WebP RIFF 块：fourcc + 小端长度，偶数字节对齐；chara/ccv3/diyai 直接作为块体存放 base64。
+      var off = 12, n = bytes.length;
+      while (off + 8 <= n) {
+        var fourcc = String.fromCharCode(bytes[off], bytes[off + 1], bytes[off + 2], bytes[off + 3]);
+        var wlen = (bytes[off + 4] | (bytes[off + 5] << 8) | (bytes[off + 6] << 16) | (bytes[off + 7] << 24)) >>> 0;
+        var body = bytes.subarray(off + 8, off + 8 + wlen);
+        var known = ["chara", "ccv3", "diyai"].filter(function (nm) { return nm.indexOf(fourcc) === 0 || fourcc.indexOf(nm) === 0; });
+        if (known.length) { map[known[0]] = String.fromCharCode.apply(null, Array.prototype.slice.call(body)); }
+        off += 8 + wlen + (wlen & 1);
+      }
+    } else {
+      // JPEG / 其他位图：当前浏览器端不解析 EXIF/APP1 内嵌元数据，给出可读提示（PNG/WebP 走上面分支）。
+      if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
+        throw new Error("JPG 图片暂不支持浏览器端解析内嵌元数据；请改用 PNG / WebP 角色卡，或提供 JSON 备份");
+      }
+      // 文本 JSON 直读（旧 DIY/catai/generic JSON 卡）
+      var text = new TextDecoder().decode(bytes);
+      var obj = JSON.parse(text);
+      return { envelope: obj, source: "json", tavern: null, rawJson: obj };
+    }
+
+    var envelope = null, source = null, tavern = null;
+    if (map.diyai) {
+      envelope = JSON.parse(b64DecodeText(map.diyai));
+      source = "diyai";
+    }
+    if (!envelope && (map.ccv3 || map.chara)) {
+      tavern = JSON.parse(b64DecodeText(map.ccv3 || map.chara));
+      var ext = (tavern.data && tavern.data.extensions) || tavern.extensions || {};
+      if (ext && ext.diyai) {
+        envelope = ext.diyai;
+        source = source || "extensions.diyai";
+      }
+    }
+    if (!envelope && tavern) {
+      envelope = envelopeFromTavern(tavern);
+      source = source || (map.ccv3 ? "ccv3" : "chara");
+    }
+    if (!envelope) throw new Error("图片内未找到 diyai / extensions.diyai / chara / ccv3 嵌入数据");
+    return { envelope: envelope, source: source, tavern: tavern, rawJson: envelope };
+  };
+
+  DIY.tavernV2 = tavernV2;
+  DIY.tavernV3 = tavernV3;
+  DIY.defaultCoverCanvas = defaultCoverCanvas;
+
+  global.DIYCardImage = DIY;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+/*
+ * 角色卡制作器页面逻辑（schemaVersion 2）：
+ * 表单状态、动态列表编辑器、外观 DIY、实时预览、保存到书库、导出/导入 JSON、
+ * 技术覆盖层（分层结构 HTML / CSS / JS / head / 完整源码）编辑与回填。
+ * 开局器 HTML 全部由 card-starter-generator.js 数据驱动生成，本文件不写死角色文案。
+ */
+(function () {
+  "use strict";
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  function splitLines(v) {
+    return String(v || "").split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean);
+  }
+  function splitTags(v) {
+    return String(v || "").split(/[,，、;；\s]+/).map(function (x) { return x.trim(); }).filter(Boolean);
+  }
+  function getPath(obj, path) {
+    return path.split(".").reduce(function (o, k) { return o == null ? o : o[k]; }, obj);
+  }
+  function setPath(obj, path, val) {
+    var parts = path.split("."), o = obj;
+    for (var i = 0; i < parts.length - 1; i++) {
+      if (o[parts[i]] == null || typeof o[parts[i]] !== "object") o[parts[i]] = {};
+      o = o[parts[i]];
+    }
+    o[parts[parts.length - 1]] = val;
+  }
+  function clone(v) { return v == null ? v : JSON.parse(JSON.stringify(v)); }
+
+  var DRAFT_KEY = "diyai.creator.draft.v1";
+
+  /* ---------------- 初始状态 ---------------- */
+
+  function defaultRp() {
+    return {
+      name: "", userName: "", userAvatar: "", aiCount: 1,
+      groupAiEnabled: false,        // AI 多槽位总开关；新建卡默认关闭
+      ais: [],                       // 活动槽位（开启时为有效槽位；关闭时为空）
+      aisDraft: [],                 // 关闭后保留的槽位草稿，不注入 starter / 聊天
+      extraAiCount: 0,
+      persona: "", world: "", prompt: "", opening: "", cover: "", chatTitle: "",
+      rankLabel: "", rankHint: "", rankPlaceholder: "",
+      userProfile: { name: "", age: "", look: "", talent: "", rank: "" },
+      narratorOn: true, statusOn: true,
+      q: { relation: "", traits: "", voice: "", scene: "" },
+      directives: [],
+      theme: { html: true, css: "", bg: "", bgMobile: "" },
+      stats: [],
+      wallet: { currency: "", balance: 0, items: [] },
+      quests: [],
+      scenarios: [],
+      setup: { fields: [] },
+      web: { title: "", url: "" },
+      meta: { tags: [], author: "", summary: "", sourceUrl: "", sourceId: "", detailHtml: "" }
+    };
+  }
+
+  function defaultState() {
+    return {
+      name: "", author: "", summary: "", tags: [],
+      character: {
+        prompt: "", personality: "", scenario: "", systemPrompt: "",
+        exampleDialogues: "", postHistoryInstructions: "", opening: ""
+      },
+      worldbook: [{ title: "", keys: "", content: "", enabled: true, priority: 5, position: "before" }],
+      rp: defaultRp(),
+      dynamic: { enabled: true, auto: false, mode: "relevance", metric: "turns", stages: [] },
+      regex_replaces: [],
+      starter: DIYAIStarterGenerator.defaultConfig()
+    };
+  }
+
+  var state = defaultState();
+
+  /* ---------------- 固定字段绑定 ---------------- */
+
+  var TEXT_BINDS = [
+    ["fName", "name"], ["fAuthor", "author"], ["fSummary", "summary"], ["fTags", "tags"],
+    ["fPrompt", "character.prompt"], ["fPersonality", "character.personality"],
+    ["fScenario", "character.scenario"], ["fSystemPrompt", "character.systemPrompt"],
+    ["fExampleDialogues", "character.exampleDialogues"], ["fPostHistory", "character.postHistoryInstructions"],
+    ["fOpening", "character.opening"],
+    ["rpName", "rp.name"], ["rpUserName", "rp.userName"], ["rpUserAvatar", "rp.userAvatar"],
+    ["rpPersona", "rp.persona"], ["rpWorld", "rp.world"],
+    ["rpPrompt", "rp.prompt"], ["rpOpening", "rp.opening"], ["rpCover", "rp.cover"],
+    ["rpChatTitle", "rp.chatTitle"], ["rpRankLabel", "rp.rankLabel"], ["rpRankHint", "rp.rankHint"],
+    ["rpRankPlaceholder", "rp.rankPlaceholder"],
+    ["qRelation", "rp.q.relation"], ["qTraits", "rp.q.traits"], ["qVoice", "rp.q.voice"], ["qScene", "rp.q.scene"],
+    ["wCurrency", "rp.wallet.currency"], ["wBalance", "rp.wallet.balance"], ["wItems", "rp.wallet.items"],
+    ["webTitle", "rp.web.title"], ["webUrl", "rp.web.url"],
+    ["metaTags", "rp.meta.tags"], ["metaAuthor", "rp.meta.author"], ["metaSummary", "rp.meta.summary"],
+    ["metaDetailHtml", "rp.meta.detailHtml"],
+    ["sTitle", "starter.title"], ["sSubtitle", "starter.subtitle"],
+    ["dBgType", "starter.design.bgType"], ["dBgColor", "starter.design.bgColor"],
+    ["dBgGradient", "starter.design.bgGradient"], ["dBgImage", "starter.design.bgImage"],
+    ["dAccent", "starter.design.accent"], ["dFontFamily", "starter.design.fontFamily"],
+    ["dFontSize", "starter.design.fontSize"], ["dRadius", "starter.design.radius"],
+    ["dSpacing", "starter.design.spacing"], ["dContentWidth", "starter.design.contentWidth"],
+    ["dColumns", "starter.design.columns"], ["dAlign", "starter.design.align"],
+    ["dBtnStyle", "starter.design.btnStyle"], ["dPortraitUrl", "starter.design.portraitUrl"],
+    ["dCardBg", "starter.design.cardBg"],
+    ["sRoles", "starter.roles"], ["sCompanions", "starter.companions"], ["sTraits", "starter.traits"],
+    ["sTraitCount", "starter.traitCount"], ["sResultNote", "starter.resultNote"],
+    ["cCustomCss", "starter.customCss"], ["cCustomHtml", "starter.customHtml"],
+    ["cCustomJs", "starter.customJs"], ["cCustomHead", "starter.customHead"],
+    ["cBodyHtml", "starter.bodyHtml"], ["cSourceHtml", "starter.sourceHtml"]
+  ];
+
+  var CHECK_BINDS = [
+    ["rpNarratorOn", "rp.narratorOn"], ["rpStatusOn", "rp.statusOn"],
+    ["rpGroupAiEnabled", "rp.groupAiEnabled"],
+    ["dynEnabled", "dynamic.enabled"], ["dynAuto", "dynamic.auto"]
+  ];
+
+  var SELECT_BINDS = [
+    ["dynMode", "dynamic.mode"], ["dynMetric", "dynamic.metric"]
+  ];
+
+  function readField(id, path) {
+    var el = $(id);
+    if (!el) return;
+    if (path === "tags" || path === "rp.meta.tags") { setPath(state, path, splitTags(el.value)); return; }
+    if (path === "starter.roles" || path === "starter.companions" || path === "starter.traits" ||
+        path === "rp.wallet.items") { setPath(state, path, splitLines(el.value)); return; }
+    if (path === "rp.wallet.balance" || path === "starter.traitCount" ||
+        path === "starter.design.fontSize" || path === "starter.design.radius" ||
+        path === "starter.design.spacing" || path === "starter.design.contentWidth") {
+      setPath(state, path, Number(el.value) || 0); return;
+    }
+    setPath(state, path, el.value);
+  }
+
+  function writeField(id, path) {
+    var el = $(id);
+    if (!el) return;
+    var val = getPath(state, path);
+    if (path === "tags" || path === "rp.meta.tags") el.value = (val || []).join(", ");
+    else if (path === "starter.roles" || path === "starter.companions" || path === "starter.traits" ||
+             path === "rp.wallet.items") el.value = (val || []).join("\n");
+    else el.value = val == null ? "" : val;
+  }
+
+  function readForm() {
+    TEXT_BINDS.forEach(function (b) { readField(b[0], b[1]); });
+    CHECK_BINDS.forEach(function (b) { var el = $(b[0]); if (el) setPath(state, b[1], el.checked); });
+    SELECT_BINDS.forEach(function (b) { var el = $(b[0]); if (el) setPath(state, b[1], el.value); });
+  }
+
+  function writeForm() {
+    TEXT_BINDS.forEach(function (b) { writeField(b[0], b[1]); });
+    CHECK_BINDS.forEach(function (b) { var el = $(b[0]); if (el) el.checked = !!getPath(state, b[1]); });
+    SELECT_BINDS.forEach(function (b) { var el = $(b[0]); if (el) el.value = String(getPath(state, b[1]) || ""); });
+  }
+
+  /* ---------------- AI 槽位投影契约 ---------------- */
+
+  // 有效槽位判定：name/avatar/prompt 任一去空白非空即有效；persona 作为旧数据别名兼容。
+  function slotValid(s) {
+    if (!s || typeof s !== "object") return false;
+    return !!(String(s.name || "").trim() || String(s.avatar || "").trim() ||
+      String(s.prompt || "").trim() || String(s.persona || "").trim());
+  }
+
+  // 归一化槽位数组：容忍非数组 / 异常字段，只保留对象并裁剪为标准字段，过滤空白槽。
+  function normalizeSlots(arr) {
+    if (!Array.isArray(arr)) return [];
+    return arr.filter(function (s) { return s && typeof s === "object"; }).map(function (s) {
+      return {
+        name: String(s.name || "").trim(),
+        avatar: String(s.avatar || "").trim(),
+        prompt: String(s.prompt || "").trim(),
+        persona: String(s.persona || "").trim()
+      };
+    }).filter(slotValid);
+  }
+
+  /*
+   * 保存 / 导出活动投影：
+   * 关闭：groupAiEnabled=false、活动 ais=[]、aiCount=1、extraAiCount=0，原槽位完整进 aisDraft。
+   * 开启：groupAiEnabled=true、ais=有效槽位、aiCount=1+有效槽位数，aisDraft 同步保留；
+   *       活动槽为空而草稿非空时，以草稿回填活动槽（与导入口径一致）。
+   */
+  function projectRp() {
+    var rp = state.rp;
+    var current = normalizeSlots(rp.ais);
+    var draft = normalizeSlots(rp.aisDraft);
+    if (!rp.groupAiEnabled) {
+      rp.aisDraft = current.length ? current : draft;
+      rp.ais = [];
+      rp.aiCount = 1;
+      rp.extraAiCount = 0;
+    } else {
+      var valid = current.length ? current : draft;
+      rp.aisDraft = valid.length ? valid : draft;
+      rp.ais = valid;
+      rp.aiCount = 1 + valid.length;
+      rp.extraAiCount = valid.length;
+    }
+    return rp;
+  }
+
+  // 旧数据 / 本地草稿归一化迁移：统一 ais/aisDraft/aiCount 口径，容忍字符串计数与非数组字段。
+  function migrateRp(imported) {
+    var rp = defaultRp();
+    if (imported && typeof imported === "object") {
+      Object.assign(rp, imported);
+      rp.q = Object.assign(defaultRp().q, imported.q || {});
+      rp.theme = Object.assign(defaultRp().theme, imported.theme || {});
+      rp.wallet = Object.assign(defaultRp().wallet, imported.wallet || {});
+      rp.setup = Object.assign(defaultRp().setup, imported.setup || {});
+      rp.web = Object.assign(defaultRp().web, imported.web || {});
+      rp.meta = Object.assign(defaultRp().meta, imported.meta || {});
+      rp.userProfile = Object.assign(defaultRp().userProfile, imported.userProfile || {});
+    }
+    var legacyCount = Number(rp.aiCount);
+    if (!isFinite(legacyCount)) legacyCount = 0;
+    var legacyAis = normalizeSlots(rp.ais);
+    var draftAis = normalizeSlots(rp.aisDraft);
+    if (!legacyAis.length && draftAis.length) legacyAis = draftAis;
+    var hasValid = legacyAis.some(slotValid);
+    var hasExplicit = imported && Object.prototype.hasOwnProperty.call(imported, "groupAiEnabled");
+    rp.groupAiEnabled = hasExplicit ? !!rp.groupAiEnabled : (legacyCount > 1 || hasValid);
+    rp.aisDraft = legacyAis;
+    rp.ais = rp.groupAiEnabled ? legacyAis : [];
+    rp.extraAiCount = rp.groupAiEnabled ? rp.ais.length : 0;
+    rp.aiCount = rp.groupAiEnabled ? 1 + rp.ais.length : 1;
+    return rp;
+  }
+
+  function syncAiPanel() {
+    var on = !!(state.rp.groupAiEnabled);
+    var panel = $("aisPanel");
+    if (panel) panel.classList.toggle("cr-hidden", !on);
+    var note = $("aisNote");
+    if (note) note.classList.toggle("cr-hidden", on);
+    var count = $("rpAiCount");
+    if (count) count.value = on ? state.rp.aiCount : 1;
+  }
+
+  /* ---------------- 动态列表编辑器 ---------------- */
+
+  function fieldInput(item, prop, label, type, placeholder, value, opts) {
+    var wrap = document.createElement("label");
+    wrap.className = "cr-field";
+    var lab = document.createElement("span");
+    lab.textContent = label;
+    var inp;
+    if (type === "textarea") {
+      inp = document.createElement("textarea");
+      inp.rows = 2;
+    } else if (type === "select") {
+      inp = document.createElement("select");
+      (opts || []).forEach(function (o) {
+        var opt = document.createElement("option");
+        opt.value = o; opt.textContent = o;
+        inp.appendChild(opt);
+      });
+    } else {
+      inp = document.createElement("input");
+      inp.type = type || "text";
+    }
+    inp.value = value == null ? "" : value;
+    inp.placeholder = placeholder || "";
+    inp.addEventListener("input", function () {
+      item[prop] = type === "number" ? (Number(inp.value) || 0) : inp.value;
+      schedulePreview();
+    });
+    wrap.appendChild(lab); wrap.appendChild(inp);
+    return wrap;
+  }
+
+  var LIST_DEFS = {
+    worldbook: {
+      container: "wbList", listPath: "worldbook",
+      fields: [
+        { prop: "title", label: "标题", type: "text", placeholder: "条目标题" },
+        { prop: "keys", label: "关键词（空格分隔）", type: "text", placeholder: "灯塔 雾笛 潮汐" },
+        { prop: "position", label: "注入位置", type: "select", opts: ["before", "after", "append"] },
+        { prop: "priority", label: "优先级", type: "number", placeholder: "5" },
+        { prop: "content", label: "正文", type: "textarea", placeholder: "条目设定内容…" }
+      ],
+      enable: "enabled"
+    },
+    ais: {
+      container: "aisList", listPath: "rp.ais",
+      fields: [
+        { prop: "name", label: "槽位名称", type: "text", placeholder: "角色名" },
+        { prop: "avatar", label: "头像 URL（可空）", type: "text", placeholder: "https://…" },
+        { prop: "prompt", label: "槽位提示词", type: "textarea", placeholder: "身份、性格、与玩家关系…" }
+      ]
+    },
+    directives: {
+      container: "dirList", listPath: "rp.directives",
+      fields: [{ prop: "text", label: "规则内容", type: "textarea", placeholder: "保持在故事内，不跳出角色…" }]
+    },
+    stats: {
+      container: "statsList", listPath: "rp.stats",
+      fields: [
+        { prop: "label", label: "属性名", type: "text", placeholder: "精神" },
+        { prop: "value", label: "当前值", type: "number", placeholder: "7" },
+        { prop: "max", label: "上限", type: "number", placeholder: "10" }
+      ]
+    },
+    quests: {
+      container: "questList", listPath: "rp.quests",
+      fields: [
+        { prop: "title", label: "任务标题", type: "text", placeholder: "任务名" },
+        { prop: "desc", label: "任务说明", type: "textarea", placeholder: "要做什么…" }
+      ],
+      enable: "done", enableLabel: "已完成"
+    },
+    scenarios: {
+      container: "scenarioList", listPath: "rp.scenarios",
+      fields: [
+        { prop: "title", label: "场景名", type: "text", placeholder: "场景名" },
+        { prop: "desc", label: "场景描述", type: "textarea", placeholder: "画面与氛围…" },
+        { prop: "place", label: "地点", type: "text", placeholder: "位置" }
+      ]
+    },
+    setupFields: {
+      container: "setupFieldsList", listPath: "rp.setup.fields",
+      fields: [
+        { prop: "key", label: "字段键", type: "text", placeholder: "name" },
+        { prop: "label", label: "显示名", type: "text", placeholder: "称呼" },
+        { prop: "type", label: "类型", type: "select", opts: ["text", "number", "textarea", "select"] },
+        { prop: "hint", label: "提示", type: "text", placeholder: "占位提示" }
+      ]
+    },
+    stages: {
+      container: "stageList", listPath: "dynamic.stages",
+      fields: [
+        { prop: "from", label: "起始回合 from", type: "number", placeholder: "0" },
+        { prop: "name", label: "阶段名", type: "text", placeholder: "首夜值班" },
+        { prop: "keys", label: "触发关键词（空格分隔）", type: "text", placeholder: "值班 夜雾 航标灯" },
+        { prop: "persona", label: "阶段 persona", type: "textarea", placeholder: "该阶段角色口径…" },
+        { prop: "world", label: "阶段 world", type: "textarea", placeholder: "该阶段场景…" },
+        { prop: "prompt", label: "阶段 prompt", type: "textarea", placeholder: "该阶段叙述要求…" },
+        { prop: "pre", label: "前置 pre", type: "textarea", placeholder: "进入前追加（可空）" },
+        { prop: "post", label: "后置 post", type: "textarea", placeholder: "退出后追加（可空）" }
+      ],
+      enable: "enabled"
+    },
+    regex: {
+      container: "regexList", listPath: "regex_replaces",
+      fields: [
+        { prop: "group", label: "分组（可空）", type: "text", placeholder: "分组名" },
+        { prop: "title", label: "标题", type: "text", placeholder: "状态面板" },
+        { prop: "match_regex", label: "匹配正则", type: "text", placeholder: "(?:<|&lt;)status_panel(?:>|&gt;)…" },
+        { prop: "replace_text", label: "替换模板", type: "textarea", placeholder: "<details class=\"dxg-status\" open>…$1…</details>" },
+        { prop: "scope", label: "作用域 scope", type: "number", placeholder: "10" }
+      ],
+      enable: "is_enable", enableLabel: "启用",
+      extra: [{ prop: "is_only_render", label: "仅渲染 is_only_render", type: "checkbox" }]
+    },
+    starterFields: {
+      container: "starterFieldsList", listPath: "starter.fields",
+      fields: [
+        { prop: "key", label: "字段键", type: "text", placeholder: "name" },
+        { prop: "label", label: "显示名", type: "text", placeholder: "称呼" },
+        { prop: "type", label: "类型", type: "select", opts: ["text", "number", "textarea", "select"] },
+        { prop: "hint", label: "提示", type: "text", placeholder: "占位提示" }
+      ]
+    }
+  };
+
+  function renderList(defKey) {
+    var def = LIST_DEFS[defKey];
+    var box = $(def.container);
+    if (!box) return;
+    box.innerHTML = "";
+    var list = getPath(state, def.listPath) || [];
+    list.forEach(function (item, idx) {
+      var row = document.createElement("div");
+      row.className = "cr-row-card";
+      var head = document.createElement("div");
+      head.className = "cr-row-head";
+      var title = document.createElement("span");
+      title.className = "cr-row-title";
+      title.textContent = (def.fields[0].label || "条目") + " " + (idx + 1);
+      var acts = document.createElement("span");
+      acts.className = "cr-row-acts";
+
+      function actBtn(label, fn) {
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "mini-btn"; b.textContent = label;
+        b.onclick = function () { fn(); renderList(defKey); schedulePreview(); };
+        acts.appendChild(b);
+      }
+      actBtn("↑", function () { if (idx > 0) { list.splice(idx - 1, 0, list.splice(idx, 1)[0]); } });
+      actBtn("↓", function () { if (idx < list.length - 1) { list.splice(idx + 1, 0, list.splice(idx, 1)[0]); } });
+      actBtn("✕", function () { list.splice(idx, 1); });
+
+      if (def.enable) {
+        var chk = document.createElement("label");
+        chk.className = "cr-row-toggle";
+        var ci = document.createElement("input");
+        ci.type = "checkbox"; ci.checked = !!item[def.enable];
+        ci.onchange = function () { item[def.enable] = ci.checked; schedulePreview(); };
+        var ct = document.createElement("span");
+        ct.textContent = def.enableLabel || "启用";
+        chk.appendChild(ci); chk.appendChild(ct);
+        acts.appendChild(chk);
+      }
+
+      head.appendChild(title); head.appendChild(acts);
+      row.appendChild(head);
+
+      var body = document.createElement("div");
+      body.className = "cr-row-body";
+      def.fields.forEach(function (f) { body.appendChild(fieldInput(item, f.prop, f.label, f.type, f.placeholder, item[f.prop], f.opts)); });
+      (def.extra || []).forEach(function (f) {
+        if (f.type !== "checkbox") return;
+        var lab = document.createElement("label");
+        lab.className = "cr-row-toggle";
+        var ci = document.createElement("input");
+        ci.type = "checkbox"; ci.checked = !!item[f.prop];
+        ci.onchange = function () { item[f.prop] = ci.checked; schedulePreview(); };
+        var ct = document.createElement("span"); ct.textContent = f.label;
+        lab.appendChild(ci); lab.appendChild(ct); body.appendChild(lab);
+      });
+      row.appendChild(body);
+      box.appendChild(row);
+    });
+  }
+
+  function renderAllLists() {
+    Object.keys(LIST_DEFS).forEach(renderList);
+  }
+
+  /* 正则常用模板 */
+  var REGEX_TEMPLATES = [
+    {
+      title: "状态面板",
+      match_regex: "(?:\\\\?<|&lt;)status_panel(?:>|&gt;)\\s*([\\s\\S]*?)\\s*(?:\\\\?<|&lt;)\\/status_panel(?:>|&gt;)",
+      replace_text: '<details class="dxg-status" open><summary><span>当前状态</span></summary><div class="dxg-panel-body">$1</div></details>'
+    },
+    {
+      title: "特质分组",
+      match_regex: '(?:\\\\?<|&lt;)trait_group\\s+t=(?:\\"|&quot;)([^"<>\\\\"]+)(?:\\"|&quot;)(?:>|&gt;)([\\s\\S]*?)(?:\\\\?<|&lt;)\\/trait_group(?:>|&gt;)',
+      replace_text: '<section class="dxg-trait-group" data-title="$1"><div class="dxg-group-title">$1</div><div class="dxg-group-body">$2</div></section>'
+    },
+    {
+      title: "备忘折叠",
+      match_regex: "(?:\\\\?<|&lt;)memo(?:>|&gt;)\\s*([\\s\\S]*?)\\s*(?:\\\\?<|&lt;)\\/memo(?:>|&gt;)",
+      replace_text: '<details class="dxg-memo"><summary><span>备忘</span></summary><div class="dxg-panel-body">$1</div></details>'
+    }
+  ];
+
+  function renderRegexTemplates() {
+    var row = $("regexTplRow");
+    if (!row) return;
+    row.innerHTML = "";
+    REGEX_TEMPLATES.forEach(function (t) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "btn tpl-btn"; b.textContent = "填入：" + t.title;
+      b.onclick = function () {
+        state.regex_replaces.push({
+          group: "", title: t.title, match_regex: t.match_regex, replace_text: t.replace_text,
+          scope: 10, is_enable: true, is_only_render: true
+        });
+        renderList("regex"); schedulePreview();
+      };
+      row.appendChild(b);
+    });
+  }
+
+  /* ---------------- 预览 ---------------- */
+
+  var previewTimer = null;
+  function refreshPreview() {
+    readForm();
+    var base = {
+      name: state.name, summary: state.summary, tags: state.tags,
+      prompt: state.character.prompt, worldbook: worldbookText(), opening: state.character.opening
+    };
+    var view = DIYAIStarterGenerator.buildCard(state.starter, base);
+    DIYAIStarter.mountStarter($("starterHost"), view, {
+      onOpening: function (text) { $("fOpeningLive").value = text || ""; },
+      onError: function (msg) { showResult("err", "自定义 JS 报错：" + msg); }
+    });
+    updateSourceBanner();
+    $("previewState").textContent = "已生成";
+    $("previewState").className = "cr-state ok";
+    saveDraft();
+  }
+  function schedulePreview() {
+    clearTimeout(previewTimer);
+    previewTimer = setTimeout(refreshPreview, 350);
+  }
+
+  /* 世界书纯文本（后端落库口径）；结构化条目另存导出 JSON。 */
+  function worldbookText() {
+    return state.worldbook
+      .filter(function (w) { return w.enabled !== false; })
+      .map(function (w) {
+        var head = w.title || "条目";
+        if (w.keys) head += "｜关键词：" + w.keys;
+        return head + "\n" + (w.content || "");
+      })
+      .join("\n\n");
+  }
+
+  /* ---------------- 草稿持久化（localStorage） ---------------- */
+
+  var draftTimer = null;
+  function saveDraft() {
+    clearTimeout(draftTimer);
+    draftTimer = setTimeout(function () {
+      try {
+        projectRp(); // 草稿按投影契约保存：关闭态活动槽位进 aisDraft，活动 ais 为空
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }, 250);
+  }
+  function restoreDraft() {
+    try {
+      var raw = localStorage.getItem(DRAFT_KEY);
+      if (!raw) return false;
+      var draft = JSON.parse(raw);
+      if (!draft || typeof draft !== "object") return false;
+      state = Object.assign(defaultState(), draft);
+      // 本地草稿与导入走同一套归一化 / 迁移，避免字符串计数、非数组字段原样进入状态。
+      state.rp = migrateRp(draft.rp || {});
+      state.starter = Object.assign(DIYAIStarterGenerator.defaultConfig(), draft.starter || {});
+      return true;
+    } catch (e) { return false; }
+  }
+  function clearDraft() {
+    try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+  }
+
+  /* ---------------- 保存 / 导出 / 导入 ---------------- */
+
+  function buildExportRaw() {
+    readForm();
+    var starter = state.starter;
+    // 开局填写字段与 rp.setup.fields 保持同一份结构，避免两处分叉。
+    state.rp.setup.fields = starter.fields;
+    var rp = projectRp();
+    var summary = state.rp.meta.summary || state.summary;
+    var tags = state.rp.meta.tags.length ? state.rp.meta.tags : state.tags;
+
+    // 来源快照深拷贝：已知字段显式覆盖，快照中存在的未知/额外键原样保留，保证导入→导出往返不丢字段。
+    var baseMod = state.__sourceMod ? clone(state.__sourceMod) : {};
+    var baseRaw = state.__sourceEnvelope ? clone(state.__sourceEnvelope) : {};
+    var baseChar = baseMod.character ? clone(baseMod.character) : {};
+    var baseDynamic = baseMod.dynamic ? clone(baseMod.dynamic) : {};
+    var baseRp = baseMod.rp ? clone(baseMod.rp) : {};
+
+    var mod = Object.assign(baseMod, {
+      id: starter.cardId,
+      name: String(state.name || "").trim(),
+      author: String(state.author || "").trim() || "本地制作",
+      layer: "prompt",
+      mode: "roleplay",
+      image: state.rp.cover || "",
+      prompt: state.character.prompt,
+      opening: state.character.opening,
+      character: Object.assign(baseChar, {
+        personality: state.character.personality,
+        scenario: state.character.scenario,
+        systemPrompt: state.character.systemPrompt,
+        exampleDialogues: state.character.exampleDialogues,
+        postHistoryInstructions: state.character.postHistoryInstructions,
+        opening: state.character.opening
+      }),
+      worldbook: state.worldbook.map(function (w) {
+        return { title: w.title, keys: splitLines(w.keys), content: w.content, enabled: w.enabled !== false, priority: w.priority, position: w.position };
+      }),
+      content: state.rp.persona,
+      rp: Object.assign(baseRp, rp),
+      dynamic: Object.assign(baseDynamic, state.dynamic),
+      regex_replaces: state.regex_replaces,
+      interactiveStarter: {
+        enabled: true,
+        title: starter.title,
+        html: DIYAIStarterGenerator.buildStarterHtml(starter),
+        url: "",
+        mode: "html",
+        config: starter
+      },
+      summary: summary,
+      tags: tags
+    });
+    return Object.assign(baseRaw, { app: "DIY-AI", type: "mods", schemaVersion: 2, exportedAt: Date.now(), mods: [mod] });
+  }
+
+  /*
+   * 保存负载：完整 schemaVersion:2 mods 结构 + 顶层列表索引字段；
+   * 顶层不重复发送 worldbook，使后端保留 mod 内结构化世界书数组。
+   */
+  function buildSavePayload() {
+    var raw = buildExportRaw();
+    var mod = raw.mods[0];
+    return Object.assign({}, raw, {
+      name: mod.name,
+      author: mod.author,
+      summary: mod.summary,
+      tags: mod.tags,
+      cover: mod.image,
+      prompt: mod.prompt,
+      opening: mod.opening,
+      starter: {
+        enabled: true,
+        title: mod.interactiveStarter.title,
+        html: mod.interactiveStarter.html,
+        config: mod.interactiveStarter.config
+      }
+    });
+  }
+
+  function showResult(kind, msg) {
+    var el = $("saveResult");
+    el.hidden = false;
+    el.className = "cr-save-result " + kind;
+    el.innerHTML = msg;
+  }
+
+  var isOffline = (function () {
+    return location.protocol === "file:";
+  })();
+
+  function currentHtml() {
+    readForm();
+    return DIYAIStarterGenerator.buildStarterHtml(state.starter);
+  }
+
+  /* ---- 完整源码模式状态条与归档备份 ---- */
+
+  function sourceHtmlActive() {
+    return !!(state.starter && String(state.starter.sourceHtml || "").trim());
+  }
+
+  function updateSourceBanner() {
+    var banner = $("sourceModeBanner");
+    if (!banner) return;
+    banner.classList.toggle("cr-hidden", !sourceHtmlActive());
+  }
+
+  // 归档当前完整源码到 sourceHtmlBackup（随草稿 / 导出 JSON 保留，可恢复）。
+  function backupSourceHtml() {
+    if (sourceHtmlActive()) state.starter.sourceHtmlBackup = String(state.starter.sourceHtml);
+  }
+
+  // 切回分层 / 表单生成：先归档完整源码，再停用 sourceHtml，避免静默丢失。
+  function activateLayerMode() {
+    backupSourceHtml();
+    state.starter.sourceHtml = "";
+    writeForm();
+    switchCodeTab("layer", { confirmed: true });
+    refreshPreview();
+  }
+
+  var saving = false;
+  function statusText(status) {
+    if (status === 401 || status === 403) return "会话已失效，请刷新页面后重试（管理员登录态无效）。";
+    if (status === 413) return "卡片内容过大，无法保存，请精简提示词/世界书后重试。";
+    if (status === 500) return "服务端内部错误，请查看服务日志后重试。";
+    if (status >= 500) return "服务端暂时不可用（" + status + "），请稍后重试。";
+    return "保存失败（HTTP " + status + "）。";
+  }
+
+  function offlineSave() {
+    var raw = buildExportRaw();
+    var blob = new Blob([JSON.stringify(raw, null, 2)], { type: "application/json" });
+    downloadBlob(blob, (state.name || "角色卡") + ".json");
+    showResult("ok", "离线版不能直接写入书库：已导出 JSON，请在书库后台「导入 / 扫描」该文件入库。");
+  }
+
+  $("btnSave").onclick = function () {
+    if (saving) return;
+    var body = buildSavePayload();
+    if (!body.name) { showResult("err", "名称不能为空，请先填写基本信息。"); return; }
+    // file:// 或无后端环境：保存动作降级为下载 JSON，不发未捕获异常。
+    if (isOffline) { offlineSave(); return; }
+    saving = true;
+    $("btnSave").disabled = true;
+    showResult("", "正在保存…");
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, 20000);
+    fetch("/api/creator/card", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: ctrl.signal
+    }).then(function (r) {
+      return r.text().then(function (text) {
+        var j = null;
+        try { j = text ? JSON.parse(text) : null; } catch (e) { j = null; }
+        if (!r.ok) {
+          throw new Error(statusText(r.status) + (j && j.error ? " " + j.error : (text ? " " + text.slice(0, 120) : "")));
+        }
+        if (j && j.ok) return j;
+        throw new Error((j && j.error) || "保存失败");
+      });
+    }).then(function (j) {
+      var id = j.item.id;
+      showResult("ok", "已保存到书库：" + j.item.name + "（ID " + id + "）。 " +
+        '<a href="/site/index.html?app=' + encodeURIComponent(id) + '&tab=apps">打开详情 →</a>');
+    }).catch(function (e) {
+      var msg = /aborted/i.test(e.message) ? "保存超时（20 秒无响应），请检查服务后重试。" : "保存异常：" + e.message;
+      showResult("err", msg);
+    }).finally(function () {
+      clearTimeout(timer);
+      saving = false;
+      $("btnSave").disabled = false;
+    });
+  };
+
+  function downloadBlob(blob, filename) {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+
+  $("btnExport").onclick = function () {
+    var raw = buildExportRaw();
+    var blob = new Blob([JSON.stringify(raw, null, 2)], { type: "application/json" });
+    downloadBlob(blob, (state.name || "角色卡") + ".json");
+  };
+
+  $("btnExportHtml").onclick = function () {
+    var html = currentHtml();
+    var blob = new Blob([html], { type: "text/html;charset=utf-8" });
+    downloadBlob(blob, (state.name || "开局器") + "-starter.html");
+  };
+
+  /* ---- 图片角色卡 PNG：导出后立刻回读校验 ---- */
+
+  function eq(a, b) { return JSON.stringify(a === undefined ? null : a) === JSON.stringify(b === undefined ? null : b); }
+
+  function verifyRoundTrip(origRaw, parsedEnvelope) {
+    var problems = [];
+    var A = origRaw.mods && origRaw.mods[0];
+    var B = parsedEnvelope.mods && parsedEnvelope.mods[0];
+    if (!A || !B) { problems.push("mods[0] 缺失"); return problems; }
+
+    var scalarChecks = [
+      ["name", A.name, B.name], ["author", A.author, B.author],
+      ["tags", A.tags, B.tags], ["prompt", A.prompt, B.prompt],
+      ["opening", A.opening, B.opening], ["summary", A.summary, B.summary],
+      ["content", A.content, B.content]
+    ];
+    scalarChecks.forEach(function (c) {
+      if (!eq(c[1], c[2])) problems.push("字段 " + c[0] + " 往返不一致");
+    });
+
+    var ca = A.character || {}, cb = B.character || {};
+    ["personality", "scenario", "systemPrompt", "exampleDialogues", "postHistoryInstructions", "opening"].forEach(function (k) {
+      if (!eq(ca[k], cb[k])) problems.push("character." + k + " 往返不一致");
+    });
+
+    var ra = A.rp || {}, rb = B.rp || {};
+    if (!eq(ra.cover, rb.cover)) problems.push("rp.cover 往返不一致");
+    if (!eq((ra.ai || []).length, (rb.ai || []).length)) problems.push("AI 槽位数量往返不一致");
+    if (!eq((ra.aisDraft || []).length, (rb.aisDraft || []).length)) problems.push("AI 草稿槽位数量往返不一致");
+    if (!eq(ra.persona, rb.persona)) problems.push("rp.persona 往返不一致");
+
+    var wa = Array.isArray(A.worldbook) ? A.worldbook : [], wb = Array.isArray(B.worldbook) ? B.worldbook : [];
+    if (wa.length !== wb.length) problems.push("世界书条目数量往返不一致（" + wa.length + "→" + wb.length + "）");
+    else wa.forEach(function (w, i) {
+      if (!eq(w.title, wb[i].title) || !eq(w.keys, wb[i].keys) || !eq(w.content, wb[i].content)) problems.push("世界书第 " + (i + 1) + " 条往返不一致");
+    });
+
+    var da = A.dynamic || {}, db = B.dynamic || {};
+    if (da.enabled !== db.enabled) problems.push("动态开关往返不一致");
+    if (!eq(da.stages ? da.stages.length : 0, db.stages ? db.stages.length : 0)) problems.push("动态阶段数量往返不一致");
+
+    if (!eq((A.regex_replaces || []).length, (B.regex_replaces || []).length)) problems.push("正则条目数量往返不一致");
+
+    var sa = A.interactiveStarter || {}, sb = B.interactiveStarter || {};
+    var caCfg = sa.config || {}, cbCfg = sb.config || {};
+    ["title", "customHtml", "customCss", "customJs", "sourceHtml"].forEach(function (k) {
+      if (!eq(caCfg[k], cbCfg[k])) problems.push("starter.config." + k + " 往返不一致");
+    });
+    if (!eq((caCfg.fields || []).length, (cbCfg.fields || []).length)) problems.push("starter 填写字段数量往返不一致");
+
+    // 未知 / 额外字段：来源 mod 顶层每一个键都必须在解析结果中保留。
+    Object.keys(A).forEach(function (k) {
+      if (!(k in B)) problems.push("未知字段丢失：" + k);
+    });
+    return problems;
+  }
+
+  $("btnExportPng").onclick = async function () {
+    var raw = buildExportRaw();
+    if (!raw.mods[0].name) { showResult("err", "名称不能为空，请先填写基本信息。"); return; }
+    if (!window.DIYCardImage) { showResult("err", "图片编解码模块（card-image-codec.js）未加载，无法导出 PNG。"); return; }
+    var btn = this;
+    btn.disabled = true;
+    try {
+      var res = await DIYCardImage.encodePngCard({ envelope: raw, coverSrc: raw.mods[0].image });
+      var check = DIYCardImage.parseCardBuffer(await res.blob.arrayBuffer());
+      var problems = verifyRoundTrip(raw, check.envelope);
+      if (problems.length) {
+        showResult("err", "导出回读校验未通过：" + problems.join("；"));
+        return;
+      }
+      downloadBlob(res.blob, (state.name || "角色卡") + ".png");
+      var msg = "已导出图片角色卡 PNG（" + (res.usedDefaultCover ? "无封面，已用默认封面" : "封面已嵌入") +
+        (res.coverTainted ? "；跨域污染已降级默认封面" : "") + "，回读校验通过）。";
+      showResult("ok", msg);
+    } catch (e) {
+      showResult("err", "导出 PNG 失败：" + e.message);
+    } finally {
+      btn.disabled = false;
+    }
+  };
+
+  /* 本地封面图片选择：转 dataURL 存入 rp.cover，导出 PNG 时统一转 PNG 内嵌。 */
+  (function bindCoverFile() {
+    var coverFile = $("coverFile");
+    if (!coverFile) return;
+    var pick = $("btnCoverFile");
+    if (pick) pick.onclick = function () { coverFile.click(); };
+    coverFile.onchange = function () {
+      var f = this.files && this.files[0];
+      if (!f) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        state.rp.cover = String(reader.result || "");
+        writeForm();
+        var pv = $("coverPreview");
+        if (pv) { pv.src = state.rp.cover; pv.hidden = false; }
+        showResult("ok", "已选择本地封面，导出 PNG 时会转为 PNG 内嵌。");
+      };
+      reader.readAsDataURL(f);
+      this.value = "";
+    };
+    var rpCover = $("rpCover");
+    if (rpCover) rpCover.addEventListener("input", function () {
+      var pv = $("coverPreview");
+      if (pv) { pv.src = rpCover.value || ""; pv.hidden = !rpCover.value; }
+    });
+  })();
+
+  /* ---- 预览工具条：视口 / 刷新 / 独立打开 / 复制 HTML ---- */
+
+  function setViewport(mode) {
+    var host = $("starterHost");
+    if (!host) return;
+    host.classList.toggle("cr-host-mobile", mode === "mobile");
+    var pc = $("vpPc"), mob = $("vpMobile");
+    if (pc) pc.classList.toggle("on", mode === "pc");
+    if (mob) mob.classList.toggle("on", mode === "mobile");
+  }
+
+  function openStandalone() {
+    var html = currentHtml();
+    var blob = new Blob([html], { type: "text/html;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    // 在线 / 离线环境：Blob URL 新开标签被拦截（返回 null）时，降级下载临时 HTML，避免无产物。
+    var win = window.open(url, "_blank");
+    if (!win) downloadBlob(blob, (state.name || "开局器") + "-starter.html");
+    setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
+  }
+
+  function copyHtml() {
+    var html = currentHtml();
+    var done = function (ok) { showResult(ok ? "ok" : "err", ok ? "最终开局器 HTML 已复制到剪贴板。" : "复制失败，请检查剪贴板权限。"); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(html).then(function () { done(true); }, function () { done(false); });
+    } else {
+      var ta = document.createElement("textarea");
+      ta.value = html; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { done(document.execCommand("copy")); } catch (e) { done(false); }
+      ta.remove();
+    }
+  }
+
+  /* ---- 代码编辑面板：分层模式 / 完整源码模式 ---- */
+
+  function switchCodeTab(tab, opts) {
+    opts = opts || {};
+    // 从完整源码切回分层 / 表单生成：需二次确认并归档源码；取消则停留完整源码标签。
+    if (tab === "layer" && sourceHtmlActive() && !opts.confirmed) {
+      if (!confirm("将停用完整源码并切回分层覆盖层 / 表单生成。\n当前完整源码会先归档到 sourceHtmlBackup（可在导出 JSON 中找回），此后分层与表单修改才会参与输出。\n确认切回？")) {
+        var tFCancel = $("codeTabFull"), tLCancel = $("codeTabLayer");
+        if (tFCancel) tFCancel.classList.add("on");
+        if (tLCancel) tLCancel.classList.remove("on");
+        return;
+      }
+      backupSourceHtml();
+      state.starter.sourceHtml = "";
+      writeForm();
+    }
+    var layer = $("codeLayerPanel"), full = $("codeFullPanel");
+    var tL = $("codeTabLayer"), tF = $("codeTabFull");
+    if (layer) layer.classList.toggle("cr-hidden", tab !== "layer");
+    if (full) full.classList.toggle("cr-hidden", tab !== "full");
+    if (tL) tL.classList.toggle("on", tab === "layer");
+    if (tF) tF.classList.toggle("on", tab === "full");
+    updateSourceBanner();
+  }
+
+  function toggleCodePanel(force) {
+    var panel = $("crCodePanel");
+    if (!panel) return;
+    var show = typeof force === "boolean" ? force : panel.classList.contains("cr-hidden");
+    panel.classList.toggle("cr-hidden", !show);
+    var btn = $("btnCodeToggle");
+    if (btn) btn.classList.toggle("on", show);
+  }
+
+  function resetSource() {
+    var layerKeys = ["bodyHtml", "customHead", "customCss", "customHtml", "customJs", "sourceHtml"];
+    var hasContent = layerKeys.some(function (k) { return String(state.starter[k] || "").trim(); });
+    if (!confirm("将清空分层结构 HTML、自定义 CSS/HTML/JS/head 与完整源码，仅保留表单生成层配置？")) return;
+    if (hasContent && !confirm("再次确认：此操作会清空上述手写代码层；清空前当前副本会归档到 layerBackup，可在导出 JSON 中找回。")) return;
+    if (hasContent) {
+      state.starter.layerBackup = {
+        bodyHtml: state.starter.bodyHtml, customHead: state.starter.customHead,
+        customCss: state.starter.customCss, customHtml: state.starter.customHtml,
+        customJs: state.starter.customJs, sourceHtml: state.starter.sourceHtml
+      };
+    }
+    var d = DIYAIStarterGenerator.defaultConfig();
+    state.starter.bodyHtml = d.bodyHtml;
+    state.starter.customHead = d.customHead;
+    state.starter.customCss = d.customCss;
+    state.starter.customHtml = d.customHtml;
+    state.starter.customJs = d.customJs;
+    state.starter.sourceHtml = d.sourceHtml;
+    writeForm();
+    refreshPreview();
+    showResult("", "已恢复内置模板，自定义源码已清空。");
+  }
+
+  function asArr(v) { return Array.isArray(v) ? v : []; }
+
+  function importRaw(raw) {
+    var mod = (raw.mods && raw.mods[0]) || raw;
+    // 保留来源 envelope / mod 快照：导出时在已知字段之外原样合并未知键，保证往返不丢字段。
+    state.__sourceEnvelope = clone(raw);
+    state.__sourceMod = clone(mod);
+    var rp = migrateRp(mod.rp || {});
+
+    state.name = mod.name || raw.name || "";
+    state.author = mod.author || (raw.author && raw.author.name) || "本地制作";
+    state.summary = mod.summary || raw.summary || "";
+    state.tags = Array.isArray(mod.tags) ? mod.tags : splitTags(raw.tags || "");
+
+    state.character.prompt = mod.prompt || (mod.character && mod.character.prompt) || rp.persona || "";
+    state.character.personality = (mod.character && mod.character.personality) || "";
+    state.character.scenario = (mod.character && mod.character.scenario) || "";
+    state.character.systemPrompt = (mod.character && mod.character.systemPrompt) || "";
+    state.character.exampleDialogues = (mod.character && mod.character.exampleDialogues) || "";
+    state.character.postHistoryInstructions = (mod.character && mod.character.postHistoryInstructions) || "";
+    state.character.opening = mod.opening || (mod.character && mod.character.opening) || rp.opening || "";
+
+    // 世界书：结构化条目优先；纯文本回落为单条目。
+    if (Array.isArray(mod.worldbook) && mod.worldbook.length) {
+      state.worldbook = mod.worldbook.map(function (w) {
+        return {
+          title: w.title || "", keys: Array.isArray(w.keys) ? w.keys.join(" ") : (w.keys || ""),
+          content: w.content || "", enabled: w.enabled !== false, priority: w.priority || 5, position: w.position || "before"
+        };
+      });
+    } else {
+      var wbText = typeof mod.worldbook === "string" ? mod.worldbook : "";
+      state.worldbook = [{ title: "", keys: "", content: wbText, enabled: true, priority: 5, position: "before" }];
+    }
+
+    // AI 槽位启发式 / 草稿回填 / 计数归一化已统一在 migrateRp() 内完成，与本地草稿回填同口径。
+
+    state.rp = rp;
+    state.dynamic = Object.assign({ enabled: true, auto: false, mode: "relevance", metric: "turns", stages: [] }, mod.dynamic || {});
+    state.regex_replaces = asArr(mod.regex_replaces).map(function (r) {
+      return Object.assign({ group: "", title: "", match_regex: "", replace_text: "", scope: 10, is_enable: true, is_only_render: true }, r);
+    });
+
+    // 开局器配置：优先内嵌配置岛；取不到则保留整页源码，避免覆盖手写内容。
+    var st = mod.interactiveStarter || {};
+    var parsed = DIYAIStarterGenerator.extractConfig(st.html);
+    var cfg = parsed || DIYAIStarterGenerator.defaultConfig();
+    if (st.config && typeof st.config === "object") cfg = Object.assign(cfg, st.config);
+    if (!parsed && st.html) cfg.sourceHtml = st.html;
+    if (st.title) cfg.title = st.title;
+    if ((!cfg.fields || !cfg.fields.length) && rp.setup.fields && rp.setup.fields.length) {
+      cfg.fields = rp.setup.fields;
+    }
+    state.starter = cfg;
+
+    writeForm();
+    renderAllLists();
+    syncAiPanel();
+    refreshPreview();
+  }
+
+  $("fileLoad").onchange = function () {
+    var f = this.files && this.files[0];
+    if (!f) return;
+    var reader = new FileReader();
+    var isImage = /^image\//.test(f.type) || /\.(png|webp|jpe?g)$/i.test(f.name);
+    if (isImage) {
+      reader.onload = function () {
+        try {
+          if (!window.DIYCardImage) throw new Error("图片编解码模块（card-image-codec.js）未加载");
+          var parsed = DIYCardImage.parseCardBuffer(reader.result);
+          importRaw(parsed.envelope);
+          showResult("ok", "已载入图片卡：" + state.name + "（来源 " + parsed.source + "）");
+        } catch (e) {
+          showResult("err", "图片卡解析失败：" + e.message);
+        }
+      };
+      reader.readAsArrayBuffer(f);
+    } else {
+      reader.onload = function () {
+        try {
+          var raw = JSON.parse(reader.result);
+          importRaw(raw);
+          showResult("ok", "已载入：" + state.name);
+        } catch (e) {
+          showResult("err", "JSON 解析失败：" + e.message);
+        }
+      };
+      reader.readAsText(f, "utf-8");
+    }
+    this.value = "";
+  };
+  $("btnLoad").onclick = function () { $("fileLoad").click(); };
+
+  /* 外部完整 HTML 模板导入：进入完整源码层，可继续编辑与导出。 */
+  var fileHtml = $("fileHtml");
+  if (fileHtml) {
+    fileHtml.onchange = function () {
+      var f = this.files && this.files[0];
+      if (!f) return;
+      var existing = String(state.starter.sourceHtml || "");
+      if (existing && !confirm("将用所选文件「" + f.name + "」覆盖当前完整源码；原源码已备份到 sourceHtmlBackup。\n继续导入？")) {
+        this.value = "";
+        return;
+      }
+      var reader = new FileReader();
+      reader.onload = function () {
+        if (existing) state.starter.sourceHtmlBackup = existing;
+        state.starter.sourceHtml = String(reader.result || "");
+        writeForm();
+        switchCodeTab("full");
+        toggleCodePanel(true);
+        refreshPreview();
+        showResult("ok", "已导入 HTML 模板到完整源码层，可继续编辑后导出。");
+      };
+      reader.readAsText(f, "utf-8");
+      this.value = "";
+    };
+  }
+
+  $("btnReset").onclick = function () {
+    if (!confirm("确定重置为预设配置？当前未导出的自定义内容会清空。")) return;
+    state = defaultState();
+    clearDraft();
+    writeForm();
+    renderAllLists();
+    syncAiPanel();
+    refreshPreview();
+    showResult("", "已重置为预设配置。");
+  };
+
+  /* 列表「＋」按钮委托 */
+  document.addEventListener("click", function (ev) {
+    var add = ev.target.closest && ev.target.closest(".mini-add");
+    if (!add) return;
+    var defKey = add.dataset.list;
+    var def = LIST_DEFS[defKey];
+    if (!def) return;
+    var list = getPath(state, def.listPath);
+    if (!Array.isArray(list)) return;
+    var blank = {};
+    def.fields.forEach(function (f) { blank[f.prop] = f.type === "number" ? 0 : ""; });
+    if (def.enable) blank[def.enable] = true;
+    (def.extra || []).forEach(function (f) { blank[f.prop] = true; });
+    list.push(blank);
+    renderList(defKey);
+    schedulePreview();
+  });
+
+  /* 工具条 / 代码面板事件绑定 */
+  function bindControls() {
+    var bind = function (id, fn) { var el = $(id); if (el) el.onclick = fn; };
+    bind("vpPc", function () { setViewport("pc"); });
+    bind("vpMobile", function () { setViewport("mobile"); });
+    bind("btnRefresh", refreshPreview);
+    bind("btnOpen", openStandalone);
+    bind("btnCopyHtml", copyHtml);
+    bind("btnCodeToggle", function () { toggleCodePanel(); });
+    bind("codeTabLayer", function () { switchCodeTab("layer"); });
+    bind("codeTabFull", function () { switchCodeTab("full"); });
+    bind("btnResetSource", resetSource);
+    bind("btnLoadHtml", function () { if (fileHtml) fileHtml.click(); });
+    bind("btnKeepSource", function () { /* 保留完整源码：停留当前模式，不改动数据。 */ });
+    bind("btnBackToLayer", function () {
+      if (!confirm("切回分层覆盖层 / 表单生成？当前完整源码会归档到 sourceHtmlBackup，可在导出 JSON 中找回。")) return;
+      activateLayerMode();
+    });
+
+    var groupChk = $("rpGroupAiEnabled");
+    if (groupChk) groupChk.onchange = function () {
+      state.rp.groupAiEnabled = groupChk.checked;
+      // 重新开启时：活动槽为空而草稿非空，先从草稿回填活动槽，再渲染列表，避免列表为空。
+      if (groupChk.checked) {
+        var active = normalizeSlots(state.rp.ais);
+        var draft = normalizeSlots(state.rp.aisDraft);
+        if (!active.length && draft.length) state.rp.ais = draft;
+      }
+      renderList("ais");
+      syncAiPanel();
+      schedulePreview();
+    };
+
+    // 分层 / 完整源码编辑防抖刷新；草稿随预览保存。
+    var codeIds = ["cCustomCss", "cCustomHtml", "cCustomJs", "cCustomHead", "cBodyHtml", "cSourceHtml"];
+    codeIds.forEach(function (id) {
+      var el = $(id);
+      if (el) el.addEventListener("input", schedulePreview);
+    });
+
+    // 主表单 input/change 统一接入防抖预览；refreshPreview 只重建预览 iframe，
+    // 不重绘左侧表单列表，输入焦点不丢失。文件选择 / 导入 / 保存 / 复制等按钮仍走显式动作。
+    var formShell = document.querySelector(".cr-form");
+    if (formShell) {
+      formShell.addEventListener("input", schedulePreview);
+      formShell.addEventListener("change", schedulePreview);
+    }
+
+    if (isOffline) {
+      var saveBtn = $("btnSave");
+      if (saveBtn) saveBtn.textContent = "导出 JSON（离线）";
+    }
+  }
+
+  /* ---------------- 启动 ---------------- */
+
+  restoreDraft();
+  bindControls();
+  writeForm();
+  renderRegexTemplates();
+  renderAllLists();
+  syncAiPanel();
+  refreshPreview();
+
+  /* 供闭环测试 / 回填校验读取；不暴露任何凭据。 */
+  window.__creator = {
+    getState: function () { readForm(); return state; },
+    importRaw: importRaw,
+    buildSavePayload: buildSavePayload,
+    buildExportRaw: buildExportRaw,
+    refreshPreview: refreshPreview,
+    setViewport: setViewport,
+    projectRp: projectRp,
+    slotValid: slotValid,
+    normalizeSlots: normalizeSlots,
+    migrateRp: migrateRp,
+    sourceHtmlActive: sourceHtmlActive,
+    activateLayerMode: activateLayerMode,
+    backupSourceHtml: backupSourceHtml,
+    verifyRoundTrip: verifyRoundTrip,
+    getSourceEnvelope: function () { return state.__sourceEnvelope || null; },
+    encodePngCard: function (envelope) { return DIYCardImage.encodePngCard({ envelope: envelope || buildExportRaw() }); },
+    parseCardBuffer: function (buffer) { return DIYCardImage.parseCardBuffer(buffer); }
+  };
+})();
+
+</script>
+</body>
+</html>

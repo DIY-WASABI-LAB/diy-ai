@@ -318,7 +318,7 @@
         </div>
         <div class="hero-facts" aria-label="手机端核心信息">
           <span class="fact"><i></i>Android 7.0+</span>
-          <span class="fact"><i></i>v1.54 / 290 · 正式签名</span>
+          <span class="fact"><i></i>v1.56 / 292 · 正式签名</span>
           <span class="fact"><i></i>无账号 · 无云端同步</span>
           <span class="fact"><i></i>角色卡 · P2P · 多 AI</span>
         </div>
@@ -330,7 +330,7 @@
             <div>
               <small>ANDROID APP · 独立软件</small>
               <strong>DIY-AI 手机端</strong>
-              <span>v1.54（290）· 27.06 MiB</span>
+              <span>v1.56（292）· 27.06 MiB</span>
             </div>
           </div>
           <ul class="spec-list">
@@ -422,20 +422,20 @@
         </div>
       </div>
 
-      <div class="boundary"><b>使用边界：</b>本版新增「远端装载器模型」：经 P2P 网关 /control/v1/* 申请电脑端模型装载器的 LLM 租约，就绪后直接以该远端模型聊天（与本机 GGUF 分流）；信令信息保护延续 1.53/289（Key 仍为 Android Keystore AES-256-GCM 密文存储、localStorage 配置 key 恒空）。手机端不内置模型权重：可在「连接模型」里加载手机本机 GGUF 模型文件，或配置可用的局域网 / 线上模型接口，也可连接填对房间号 + Key 加入同一房间的 DIY-AI 模型装载器（另一款独立软件）；AI 一键生成角色卡需先配置主力模型。当前线上配置下，免费时长可通过每日签到、观看广告或邀请激活码获得：每日签到赠 30 分钟，看广告 +1 小时，好友每成功激活 1 台，邀请人 +7 天（以 App 内显示为准）。应用接入第三方广告 SDK，并支持直客广告填充（由线上配置切换）。本版本（v1.54 / 290）与上一发布版 v1.53（289）同包名、同签名，可直接覆盖升级并保留本地数据；v289 等同包名版本会被覆盖升级，更早且包名不同的旧版可共存安装，不会覆盖该旧版或迁移旧数据。</div>
+      <div class="boundary"><b>使用边界：</b>本版完成界面与主题体验修复——所有主题统一保持新版界面布局（左侧抽屉导航 + 顶栏三杠/齿轮快捷入口），切换主题只改变配色与动效；「搜全部对话」改为跟随当前主题样式的应用内搜索面板（圆角搜索框 + 实时结果列表），支持清空与点击结果跳转。手机端不内置模型权重：可在「连接模型」里加载手机本机 GGUF 模型文件，或配置可用的局域网 / 线上模型接口，也可连接填对房间号 + Key 加入同一房间的 DIY-AI 模型装载器（另一款独立软件）；AI 一键生成角色卡需先配置主力模型。当前线上配置下，免费时长可通过每日签到、观看广告或邀请激活码获得：每日签到赠 30 分钟，看广告 +1 小时，好友每成功激活 1 台，邀请人 +7 天（以 App 内显示为准）。应用接入第三方广告 SDK，并支持直客广告填充（由线上配置切换）。本版本（v1.56 / 292）与上一发布版 v1.54（290）同包名、同签名，可直接覆盖升级并保留本地数据；v290 等同包名版本会被覆盖升级，更早且包名不同的旧版可共存安装，不会覆盖该旧版或迁移旧数据。</div>
 
       <div class="dl-panel" id="download">
         <div class="dl-main">
           <span class="dl-kicker">OFFICIAL RELEASE · ANDROID APK</span>
-          <h3>下载 DIY-AI 手机端 <small>v1.54 / 290</small></h3>
-          <p class="dl-sub">正式版 · APK · 27.06 MiB<span class="nw">（28,369,377 B）</span>· 更新于 2026-12-28</p>
+          <h3>下载 DIY-AI 手机端 <small>v1.56 / 292</small></h3>
+          <p class="dl-sub">正式版 · APK · 27.06 MiB<span class="nw">（28,372,025 B）</span>· 更新于 2026-12-28</p>
           <div class="dl-meta">
             <span>系统要求：Android 7.0+</span>
-            <span>与 v1.53 同包名同签名，可直接覆盖升级</span>
+            <span>与 v1.54 同包名同签名，可直接覆盖升级</span>
           </div>
         </div>
         <div class="dl-actions">
-          <a class="dl-btn" href="https://sig.jiemoai.work/dl/DIY-AI-290.apk" data-fallback="https://jiemoai.work/download/DIY-AI-290.apk" download="DIY-AI-290.apk">
+          <a class="dl-btn" href="https://sig.jiemoai.work/dl/DIY-AI-292.apk" data-fallback="https://jiemoai.work/download/DIY-AI-292.apk" download="DIY-AI-292.apk">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
             下载正式版 APK
           </a>
@@ -443,12 +443,14 @@
           <div class="dl-mini-row">
             <a class="dl-mini" href="/#/downloads">主站下载中心</a>
             <a class="dl-mini" href="/download/">官方下载页</a>
+            <a class="dl-mini" href="https://github.com/DIY-WASABI-LAB/diy-ai/releases/tag/v1.56" target="_blank" rel="noopener">GitHub Release</a>
+            <a class="dl-mini" href="https://github.com/DIY-WASABI-LAB/diy-ai" target="_blank" rel="noopener">GitHub 仓库</a>
           </div>
         </div>
         <div class="dl-sha">
           <span>SHA-256</span>
-          <code>682126435FCDBA9F4428EA0F328182D31BB0016821D00663E900EE4658D60D56</code>
-          <button class="copy-btn" type="button" data-copy="682126435FCDBA9F4428EA0F328182D31BB0016821D00663E900EE4658D60D56">复制</button>
+          <code>46014D1951724C136D135D247917A8A21956E3F6C8D8138E061DC4FD7A17E4F5</code>
+          <button class="copy-btn" type="button" data-copy="46014D1951724C136D135D247917A8A21956E3F6C8D8138E061DC4FD7A17E4F5">复制</button>
         </div>
       </div>
 
@@ -463,9 +465,9 @@
       <details class="fineprint">
         <summary>版本、签名与安装说明</summary>
         <div class="fp">
-          <p><b>当前正式版：</b>v1.54（versionCode 290），正式签名，支持 Android 7.0（API 24）及以上。</p>
-          <p><b>升级与共存：</b>本版本（v1.54 / 290）与上一发布版 v1.53（289）同包名、同签名，可直接覆盖升级并保留本地数据；v289 等与当前同包名的版本也会被覆盖升级，更早且包名不同的旧版（如早期测试包）可共存安装，不会覆盖该旧版，也不会迁移其旧数据。安装前建议先用应用内「存档」手动备份需要保留的数据。</p>
-          <p><b>下载校验：</b>请只从本站官网直链下载，并核对上方 SHA-256；哈希不一致时不要安装。本版 1.54 / 290；当前暂无该版本的百度网盘镜像，请使用官网直链。</p>
+          <p><b>当前正式版：</b>v1.56（versionCode 292），正式签名，支持 Android 7.0（API 24）及以上。</p>
+          <p><b>升级与共存：</b>本版本（v1.56 / 292）与上一发布版 v1.54（290）同包名、同签名，可直接覆盖升级并保留本地数据；v290 等与当前同包名的版本也会被覆盖升级，更早且包名不同的旧版（如早期测试包）可共存安装，不会覆盖该旧版，也不会迁移其旧数据。安装前建议先用应用内「存档」手动备份需要保留的数据。</p>
+          <p><b>下载校验：</b>请只从本站官网直链下载，并核对上方 SHA-256；哈希不一致时不要安装。本版 1.56 / 292；当前暂无该版本的百度网盘镜像，请使用官网直链。</p>
         </div>
       </details>
     </div>
@@ -487,7 +489,7 @@
         <article class="note-card">
           <span class="n">02</span>
           <h3>下载后校验 SHA-256</h3>
-          <p>Android 可用文件管理器或校验工具计算 APK 的 SHA-256，也可在电脑上执行 <code>Get-FileHash .\DIY-AI-290.apk -Algorithm SHA256</code>，把结果与上方 SHA-256 逐字比对；哈希不一致时不要安装，请重新下载。</p>
+          <p>Android 可用文件管理器或校验工具计算 APK 的 SHA-256，也可在电脑上执行 <code>Get-FileHash .\DIY-AI-292.apk -Algorithm SHA256</code>，把结果与上方 SHA-256 逐字比对；哈希不一致时不要安装，请重新下载。</p>
         </article>
         <article class="note-card">
           <span class="n">03</span>
@@ -513,7 +515,7 @@
       <a href="/tools/balance.html">DIY余额</a>
       <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">吉ICP备2026013381号</a>
     </div>
-    <span class="foot-note">WASABI LAB · 2026-12-28 更新 · DIY-AI Android 手机端 v1.54 / 290</span>
+    <span class="foot-note">WASABI LAB · 2026-12-28 更新 · DIY-AI Android 手机端 v1.56 / 292</span>
   </div>
 </footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>

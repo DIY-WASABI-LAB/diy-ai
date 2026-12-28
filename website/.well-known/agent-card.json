@@ -43,9 +43,9 @@
   {
    "id": "diy-ai-voice",
    "name": "DIY-AI 麦克风美声（Windows 独立软件）",
-   "description": "Windows 10/11 64 位 + NVIDIA 显卡的实时变声软件（2026-12-25 v4.0 精简集成包，1,629,451,159 B / 1,553.96 MiB）：参考音频直换音色，不用训练、不用转写/跟读校准；MeanVC2 120ms + WASAPI 低延迟，实测端到端估算约 0.24–0.26 秒（不含 VB-Cable/微信/系统缓冲）；内置音色提取器（UVR Kim_Vocal_2 去 BGM、CAM++ 拆说话人、响度 -23dB、保留 _raw）；精简集成包含自研框架 + 可商用的 UVR/CAM++ 模型（附许可/归属）；不含 MeanVC2（未授权）、Python 运行时/依赖、FFmpeg、VB-Cable（需授权）；精简运行环境已集成在软件文件夹（3.19 GiB，含 Python/依赖/CUDA/FFmpeg）；MeanVC2 与 VB-Cable 需另行准备。仅可使用本人或已获明确授权的目标声音，严禁冒充、诈骗、虚假信息、色情、绕过风控等；购买/授权/广告合作联系作者。",
+   "description": "Windows 10/11 64 位 + NVIDIA 显卡的实时变声软件（2026-12-28 v4.0 精简集成包，1,572,079,688 B / 1,499.25 MiB）：参考音频直换音色，不用训练、不用转写/跟读校准；MeanVC2 120ms + WASAPI 低延迟，实测端到端估算约 0.24–0.26 秒（不含 VB-Cable/微信/系统缓冲）；内置音色提取器（UVR Kim_Vocal_2 去 BGM、CAM++ 拆说话人、响度 -23dB、保留 _raw）；精简集成包含自研框架 + 可商用的 UVR/CAM++ 模型（附许可/归属）+ 精简运行环境（Python/依赖/CUDA/FFmpeg，约 2.0 GB）；不含 MeanVC2（未授权）、VB-Cable（需授权），需另行准备。GitHub 仓库：https://github.com/DIY-WASABI-LAB/diy-ai-micbeauty（LICENSE.txt 为 DIY-AI 有限源代码许可 v1.0）；Release v4.0：https://github.com/DIY-WASABI-LAB/diy-ai-micbeauty/releases/tag/v4.0。2026-12-28 修订：修复 ffmpeg 黑框、底部广告新增红色圆形 × 关闭（仅本次运行生效）、新增霓虹麦克风应用图标、接入模型装载器控制面统一调度、剔除全部 pyc。仅可使用本人或已获明确授权的目标声音，严禁冒充、诈骗、虚假信息、色情、绕过风控等；购买/授权/广告合作联系作者。",
    "url": "https://jiemoai.work/diyai-voice.html",
-   "version": "4.0 / 20261225",
+   "version": "4.0 / 20261228",
    "tags": [
     "windows",
     "voice-conversion",
@@ -58,9 +58,9 @@
   {
    "id": "diy-ai-screenrec",
    "name": "DIY-AI 录屏工作台（Windows 独立软件）",
-   "description": "Windows 本地录屏工具（2026-12-25 v2.5.3 完整包，70.77 MiB / 74,204,912 B）：支持全屏 / 窗口 / 区域录制，系统声 + 麦克风，默认竖屏 9:16，也支持横屏原比例与同步双份；默认收进系统托盘、不抢前台，停止录制后不弹回主窗口；可选独立工作区、磁盘空间检查与异常退出恢复。AI 字幕按需调用模型装载器本机控制接口（/control/v1），多个 ASR 模型可选，无需提前启动 ASR 槽位或连接密码，输出 SRT 与带字幕成片并保留原片；主窗口底部含官网统一图片赞助栏（970×90、最多 6 张、圆点轮播）。模型与 ASR 模型需用户自行准备，发布包不含模型权重。",
+   "description": "Windows 本地录屏工具（2026-12-28 v2.5.7.0 完整包，70.78 MiB / 74,216,018 B）：支持全屏 / 窗口 / 区域录制，系统声 + 麦克风，默认竖屏 9:16，也支持横屏原比例与同步双份；默认收进系统托盘、不抢前台，停止录制后不弹回主窗口；可选独立工作区、磁盘空间检查与异常退出恢复。AI 字幕按需调用模型装载器本机控制接口（/control/v1），多个 ASR 模型可选，无需提前启动 ASR 槽位或连接密码，输出 SRT 与带字幕成片并保留原片；主窗口底部含官网统一图片赞助栏（970×90、最多 6 张、圆点轮播），图片位右上角与文字回退位最右侧均有醒目红色 × 关闭按钮（只关当次展示、不跳广告、不写配置/注册表/本地存储，重开主窗口或重启恢复）。模型与 ASR 模型需用户自行准备，发布包不含模型权重；源码仓库：https://github.com/DIY-WASABI-LAB/diy-ai-screenrec 。",
    "url": "https://jiemoai.work/diyai-screenrec.html",
-   "version": "2.5.3 / 20261225",
+   "version": "2.5.7.0 / 20261228",
    "tags": [
     "windows",
     "screen-recording",
@@ -74,7 +74,7 @@
    "name": "DIY-AI 手机端（Android 独立软件）",
    "description": "Android 7.0 及以上的 DIY-AI 独立手机端：可加载手机本机 GGUF 模型或配置模型接口，角色卡专区与 AI 一键生成角色卡、多 AI 人物设置（头像 / 人设 / 参考音色 / 人物图片素材）、经 P2P 连接另一款独立软件 DIY-AI 模型装载器使用电脑模型与离线书库（PC 端首次使用信令前需手机授权，填对房间号 + Key 加入同一房间即可），并在书库角色卡详情一键把 PNG、WebP、JPG、JSON（Tavern V1/V2、catai、通用、DIY-AI）与 HTML 角色卡载入手机「角色卡专区」；内置浏览器与收藏夹、签到与邀请激活。",
    "url": "https://jiemoai.work/diyai-mobile.html",
-   "version": "1.54 (versionCode 290)",
+   "version": "1.56 (versionCode 292)",
    "tags": [
     "android",
     "roleplay",
